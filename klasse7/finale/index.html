@@ -200,27 +200,33 @@ const LEVELS=[
   {nr:1,name:"Rationale Zahlen",spiele:[
     {id:"1a",nr:"1-1",name:"Ordnen und Betrag",gen:f1a},
     {id:"1b",nr:"1-2",name:"Rechnen mit Vorzeichen",gen:f1b,ohneTR:true},
-    {id:"1c",nr:"1-3",name:"Sachaufgaben",gen:f1c,runde:5}]},
+    {id:"1c",nr:"1-3",name:"Sachaufgaben",gen:f1c,runde:5},
+    {id:"1d",nr:"1-4",name:"Blitzrunde",gen:k1,ohneTR:true}]},
   {nr:2,name:"Zuordnungen",spiele:[
     {id:"2a",nr:"2-1",name:"Zuordnungen erkennen",gen:f2a},
     {id:"2b",nr:"2-2",name:"Tabellen ergänzen",gen:f2b},
-    {id:"2c",nr:"2-3",name:"Sachaufgaben",gen:f2c,runde:5}]},
+    {id:"2c",nr:"2-3",name:"Sachaufgaben",gen:f2c,runde:5},
+    {id:"2d",nr:"2-4",name:"Blitzrunde",gen:k2,ohneTR:true}]},
   {nr:3,name:"Prozentrechnung",spiele:[
     {id:"3a",nr:"3-1",name:"Grundwert, Prozentwert, Prozentsatz",gen:f3a},
     {id:"3b",nr:"3-2",name:"Rabatt, Skonto, MwSt.",gen:f3b,runde:5},
-    {id:"3c",nr:"3-3",name:"Diagramme und Zinsen",gen:f3c}]},
+    {id:"3c",nr:"3-3",name:"Diagramme und Zinsen",gen:f3c},
+    {id:"3d",nr:"3-4",name:"Blitzrunde",gen:k3,ohneTR:true}]},
   {nr:4,name:"Dreiecke und Vierecke",spiele:[
     {id:"4a",nr:"4-1",name:"Flächeninhalt und Umfang",gen:f4a},
     {id:"4b",nr:"4-2",name:"Fehlende Größe",gen:f4b},
-    {id:"4c",nr:"4-3",name:"Zusammengesetzte Figuren",gen:f4c,runde:5}]},
+    {id:"4c",nr:"4-3",name:"Zusammengesetzte Figuren",gen:f4c,runde:5},
+    {id:"4d",nr:"4-4",name:"Blitzrunde",gen:k4,ohneTR:true}]},
   {nr:5,name:"Zufall und Wahrscheinlichkeit",spiele:[
     {id:"5a",nr:"5-1",name:"Ergebnisse und Ereignisse",gen:f5a},
     {id:"5b",nr:"5-2",name:"Wahrscheinlichkeit und Häufigkeit",gen:f5b},
-    {id:"5c",nr:"5-3",name:"Zweistufig und fair",gen:f5c}]},
+    {id:"5c",nr:"5-3",name:"Zweistufig und fair",gen:f5c},
+    {id:"5d",nr:"5-4",name:"Blitzrunde",gen:k5,ohneTR:true}]},
   {nr:6,name:"Terme und Gleichungen",spiele:[
     {id:"6a",nr:"6-1",name:"Terme vereinfachen",gen:f6a,ohneTR:true},
     {id:"6b",nr:"6-2",name:"Gleichungen lösen",gen:f6b},
-    {id:"6c",nr:"6-3",name:"Sachaufgaben",gen:f6c,runde:5}]}];
+    {id:"6c",nr:"6-3",name:"Sachaufgaben",gen:f6c,runde:5},
+    {id:"6d",nr:"6-4",name:"Blitzrunde",gen:k6,ohneTR:true}]}];
 LEVELS.forEach(L=>L.spiele.forEach(sp=>sp.geb=L.nr));
 const ALLE_LEVEL_DA=true; /* auf true setzen, wenn alle Level gebaut sind */
 const ALLE=LEVELS.flatMap(l=>l.spiele||[]);
@@ -1089,6 +1095,51 @@ function mD(){const v=pick([6,7.5,8]),s=pick([40,60,80]),T=pick([45,50,60]),L=ru
   return num(`Ein Auto verbraucht ${dez(v)} Liter Benzin auf 100 km. Der Tank fasst ${T} Liter. Familie Klein fährt ${s} km. Wie viel Prozent des vollen Tanks werden verbraucht? (Runde auf eine Stelle nach dem Komma.)`,rund(Math.round(p*10)/10),"%",`Verbrauch proportional: ${fr(dez(v),100)} = ${fr("x",s)} → x = ${dez(L)} l; Anteil: ${fr(dez(L)+" · 100",T)} ≈ ${dez(rund(Math.round(p*10)/10))} %.`);}
 function mE(){const s=-rnd(20,60),w=pick([8,10,12,15]),z=rnd(1,6)*w-(-s)%w;const x0=rund((z-s)/w);if(!Number.isInteger(x0))return mE();
   return num(`${pick(NAMEN)}s Konto steht bei ${Z(s)} €. Jede Woche kommen ${w} € dazu. Nach wie vielen Wochen ist der Kontostand ${Z(z)} €? (Gleichung!)`,x0,"Wochen",rechnung([[`${Z(s)} + ${w}x`,`${Z(z)}`,`| + ${-s}`],[`${w}x`,`${z-s}`,`| : ${w}`],["x",`${x0}`]]));}
+
+/* ---------- Blitzrunden ohne Taschenrechner (je Level ein Spiel x-4) ---------- */
+function k1(lv,i){const t=typ(i,3);
+  if(t===0){if(lv===0){const a=rnd(-20,-2),b=rnd(2,25);return num(`Berechne im Kopf: ${Z(a)} + ${b}`,a+b,"",`${Z(a)} + ${b} = ${Z(a+b)}.`);}
+    if(lv===1){const a=-R1(0.5,9.5,0.5),b=-R1(0.5,9.5,0.5);return num(`Berechne im Kopf: ${Z(a)} − ${ZK(b)}`,rund(a-b),"",`Minus minus wird plus: ${Z(a)} + ${dez(-b)} = ${Z(rund(a-b))}.`);}
+    const a=pick([-0.75,-1.25,-2.5,0.25,-0.5]),b=pick([-1.5,0.75,-2.25,1.25]);return num(`Berechne im Kopf: ${frZ(a)} + ${ZK(b)}`,rund(a+b),"",`${frZ(a)} = ${Z(a)}; ${Z(a)} + ${ZK(b)} = ${Z(rund(a+b))}.`);}
+  if(t===1){if(lv===0){const a=rnd(-9,-2),b=rnd(-9,9)||3;return num(`Berechne im Kopf: ${ZK(a)} · ${ZK(b)}`,a*b,"",`${(a<0)!==(b<0)?"Verschiedene Vorzeichen → negativ":"Gleiche Vorzeichen → positiv"}: ${Z(a*b)}.`);}
+    if(lv===1){const a=pick([-0.5,-0.25,0.2,-0.1]),b=pick([-8,12,-20,40,16]);return num(`Berechne im Kopf: ${ZK(a)} · ${ZK(b)}`,rund(a*b),"",`${dez(Math.abs(a))} · ${Math.abs(b)} = ${dez(Math.abs(rund(a*b)))}, Vorzeichen ${a*b<0?"negativ":"positiv"} → ${Z(rund(a*b))}.`);}
+    const [z,n]=pick([[3,4],[2,3],[3,5],[5,6]]),m=n*rnd(2,6)*pick([-1,1]);return num(`Berechne im Kopf: ${"−"}${fr(z,n)} · ${ZK(m)}`,-z*m/n,"",`${Z(m)} : ${n} = ${Z(m/n)}, · ${z} = ${Z(z*m/n)}; mit dem Minus davor → ${Z(-z*m/n)}.`);}
+  const a=lv===0?rnd(-12,-2):R1(-8,-1,0.5),b=lv===0?rnd(2,14)*(rnd(0,1)?1:1):R1(0.5,8,0.5);let m=rund((a+b)/2);
+  if(lv===0&&(a+b)%2!==0)return k1(lv,i);
+  return num(`Welche Zahl liegt genau in der Mitte zwischen ${Z(a)} und ${Z(b)}?`,m,"",`(${Z(a)} + ${dez(b)}) : 2 = ${Z(rund(a+b))} : 2 = ${Z(m)}.`);}
+function k2(lv,i){const t=typ(i,3);
+  if(t===0){const n=lv===0?pick([2,4,5]):pick([3,4,6]),p=lv===0?pick([2,3,4,5]):pick([1.5,2.5,0.8,1.2]),f=lv===2?pick([1.5,2.5]):pick([2,3,4]);const m=rund(n*f);if(!Number.isInteger(m))return k2(lv,i);
+    const was=pick([["Hefte","Hefte"],["Brezeln","Brezeln"],["Sticker-Packs","Sticker-Packs"]]);return num(`${n} ${was[0]} kosten ${EU(rund(n*p))}. Was kosten ${m} ${was[1]}? (im Kopf)`,rund(m*p),"€",`Proportional: 1 Stück kostet ${EU(p)}, ${m} Stück ${EU(rund(m*p))}.`);}
+  if(t===1){const c=lv===0?pick([24,36,48]):pick([60,72,90]);let a,b;do{a=pick([2,3,4,6]);b=pick([2,3,4,5,6,8,9,12]);}while(a===b||c%a||c%b);
+    return num(`Ein Vorrat Futter reicht für ${a} Kaninchen ${c/a} Tage. Wie lange reicht er für ${b} Kaninchen? (im Kopf)`,c/b,"Tage",`Antiproportional: ${a} · ${c/a} = ${c} Kaninchentage; ${c} : ${b} = ${c/b}.`);}
+  const k=pick([2,3,4]),W={2:"verdoppelt",3:"verdreifacht",4:"vervierfacht"}[k],art=rnd(0,1);
+  const kor=art===0?`y wird ${W}.`:`y wird ${{2:"halbiert",3:"gedrittelt",4:"geviertelt"}[k]}.`;
+  return mc(`Die Zuordnung x → y ist ${ZART[art]}. x wird ${W}. Was passiert mit y?`,"",kor,[art===1?`y wird ${W}.`:`y wird ${{2:"halbiert",3:"gedrittelt",4:"geviertelt"}[k]}.`,"y bleibt gleich.",`y wird um ${k} größer.`],art===0?"Proportional: x und y ändern sich im gleichen Verhältnis.":"Antiproportional: Das Produkt bleibt gleich, also ändert sich y im umgekehrten Verhältnis.");}
+function k3(lv,i){const t=typ(i,3);
+  if(t===0){const p=lv===0?pick([10,50,25]):lv===1?pick([5,20,75,1]):pick([15,30,2,12.5]),G=lv===0?pick([40,60,80,120,200]):pick([40,60,80,120,240,400]);const W=rund(G*p/100);if(Math.abs(W*100-Math.round(W*100))>1e-9)return k3(lv,i);
+    const weg=p===10?`10 % ≙ ${EU(W)}`:p===50?`50 % ist die Hälfte: 50 % ≙ ${EU(W)}`:p===25?`25 % ist ein Viertel: 25 % ≙ ${EU(W)}`:p===1?`1 % ≙ ${G} € : 100 = ${EU(W)}`:p===12.5?`12,5 % ist ein Achtel: ${G} € : 8 = ${EU(W)}, also 12,5 % ≙ ${EU(W)}`:p===15?`10 % ≙ ${EU(G/10)}, 5 % ≙ ${EU(G/20)}, zusammen 15 % ≙ ${EU(W)}`:p===75?`25 % ≙ ${EU(G/4)}, also 75 % ≙ ${EU(W)}`:`10 % ≙ ${EU(G/10)}, also ${dez(p)} % ≙ ${EU(W)}`;
+    return num(`Berechne im Kopf: ${dez(p)} % von ${G} €`,W,"€",`${weg}.`);}
+  if(t===1){const G=pick([20,40,50,80,200]),p=pick([10,25,50,75,20,5].filter(q=>Number.isInteger(G*q/100))),W=G*p/100;return num(`Wie viel Prozent sind ${W} von ${G}? (im Kopf)`,p,"%",`${fr(W,G)} = ${fr(W*100/G,100)} = ${p} %.`);}
+  if(lv<2){const P=pick([40,60,80,120,30,90]),p=pick([10,20,25,50]),N=P*(100-p)/100;return num(`Eine Jacke kostet ${P} €. Es gibt ${p} % Rabatt. Wie viel kostet sie jetzt? (im Kopf)`,N,"€",`${p} % ≙ ${EU(P*p/100)}; ${P} € − ${EU(P*p/100)} = ${EU(N)}.`);}
+  const [p,W]=pick([[20,14],[25,12],[10,7.5],[50,23],[5,4]]);return num(`${p} % sind ${EU(W)}. Wie groß ist der Grundwert? (im Kopf)`,W*100/p,"€",`${p} % ≙ ${EU(W)}, 100 % sind das ${100/p}-Fache: ${EU(W*100/p)}.`);}
+function k4(lv,i){const t=typ(i,3);
+  if(t===0){const a=lv===0?rnd(3,10):rnd(6,15),b=lv===0?rnd(2,9):pick([4,5,8,12]);return rnd(0,1)?num(`Rechteck: a = ${a} cm, b = ${b} cm. Flächeninhalt? (im Kopf)`,a*b,"cm²",`A = ${a} cm · ${b} cm = ${a*b} cm².`):num(`Rechteck: a = ${a} cm, b = ${b} cm. Umfang? (im Kopf)`,2*(a+b),"cm",`u = 2 · (${a} cm + ${b} cm) = ${2*(a+b)} cm.`);}
+  if(t===1){const g=lv===0?pick([4,6,8,10]):rnd(5,14),h=lv===0?rnd(2,9):rnd(3,12),D=rnd(0,1);if(D&&(g*h)%2)return k4(lv,i);
+    return num(`${D?"Dreieck":"Parallelogramm"}: g = ${g} cm, h = ${h} cm. Flächeninhalt? (im Kopf)`,D?g*h/2:g*h,"cm²",D?`A = ${fr(1,2)} · ${g} cm · ${h} cm = ${g*h/2} cm².`:`A = ${g} cm · ${h} cm = ${g*h} cm².`);}
+  const U=lv===0?pick([["m²","dm²",100,[2,5,7,12]],["cm²","mm²",100,[3,4,9]]]):lv===1?pick([["dm²","cm²",100,[1.5,2.5,0.8]],["a","m²",100,[3,6,12]],["ha","a",100,[2,5]]]):pick([["cm²","dm²",0.01,[250,40,1500]],["m²","a",0.01,[350,1200,80]],["mm²","cm²",0.01,[450,30]]]);
+  const v=pick(U[3]),e=rund(v*U[2]);return num(`Rechne um (im Kopf): ${dez(v)} ${U[0]} = ? ${U[1]}`,e,U[1],`Bei Flächeneinheiten ist die Umrechnungszahl 100: ${dez(v)} ${U[0]} = ${dez(e)} ${U[1]}.`);}
+function k5(lv,i){const t=typ(i,3);
+  if(t===0){const S=lv===0?pick([["Ein Würfel wird geworfen. P(gerade Zahl)?",50],["Eine Münze wird geworfen. P(Wappen)?",50],["Ein Glücksrad hat 4 gleiche Felder, 1 ist rot. P(rot)?",25]]):lv===1?pick([["Ein Glücksrad hat 5 gleiche Felder, 2 sind blau. P(blau)?",40],["Lose 1 bis 10. P(Losnummer durch 5 teilbar)?",20],["Lose 1 bis 20. P(Losnummer größer als 15)?",25]]):
+      pick([["Lose 1 bis 20. P(Losnummer durch 4 teilbar)?",25],["Zwei Münzen werden geworfen. P(zweimal Wappen)?",25],["Lose 1 bis 50. P(Losnummer durch 10 teilbar)?",10],["Zwei Münzen werden geworfen. P(mindestens einmal Zahl)?",75]]);
+    return num(`${S[0]} Gib sie in Prozent an. (im Kopf)`,S[1],"%",`Günstige durch mögliche Ergebnisse → ${S[1]} %.`);}
+  if(t===1){const p=lv===0?pick([10,20,30,40]):pick([15,35,62,8,45]);return num(`P(A) = ${p} %. Wie groß ist P(Ā)? (im Kopf)`,100-p,"%",`P(Ā) = 100 % − ${p} % = ${100-p} %.`);}
+  const p=lv===0?pick([50,25,10]):pick([20,25,75,5]),n=lv===0?pick([20,40,100]):pick([40,60,80,200]);if(!Number.isInteger(n*p/100))return k5(lv,i);
+  return num(`Ein Ereignis hat die Wahrscheinlichkeit ${p} %. Wie oft erwartest du es bei ${n} Versuchen? (im Kopf)`,n*p/100,"-mal",`${p} % von ${n} = ${n*p/100}.`);}
+function k6(lv,i){const t=typ(i,3);const x=lv===0?rnd(2,9):lv===1?rnd(-6,8)||3:rnd(-5,9)||2;
+  if(t===0){const a=rnd(2,6),b=lv===0?rnd(1,15):rnd(-12,12)||5,c=a*x+b;return num(`Löse im Kopf: ${a}x ${b<0?"−":"+"} ${Math.abs(b)} = ${Z(c)}`,x,"",rechnung([[`${a}x ${b<0?"−":"+"} ${Math.abs(b)}`,`${Z(c)}`,`| ${b<0?"+":"−"} ${Math.abs(b)}`],[`${a}x`,`${Z(a*x)}`,`| : ${a}`],["x",`${Z(x)}`]]));}
+  if(t===1){if(lv===0){const a=rnd(2,5);return num(`Welche Zahl ist x? x : ${a} = ${x}`,x*a,"",`x = ${x} · ${a} = ${x*a}.`);}
+    const a=rnd(4,7),c=rnd(1,a-1),b=rnd(-9,9),d=(a-c)*x+b;return num(`Löse im Kopf: ${a}x ${b<0?"−":"+"} ${Math.abs(b)} = ${c===1?"":c}x ${d<0?"−":"+"} ${Math.abs(d)}`,x,"",rechnung(sortRows(a,b,c,d,x)));}
+  const a=rnd(2,4),b=rnd(1,6),c=a*(x+b);return num(`Löse im Kopf: ${a}(x + ${b}) = ${Z(c)}`,x,"",rechnung([[`${a}(x + ${b})`,`${Z(c)}`,`| : ${a}`],[`x + ${b}`,`${Z(x+b)}`,`| − ${b}`],["x",`${Z(x)}`]]));}
 
 const MASTER=[
   {id:"m1",nr:"M1",name:"Teppich mit Rabatt",gen:mA,runde:5},
