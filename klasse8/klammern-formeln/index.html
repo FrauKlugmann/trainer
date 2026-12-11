@@ -193,7 +193,11 @@ const LEVELS=[
     {id:"1b",nr:"1-2",name:"Die 1. binomische Formel",gen:gB,lh:"Für LH 1 und LH 2"},
     {id:"1c",nr:"1-3",name:"x² hebt sich weg",gen:g4b},
     {id:"1d",nr:"1-4",name:"Sachaufgaben mit Rechtecken",gen:gR}]},
-  {nr:2,name:"Die 2. und 3. binomische Formel",info:"kommt bald"},
+  {nr:2,name:"Die 2. und 3. binomische Formel, Formeln umstellen",spiele:[
+    {id:"2a",nr:"2-1",name:"Die 2. binomische Formel",gen:g21,lh:"Für LH 1 und LH 2"},
+    {id:"2b",nr:"2-2",name:"Die 3. binomische Formel",gen:g22,lh:"Für LH 1 und LH 2"},
+    {id:"2c",nr:"2-3",name:"Welche Formel passt?",gen:g23,lh:"Für LH 1 und LH 2"},
+    {id:"2d",nr:"2-4",name:"Formeln umstellen",gen:g24}]},
   {nr:3,name:"Formeln umstellen",info:"kommt bald"}];
 const ALLE_LEVEL_DA=false; /* auf true setzen, wenn alle Level gebaut sind */
 const ALLE=LEVELS.flatMap(l=>l.spiele||[]);
@@ -832,6 +836,108 @@ function gR(lv,i){const t=typ(i,3);
     return num(`Der Fuchs denkt sich eine Zahl. Er multipliziert die Zahl, die ${a} größer ist, mit der Zahl, die ${b} größer ist. Er erhält ${d} mehr als das Quadrat seiner Zahl.<br>Welche Zahl hat er sich gedacht?`,x,"",RW([`${KL4(a)}${KL4(b)}`,`x² + ${d}`,"Klammern auflösen"],[[QX(a+b,a*b),`x² + ${d}`,"| − x²"],...sortRows(a+b,a*b,0,d,x)]));}
   const a=rnd(3,6),b=rnd(2,a-1),x=rnd(12,30),d=(a+b)*x+a*b,neu=(x+a)*(x+b);
   return num(`Eine quadratische Skatefläche wird ${a} m länger und ${b} m breiter. Die neue Fläche ist ${d} m² größer.<br>Wie groß ist die <b>neue</b> Fläche?`,neu,"m²",RW([`${KL4(a)}${KL4(b)}`,`x² + ${d}`,"Klammern auflösen"],[[QX(a+b,a*b),`x² + ${d}`,"| − x²"],...sortRows(a+b,a*b,0,d,x)])+`Neue Fläche: ${x+a} · ${x+b} = ${neu} m²`);}
+
+
+/* ================= Block 1 Klasse 8: Level 2 (Woche 2) ================= */
+const KM=(a,b,va,vb,op)=>`(${a===1?"":a}${va} ${op} ${b===1&&vb?"":b}${vb||""})`;
+const BM=(a,b,va,vb)=>pp([[a*a,va?va+"²":""],[-2*a*b,(va||"")+(vb||"")],[b*b,vb?vb+"²":""]]);   /* (a·va − b·vb)² */
+const D3=(a,b,va,vb)=>pp([[a*a,va?va+"²":""],[-b*b,vb?vb+"²":""]]);                                /* (a·va + b·vb)(a·va − b·vb) */
+const A1=a=>a===1?"":a;
+/* 2-1 Die 2. binomische Formel (LH 1/2) – Typen: vorwärts · rückwärts · geschickt rechnen */
+function g21(lv,i){const t=typ(i,3);
+  if(t===0){
+    if(lv===0){const a=rnd(2,9);const L=BM(1,a,"x","");
+      return termA(`Wende die 2. binomische Formel an: <b>(x − ${a})²</b>`,"",L,L,`(x − ${a})² = x² − 2 · x · ${a} + ${a}² = ${L}`,"aus");}
+    if(lv===1){const a=rnd(2,5),b=rnd(1,7);const L=BM(a,b,"x","");
+      return termA(`Wende die 2. binomische Formel an: <b>(${a}x − ${b})²</b>`,"",L,L,`(${a}x)² − 2 · ${a}x · ${b} + ${b}² = ${L}`,"aus");}
+    const a=rnd(1,5),b=rnd(2,5);const L=BM(a,b,"x","y");
+    return termA(`Wende die 2. binomische Formel an: <b>${KM(a,b,"x","y","−")}²</b>`,"",L,L,`(${A1(a)}x)² − 2 · ${A1(a)}x · ${b}y + (${b}y)² = ${L}`,"aus");}
+  if(t===1){
+    if(lv===0){const a=rnd(2,9);
+      return mc(`Schreibe als Klammer hoch 2: <b>x² − ${2*a}x + ${a*a}</b>`,"",`(x − ${a})²`,[`(x + ${a})²`,`(x − ${a*a})²`,`(x − ${2*a})²`],`√x² = x und √${a*a} = ${a}. Die Mitte hat ein Minus, also die 2. Formel. Mitte prüfen: 2 · x · ${a} = ${2*a}x ✓. Also (x − ${a})².`);}
+    if(lv===1){const a=rnd(2,5),b=rnd(1,7);
+      return mc(`Schreibe als Klammer hoch 2: <b>${BM(a,b,"x","")}</b>`,"",`(${a}x − ${b})²`,[`(${a}x + ${b})²`,`(${a*a}x − ${b})²`,`(${a}x − ${b*b})²`],`√${a*a}x² = ${a}x und √${b*b} = ${b}. Mitte mit Minus: 2 · ${a}x · ${b} = ${2*a*b}x ✓. Also (${a}x − ${b})².`);}
+    const a=rnd(2,6),b=rnd(2,7);
+    return mc(`Welcher Term ist gleich <b>(${a}x − ${b})²</b>?`,"",BM(a,b,"x",""),[`${a*a}x² − ${b*b}`,`${a*a}x² + ${2*a*b}x + ${b*b}`,`${a*a}x² − ${2*a*b}x − ${b*b}`],`(${a}x − ${b})² = ${a*a}x² − ${2*a*b}x + ${b*b}. Am Ende steht immer Plus!`);}
+  if(lv===0){const z=rnd(2,9),q=z*10-1;
+    return num(`Rechne geschickt im Kopf: <b>${q}²</b>`,q*q,"",`${q}² = (${z*10} − 1)² = ${z*z*100} − ${z*20} + 1 = ${q*q}`);}
+  if(lv===1){const z=rnd(2,9),e=pick([2,3]),q=z*10-e;
+    return num(`Rechne geschickt im Kopf: <b>${q}²</b>`,q*q,"",`${q}² = (${z*10} − ${e})² = ${z*z*100} − ${2*z*10*e} + ${e*e} = ${q*q}`);}
+  const a=rnd(3,9),x=rnd(10,30),d=2*a*x-a*a;
+  return num(`Ein quadratisches Handy-Display ist x mm breit. Das neue Modell ist auf jeder Seite ${a} mm kleiner. Die Fläche wird ${d} mm² kleiner.<br>Wie breit war das alte Display?`,x,"mm",RW([`(x − ${a})²`,`x² − ${d}`,"binomische Formel"],[[QX(-2*a,a*a),`x² − ${d}`,"| − x²"],...sortRows(-2*a,a*a,0,-d,x)]));}
+
+/* 2-2 Die 3. binomische Formel (LH 1/2) – Typen: vorwärts · geschickt rechnen · rückwärts */
+function g22(lv,i){const t=typ(i,3);
+  if(t===0){
+    if(lv===0){const a=rnd(2,12);const L=D3(1,a,"x","");
+      return termA(`Wende die 3. binomische Formel an: <b>(x + ${a})(x − ${a})</b>`,"",L,L,`(x + ${a})(x − ${a}) = x² − ${a}² = ${L}. Ein Mittelglied gibt es nicht.`,"aus");}
+    if(lv===1){const a=rnd(2,6),b=rnd(1,9);const L=D3(a,b,"x","");
+      return termA(`Wende die 3. binomische Formel an: <b>(${a}x − ${b})(${a}x + ${b})</b>`,"",L,L,`(${a}x)² − ${b}² = ${L}`,"aus");}
+    const a=rnd(2,6),b=rnd(2,7);const L=D3(a,b,"a","b");
+    return termA(`Wende die 3. binomische Formel an: <b>${KM(a,b,"a","b","+")}${KM(a,b,"a","b","−")}</b>`,"",L,L,`(${a}a)² − (${b}b)² = ${L}`,"aus");}
+  if(t===1){
+    if(lv===0){const z=rnd(2,9)*10;
+      return num(`Rechne geschickt im Kopf: <b>${z-1} · ${z+1}</b>`,(z-1)*(z+1),"",`${z-1} · ${z+1} = (${z} − 1)(${z} + 1) = ${z*z} − 1 = ${z*z-1}`);}
+    if(lv===1){const z=rnd(2,9)*10,e=pick([2,3,4]);
+      return num(`Rechne geschickt im Kopf: <b>${z-e} · ${z+e}</b>`,(z-e)*(z+e),"",`${z-e} · ${z+e} = (${z} − ${e})(${z} + ${e}) = ${z*z} − ${e*e} = ${z*z-e*e}`);}
+    const e=rnd(2,5),x=rnd(8,20);
+    return num(`Der Fuchs sagt: „Ich mache eine quadratische Liegewiese auf einer Seite ${e} m länger und auf der anderen ${e} m kürzer.“ Die alte Wiese war ${x} m × ${x} m groß.<br>Wie viel m² hat die neue Wiese?`,x*x-e*e,"m²",`(${x} + ${e})(${x} − ${e}) = ${x}² − ${e}² = ${x*x} − ${e*e} = ${x*x-e*e} m²`);}
+  if(lv===0){const a=rnd(2,12);
+    return mc(`Schreibe als Produkt: <b>x² − ${a*a}</b>`,"",`(x + ${a})(x − ${a})`,[`(x − ${a})²`,`(x + ${a})²`,`(x + ${a*a})(x − ${a*a})`],`Zwei Quadrate mit Minus dazwischen → 3. Formel. √${a*a} = ${a}. Also (x + ${a})(x − ${a}).`);}
+  if(lv===1){const a=rnd(2,6),b=rnd(1,9);
+    return mc(`Schreibe als Produkt: <b>${D3(a,b,"x","")}</b>`,"",`(${a}x + ${b})(${a}x − ${b})`,[`(${a}x − ${b})²`,`(${a*a}x + ${b})(${a*a}x − ${b})`,`(${a}x + ${b*b})(${a}x − ${b*b})`],`√${a*a}x² = ${a}x und √${b*b} = ${b}. Also (${a}x + ${b})(${a}x − ${b}).`);}
+  const a=rnd(2,6),b=rnd(2,7);
+  return mc(`Schreibe als Produkt: <b>${D3(a,b,"a","b")}</b>`,"",`(${a}a + ${b}b)(${a}a − ${b}b)`,[`(${a}a − ${b}b)²`,`(${a}a + ${b}b)²`,`(${a*a}a + ${b*b}b)(${a*a}a − ${b*b}b)`],`√${a*a}a² = ${a}a und √${b*b}b² = ${b}b. Also (${a}a + ${b}b)(${a}a − ${b}b).`);}
+
+/* 2-3 Welche Formel passt? (LH 1/2) – Typen: Formel erkennen · rückwärts · Gleichung */
+function g23(lv,i){const t=typ(i,3);
+  if(t===0){const a=lv===0?1:rnd(2,4),b=rnd(2,9),f=rnd(1,3);
+    const term=f===1?BQ(a,b,"x",""):f===2?BM(a,b,"x",""):D3(a,b,"x","");
+    const wort=f===1?`Drei Glieder, Mitte mit Plus → 1. Formel: (${A1(a)}x + ${b})²`:f===2?`Drei Glieder, Mitte mit Minus → 2. Formel: (${A1(a)}x − ${b})²`:`Zwei Quadrate mit Minus dazwischen → 3. Formel: (${A1(a)}x + ${b})(${A1(a)}x − ${b})`;
+    if(lv<2)return mc(`Welche binomische Formel passt zu <b>${term}</b>?`,"",`${f}. Formel`,["1. Formel","2. Formel","3. Formel","keine"].filter(o=>o!==`${f}. Formel`),wort);
+    const ok=rnd(0,1)===1,mm=2*a*b+(ok?0:pick([-2,2])*a);
+    const tt=ok?term:(f===3?`${a*a}x² + ${b*b}`:`${a*a}x² ${f===1?"+":"−"} ${mm}x + ${b*b}`);
+    return mc(`Ist <b>${tt}</b> eine binomische Formel?`,"",ok?"ja":"nein",[ok?"nein":"ja"],ok?wort:(f===3?"Zwischen den Quadraten steht ein Plus. Das ist keine binomische Formel.":`Die Mitte müsste 2 · ${A1(a)}x · ${b} = ${2*a*b}x sein. Hier steht ${mm}x. Keine binomische Formel.`));}
+  if(t===1){const a=lv===0?1:rnd(2,4),b=rnd(2,9),f=rnd(1,3);
+    const term=f===1?BQ(a,b,"x",""):f===2?BM(a,b,"x",""):D3(a,b,"x","");
+    const L=f===1?`(${A1(a)}x + ${b})²`:f===2?`(${A1(a)}x − ${b})²`:`(${A1(a)}x + ${b})(${A1(a)}x − ${b})`;
+    const W=[`(${A1(a)}x + ${b})²`,`(${A1(a)}x − ${b})²`,`(${A1(a)}x + ${b})(${A1(a)}x − ${b})`,`(${A1(a)}x − ${b*b})²`].filter(o=>o!==L);
+    return mc(`Schreibe als Klammer: <b>${term}</b>`,"",L,W,`${f===3?"Zwei Quadrate mit Minus → 3. Formel":"Drei Glieder, Mitte mit "+(f===1?"Plus → 1.":"Minus → 2.")+" Formel"}. Also ${L}.`);}
+  if(lv===0){const a=rnd(2,6),x=rnd(2,9),c=2*a*x-a*a;
+    return num(`Löse: <b>(x − ${a})² = x² − ${c}</b>`,x,"",RW([`(x − ${a})²`,`x² − ${c}`,"binomische Formel"],[[QX(-2*a,a*a),`x² − ${c}`,"| − x²"],...sortRows(-2*a,a*a,0,-c,x)]));}
+  if(lv===1){const a=rnd(2,6),b=rnd(1,5),x=rnd(1,9);const r=-2*b*x+b*b+a*a;   /* (x+a)(x−a) = (x−b)² → x² − a² = x² − 2bx + b² */
+    const xx=(a*a+b*b)/(2*b);if(Number.isInteger(xx)&&xx>0)return num(`Löse: <b>(x + ${a})(x − ${a}) = (x − ${b})²</b>`,xx,"",RW([`x² − ${a*a}`,QX(-2*b,b*b),"binomische Formeln"],[[`−${a*a}`,lin(-2*b,b*b),"| − x²"],[lin(2*b,0),Z(a*a+b*b),`| + ${2*b}x + ${a*a}`],["x",Z(xx),`| : ${2*b}`]]));
+    return num(`Löse: <b>(x + 3)(x − 3) = (x − 1)²</b>`,5,"",RW(["x² − 9","x² − 2x + 1","binomische Formeln"],[["−9","−2x + 1","| − x²"],["2x","10","| + 2x + 9"],["x","5","| : 2"]]));}
+  const a=rnd(2,5),x=rnd(-6,6)||2,d=4*a*x;   /* (x+a)² − (x−a)² = 4ax */
+  return num(`Löse: <b>(x + ${a})² − (x − ${a})² = ${Z(d)}</b>`,x,"",RW([`(x + ${a})² − (x − ${a})²`,Z(d),"binomische Formeln"],[[`${QX(2*a,a*a)} − (${QX(-2*a,a*a)})`,Z(d),"Klammer auflösen"],[lin(4*a,0),Z(d),`| : ${4*a}`],["x",Z(x)]]));}
+
+/* 2-4 Formeln umstellen (alle) – Typen: Plus/Minus · Mal/Geteilt · Einsetzen. Schrittfolge: Seiten tauschen → was stört links? → Umkehroperation */
+function g24(lv,i){const t=typ(i,3);
+  const ST="Ziel: Die gesuchte Größe steht links allein. ";
+  if(t===0){
+    if(lv===0){const c=rnd(2,12),s=pick([["x","y"],["p","q"],["a","s"]]);const op=rnd(0,1);
+      const F=`${s[0]} ${op?"+":"−"} ${c} = ${s[1]}`,L=`${s[0]} = ${s[1]} ${op?"−":"+"} ${c}`;
+      return mc(`Stelle um nach <b>${s[0]}</b>: <b>${F}</b>`,"",L,[`${s[0]} = ${s[1]} ${op?"+":"−"} ${c}`,`${s[0]} = ${c} ${op?"−":"+"} ${s[1]}`,`${s[0]} = ${s[1]} · ${c}`],ST+`Links stört ${op?"+":"−"} ${c}. Umkehroperation: ${op?"−":"+"} ${c} auf beiden Seiten. Also ${L}.`);}
+    if(lv===1){const S=pick([["G","E","S","Gesamtpreis G = Eintritt E + Schließfach S"],["L","R","A","Rutschenlänge L = Röhre R + Auslauf A"],["E","P","V","Endpreis E = Preis P + Versand V"]]);
+      const L=`${S[1]} = ${S[0]} − ${S[2]}`;
+      return mc(`${S[3]}.<br>Stelle um nach <b>${S[1]}</b>: <b>${S[0]} = ${S[1]} + ${S[2]}</b>`,"",L,[`${S[1]} = ${S[0]} + ${S[2]}`,`${S[1]} = ${S[2]} − ${S[0]}`,`${S[1]} = ${S[0]} · ${S[2]}`],ST+`${S[1]} steht rechts → Seiten tauschen: ${S[1]} + ${S[2]} = ${S[0]}. Links stört + ${S[2]}. Umkehroperation − ${S[2]}: ${L}.`);}
+    const S=pick([["u","a + b + c","b","u − a − c"],["G","E − K","E","G + K"],["S","P + T + I","I","S − P − T"]]);
+    return mc(`Stelle um nach <b>${S[2]}</b>: <b>${S[0]} = ${S[1]}</b>`,"",`${S[2]} = ${S[3]}`,[`${S[2]} = ${S[3].replace(/−/g,"#").replace(/\+/g,"−").replace(/#/g,"+")}`,`${S[2]} = ${S[0]} + ${S[1].split(" ")[0]}`,`${S[2]} = ${S[0]}`],ST+`${S[2]} steht rechts → Seiten tauschen: ${S[1]} = ${S[0]}. Alles, was links bei ${S[2]} stört, mit der Umkehroperation wegnehmen: ${S[2]} = ${S[3]}.`);}
+  if(t===1){
+    if(lv===0){const c=rnd(2,9),s=pick([["y","x"],["u","a"],["G","p"]]);
+      const L=`${s[1]} = ${s[0]} : ${c}`;
+      return mc(`Stelle um nach <b>${s[1]}</b>: <b>${s[0]} = ${c}${s[1]==="p"?" · ":""}${s[1]}</b>`,"",L,[`${s[1]} = ${s[0]} − ${c}`,`${s[1]} = ${s[0]} · ${c}`,`${s[1]} = ${c} : ${s[0]}`],ST+`${s[1]} steht rechts → Seiten tauschen. Links stört „mal ${c}“. Umkehroperation: geteilt durch ${c}. Also ${s[1]} = ${fr(s[0],c)}.`);}
+    if(lv===1){const S=pick([["A","a · b","a","b"],["A","a · b","b","a"],["s","v · t","t","v"],["s","v · t","v","t"]]);
+      const L=`${S[2]} = ${S[0]} : ${S[3]}`;
+      return mc(`Stelle um nach <b>${S[2]}</b>: <b>${S[0]} = ${S[1]}</b>`,"",L,[`${S[2]} = ${S[0]} · ${S[3]}`,`${S[2]} = ${S[3]} : ${S[0]}`,`${S[2]} = ${S[0]} − ${S[3]}`],ST+`${S[2]} steht rechts → Seiten tauschen: ${S[1]} = ${S[0]}. Links stört „mal ${S[3]}“. Umkehroperation: geteilt durch ${S[3]}. Also ${S[2]} = ${fr(S[0],S[3])}.`);}
+    if(rnd(0,1))return mc(`Stelle um nach <b>c</b>: <b>V = a · b · c</b>`,"",`c = V : (a · b)`,[`c = V · a · b`,`c = (a · b) : V`,`c = V − a − b`],ST+`c steht rechts → Seiten tauschen. Links stört „mal a · b“. Umkehroperation: geteilt durch (a · b). Also c = ${fr("V","a · b")}.`);
+    const c=rnd(2,6);return mc(`Stelle um nach <b>x</b>: <b>y = ${fr("x",c)}</b>`,"",`x = ${c}y`,[`x = ${fr("y",c)}`,`x = y + ${c}`,`x = y − ${c}`],ST+`x steht rechts → Seiten tauschen: ${fr("x",c)} = y. Links stört „geteilt durch ${c}“. Umkehroperation: mal ${c}. Also x = ${c}y.`);}
+  if(lv===0){if(rnd(0,1)){const a=rnd(3,15),u=4*a;return num(`Ein Quadrat hat den Umfang u = ${u} cm. Es gilt u = 4a.<br>Wie lang ist eine Seite a?`,a,"cm",`a = ${fr("u",4)} = ${fr(u+" cm",4)} = ${a} cm`);}
+    const n=rnd(2,6),p=rnd(3,12);return num(`Familie Fuchs kauft ${n} gleiche Eintrittskarten für zusammen ${n*p} €. Es gilt G = n · p.<br>Wie teuer ist eine Karte?`,p,"€",`p = ${fr("G","n")} = ${fr(n*p+" €",n)} = ${p} €`);}
+  if(lv===1){if(rnd(0,1)){const a=rnd(4,15),b=rnd(3,12);return num(`Ein rechteckiges Becken ist ${a*b} m² groß und ${a} m lang. Es gilt A = a · b.<br>Wie breit ist es?`,b,"m",`b = ${fr("A","a")} = ${fr(a*b+" m²",a+" m")} = ${b} m`);}
+    const v=pick([3,4,5,6]),t=rnd(5,15);return num(`Der Fuchs rutscht ${v*t} m weit, mit ${v} m pro Sekunde. Es gilt s = v · t.<br>Wie lange dauert die Fahrt?`,t,"s",`t = ${fr("s","v")} = ${fr(v*t+" m",v+" m/s")} = ${t} s`);}
+  const a=pick([10,12,15,20,25]),b=pick([5,6,8,10]),c=pick([1,2,3]);
+  return num(`Ein Becken ist ${a} m lang und ${b} m breit. Es enthält ${a*b*c} m³ Wasser. Es gilt V = a · b · c.<br>Wie tief ist das Wasser?`,c,"m",`c = ${fr("V","a · b")} = ${fr(a*b*c+" m³",a+" m · "+b+" m")} = ${c} m`);}
 
 /* ================= Master-Level (nach dem Endgegner, leicht über AE III) ================= */
 function gm1(){if(rnd(0,1)){const k=rnd(2,9),x=6*k,s=11*k;
