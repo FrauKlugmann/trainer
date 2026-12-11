@@ -198,8 +198,12 @@ const LEVELS=[
     {id:"2b",nr:"2-2",name:"Die 3. binomische Formel",gen:g22,lh:"Für LH 1 und LH 2"},
     {id:"2c",nr:"2-3",name:"Welche Formel passt?",gen:g23,lh:"Für LH 1 und LH 2"},
     {id:"2d",nr:"2-4",name:"Formeln umstellen",gen:g24}]},
-  {nr:3,name:"Formeln umstellen",info:"kommt bald"}];
-const ALLE_LEVEL_DA=false; /* auf true setzen, wenn alle Level gebaut sind */
+  {nr:3,name:"Formeln umstellen",spiele:[
+    {id:"3a",nr:"3-1",name:"Formeln mit zwei Schritten",gen:g31},
+    {id:"3b",nr:"3-2",name:"Bruchstrich und Klammer",gen:g32,lh:"Für LH 1 und LH 2"},
+    {id:"3c",nr:"3-3",name:"Geometrieformeln einsetzen",gen:g33},
+    {id:"3d",nr:"3-4",name:"Physik und Alltag",gen:g34,runde:5}]}];
+const ALLE_LEVEL_DA=true; /* auf true setzen, wenn alle Level gebaut sind */
 const ALLE=LEVELS.flatMap(l=>l.spiele||[]);
 const BONUS_PRO_MUENZE=5, HTML=true, STD_EINHEIT="";
 let S={stars:{},bonus:{},topf:0,muenzen:0,mcredit:{},lehrer:false};
@@ -939,6 +943,102 @@ function g24(lv,i){const t=typ(i,3);
   const a=pick([10,12,15,20,25]),b=pick([5,6,8,10]),c=pick([1,2,3]);
   return num(`Ein Becken ist ${a} m lang und ${b} m breit. Es enthält ${a*b*c} m³ Wasser. Es gilt V = a · b · c.<br>Wie tief ist das Wasser?`,c,"m",`c = ${fr("V","a · b")} = ${fr(a*b*c+" m³",a+" m · "+b+" m")} = ${c} m`);}
 
+
+/* ================= Level 3: Formeln umstellen (Woche 3) ================= */
+const ZST="Ziel: Die gesuchte Größe steht links allein. ";
+const kz=x=>String(x).replace(".",",");
+/* 3-1 Formeln mit zwei Schritten (alle) – Typen: y = ax ± b · Geometrie · einsetzen */
+function g31(lv,i){const t=typ(i,3);
+  if(t===0){
+    if(lv===0){const a=rnd(2,6),b=rnd(1,12);const L=`x = (y − ${b}) : ${a}`;
+      return mc(`Stelle um nach <b>x</b>: <b>y = ${a}x + ${b}</b>`,"",L,[`x = y : ${a} − ${b}`,`x = (y + ${b}) : ${a}`,`x = (y − ${a}) : ${b}`],ZST+`Seiten tauschen: ${a}x + ${b} = y. Zuerst Plus und Minus: | − ${b} → ${a}x = y − ${b}. Dann | : ${a} → x = ${fr("y − "+b,a)}.`);}
+    if(lv===1){const a=rnd(2,7),b=rnd(1,12),f=rnd(0,1);
+      const F=f?`y = ${a}x − ${b}`:`y = ${b} + ${a}x`,L=f?`x = (y + ${b}) : ${a}`:`x = (y − ${b}) : ${a}`;
+      return mc(`Stelle um nach <b>x</b>: <b>${F}</b>`,"",L,f?[`x = (y − ${b}) : ${a}`,`x = y : ${a} + ${b}`,`x = (y + ${a}) : ${b}`]:[`x = (y + ${b}) : ${a}`,`x = y : ${a} − ${b}`,`x = (y − ${a}) : ${b}`],
+        ZST+`Seiten tauschen. Zuerst ${f?"− "+b+" wegbringen: | + "+b:"+ "+b+" wegbringen: | − "+b}. Dann | : ${a}. Also x = ${fr(f?"y + "+b:"y − "+b,a)}.`);}
+    const a=rnd(2,6),b=rnd(5,20);const L=`x = (${b} − y) : ${a}`;
+    return mc(`Stelle um nach <b>x</b>: <b>y = ${b} − ${a}x</b>`,"",L,[`x = (y − ${b}) : ${a}`,`x = y : ${a} − ${b}`,`x = (y + ${b}) : ${a}`],ZST+`Seiten tauschen: ${b} − ${a}x = y. | − ${b} → −${a}x = y − ${b}. | : (−${a}) → x = ${fr("y − "+b,"−"+a)} = ${fr(b+" − y",a)}.`);}
+  if(t===1){
+    if(lv===0)return mc(`Rechteck: Stelle um nach <b>a</b>: <b>u = 2a + 2b</b>`,"",`a = (u − 2b) : 2`,[`a = u − 2b : 2`,`a = (u + 2b) : 2`,`a = u : 2 − 2b`],ZST+`Seiten tauschen. | − 2b → 2a = u − 2b. | : 2 → a = ${fr("u − 2b",2)}. Der Bruchstrich steht unter der ganzen Summe.`);
+    if(lv===1){const n=pick(["g","h"]),o=n==="g"?"h":"g";
+      return mc(`Dreieck: Stelle um nach <b>${n}</b>: <b>A = ½ · g · h</b>`,"",`${n} = 2A : ${o}`,[`${n} = A : (2${o})`,`${n} = A : 2 − ${o}`,`${n} = 2 − A : ${o}`],ZST+`Seiten tauschen. Das ½ wird mit · 2 weggebracht: g · h = 2A. Dann | : ${o} → ${n} = ${fr("2A",o)}.`);}
+    return mc(`Gleichschenkliges Dreieck: Stelle um nach <b>a</b>: <b>u = 2a + c</b>`,"",`a = (u − c) : 2`,[`a = u : 2 − c`,`a = (u + c) : 2`,`a = u − c : 2`],ZST+`Seiten tauschen. | − c → 2a = u − c. | : 2 → a = ${fr("u − c",2)}.`);}
+  if(lv===0){const a=rnd(2,6),b=rnd(1,10),x=rnd(1,12),y=a*x+b;
+    return num(`Es gilt <b>y = ${a}x + ${b}</b>. Für welches x ist y = ${y}?`,x,"",rechnung([[`${a}x + ${b}`,`${y}`,`| − ${b}`],[`${a}x`,`${y-b}`,`| : ${a}`],["x",`${x}`]]));}
+  if(lv===1){const a=rnd(2,6),b=rnd(1,10),x=rnd(1,12),y=a*x-b;
+    return num(`Es gilt <b>y = ${a}x − ${b}</b>. Für welches x ist y = ${y}?`,x,"",rechnung([[`${a}x − ${b}`,`${y}`,`| + ${b}`],[`${a}x`,`${y+b}`,`| : ${a}`],["x",`${x}`]]));}
+  const x=rnd(3,15),b=rnd(2,12),u=2*x+2*b;
+  return num(`Ein Rechteck hat den Umfang u = ${u} cm und die Seite b = ${b} cm. Es gilt u = 2a + 2b.<br>Wie lang ist a?`,x,"cm",`a = ${fr("u − 2b",2)} = ${fr(u+" cm − 2 · "+b+" cm",2)} = ${x} cm`);}
+
+/* 3-2 Bruchstrich und Klammer (LH 1/2) – Typen: Bruchstrich · Klammer · einsetzen */
+function g32(lv,i){const t=typ(i,3);
+  if(t===0){
+    if(lv===0){const c=rnd(2,9);return mc(`Stelle um nach <b>x</b>: <b>y = ${fr("x",c)}</b>`,"",`x = ${c}y`,[`x = y : ${c}`,`x = y − ${c}`,`x = ${c} : y`],ZST+`x steht im Zähler und wird durch ${c} geteilt. Umkehroperation: | · ${c} → x = ${c}y.`);}
+    if(lv===1){const S=pick([["p","F","A","Druck p = Kraft F durch Fläche A"],["v","s","t","Geschwindigkeit v = Weg s durch Zeit t"]]);
+      return mc(`${S[3]}: <b>${S[0]} = ${fr(S[1],S[2])}</b>. Stelle um nach <b>${S[1]}</b>.`,"",`${S[1]} = ${S[0]} · ${S[2]}`,[`${S[1]} = ${S[0]} : ${S[2]}`,`${S[1]} = ${S[2]} : ${S[0]}`,`${S[1]} = ${S[0]} + ${S[2]}`],ZST+`| · ${S[2]} → ${S[0]} · ${S[2]} = ${S[1]}. Seiten tauschen: ${S[1]} = ${S[0]} · ${S[2]}.`);}
+    const S=pick([["p","F","A"],["v","s","t"]]);
+    return mc(`Stelle um nach <b>${S[2]}</b>: <b>${S[0]} = ${fr(S[1],S[2])}</b>`,"",`${S[2]} = ${S[1]} : ${S[0]}`,[`${S[2]} = ${S[0]} : ${S[1]}`,`${S[2]} = ${S[0]} · ${S[1]}`,`${S[2]} = ${S[1]} − ${S[0]}`],ZST+`${S[2]} steht unten → zuerst | · ${S[2]}: ${S[0]} · ${S[2]} = ${S[1]}. Dann | : ${S[0]} → ${S[2]} = ${fr(S[1],S[0])}.`);}
+  if(t===1){
+    if(lv===0)return mc(`Rechteck: Stelle um nach <b>a</b>: <b>u = 2 · (a + b)</b>`,"",`a = u : 2 − b`,[`a = u : 2 + b`,`a = u − 2 − b`,`a = (u − b) : 2`],ZST+`Seiten tauschen. Zuerst alles außerhalb der Klammer: | : 2 → a + b = ${fr("u",2)}. Dann | − b → a = ${fr("u",2)} − b.`);
+    if(lv===1)return mc(`Trapez: Stelle um nach <b>h</b>: <b>A = ½ · (a + c) · h</b>`,"",`h = 2A : (a + c)`,[`h = A : (2(a + c))`,`h = 2A − (a + c)`,`h = 2A : a + c`],ZST+`Seiten tauschen. | · 2 → (a + c) · h = 2A. | : (a + c) → h = ${fr("2A","a + c")}.`);
+    return mc(`Trapez: Stelle um nach <b>c</b>: <b>A = ½ · (a + c) · h</b>`,"",`c = 2A : h − a`,[`c = 2A : h + a`,`c = 2A − h − a`,`c = A : (2h) − a`],ZST+`| · 2 → (a + c) · h = 2A. | : h → a + c = ${fr("2A","h")}. | − a → c = ${fr("2A","h")} − a.`);}
+  if(lv===0){const v=pick([4,5,6,8,10,12,15]),tt=rnd(2,6);
+    return num(`Ein Radfahrer fährt ${tt} h lang mit ${v} km/h. Es gilt v = ${fr("s","t")}.<br>Wie weit kommt er?`,v*tt,"km",`s = v · t = ${v} km/h · ${tt} h = ${v*tt} km`);}
+  if(lv===1){const p=pick([2,3,4,5]),A=pick([20,30,40,50,60]);
+    return num(`Eine Kiste steht auf ${A} cm² und erzeugt den Druck p = ${p} N/cm². Es gilt p = ${fr("F","A")}.<br>Wie groß ist die Kraft F?`,p*A,"N",`F = p · A = ${p} N/cm² · ${A} cm² = ${p*A} N`);}
+  const a=rnd(6,14),c=rnd(2,a-2),h=rnd(2,8),A=(a+c)*h/2;
+  if(!Number.isInteger(A))return num(`Ein Trapez hat A = ${(a+c)*h} cm², a = ${a} cm und c = ${c} cm.<br>Wie hoch ist es?`,2*h,"cm",`h = ${fr("2A","a + c")} = ${fr("2 · "+(a+c)*h+" cm²",a+" cm + "+c+" cm")} = ${2*h} cm`);
+  return num(`Ein Trapez hat A = ${A} cm², a = ${a} cm und c = ${c} cm. Es gilt A = ½ · (a + c) · h.<br>Wie hoch ist es?`,h,"cm",`h = ${fr("2A","a + c")} = ${fr("2 · "+A+" cm²",a+" cm + "+c+" cm")} = ${h} cm`);}
+
+/* 3-3 Geometrieformeln einsetzen (alle) – Typen: Rechteck · Dreieck · Körper */
+function g33(lv,i){const t=typ(i,3);
+  if(t===0){
+    if(lv===0){if(rnd(0,1)){const a=rnd(3,15);return num(`Ein Quadrat hat den Umfang u = ${4*a} cm. Es gilt u = 4a.<br>Wie lang ist eine Seite?`,a,"cm",`a = ${fr("u",4)} = ${fr(4*a+" cm",4)} = ${a} cm`);}
+      const a=rnd(3,12),b=rnd(2,12);return num(`Ein Rechteck hat A = ${a*b} m² und a = ${a} m. Es gilt A = a · b.<br>Wie lang ist b?`,b,"m",`b = ${fr("A","a")} = ${fr(a*b+" m²",a+" m")} = ${b} m`);}
+    const a=rnd(5,20),b=rnd(2,15),u=2*a+2*b;
+    return num(`Ein Rechteck hat den Umfang u = ${u} cm und die Seite a = ${a} cm.<br>Wie lang ist b?`,b,"cm",`b = ${fr("u − 2a",2)} = ${fr(u+" cm − 2 · "+a+" cm",2)} = ${b} cm`);}
+  if(t===1){const g=rnd(3,14),h=rnd(2,12),A=g*h/2;
+    if(lv===0||!Number.isInteger(A)){const gg=2*rnd(2,8),hh=rnd(2,10);return num(`Ein Dreieck hat A = ${gg*hh/2} cm² und g = ${gg} cm. Es gilt A = ½ · g · h.<br>Wie hoch ist es?`,hh,"cm",`h = ${fr("2A","g")} = ${fr("2 · "+gg*hh/2+" cm²",gg+" cm")} = ${hh} cm`);}
+    if(lv===1)return num(`Ein Dreieck hat A = ${A} cm² und h = ${h} cm.<br>Wie lang ist die Grundseite g?`,g,"cm",`g = ${fr("2A","h")} = ${fr("2 · "+A+" cm²",h+" cm")} = ${g} cm`);
+    const c=rnd(4,12),a=rnd(Math.ceil(c/2)+1,c+6),u=2*a+c;
+    return num(`Ein gleichschenkliges Dreieck hat u = ${u} cm und die Basis c = ${c} cm. Es gilt u = 2a + c.<br>Wie lang ist ein Schenkel a?`,a,"cm",`a = ${fr("u − c",2)} = ${fr(u+" cm − "+c+" cm",2)} = ${a} cm`);}
+  const a=rnd(3,10),b=rnd(2,8),c=rnd(2,9);
+  if(lv===0)return num(`Ein Quader hat V = ${a*b*c} cm³, a = ${a} cm und b = ${b} cm. Es gilt V = a · b · c.<br>Wie hoch ist er?`,c,"cm",`c = ${fr("V","a · b")} = ${fr(a*b*c+" cm³",a+" cm · "+b+" cm")} = ${c} cm`);
+  if(lv===1){const L=pick([40,50,60,80]),B=pick([20,25,30,40]),H=pick([20,25,30,35]);return num(`Ein Aquarium ist ${L} cm lang und ${B} cm breit. Es fasst ${L*B*H} cm³ Wasser.<br>Wie hoch steht das Wasser?`,H,"cm",`c = ${fr("V","a · b")} = ${fr(L*B*H+" cm³",L+" cm · "+B+" cm")} = ${H} cm`);}
+  const aa=rnd(6,14),cc=rnd(2,aa-2),hh=2*rnd(1,5),A=(aa+cc)*hh/2;
+  return num(`Ein Trapez hat A = ${A} cm², a = ${aa} cm und h = ${hh} cm. Es gilt A = ½ · (a + c) · h.<br>Wie lang ist c?`,cc,"cm",`c = ${fr("2A","h")} − a = ${fr("2 · "+A+" cm²",hh+" cm")} − ${aa} cm = ${cc} cm`);}
+
+/* 3-4 Physik und Alltag (alle, 5 Aufgaben) – Typen: Physik · Preise mit Grundgebühr */
+function g34(lv,i){const t=typ(i,2);
+  if(t===0){
+    if(lv===0){if(rnd(0,1)){const v=pick([5,6,10,12,15,20]),tt=pick([2,3,4]);return num(`Der Fuchs fährt mit dem Roller ${v*tt} km weit, mit ${v} km/h. Es gilt v = ${fr("s","t")}.<br>Wie lange braucht er?`,tt,"h",`t = ${fr("s","v")} = ${fr(v*tt+" km",v+" km/h")} = ${tt} h`);}
+      const I=pick([2,3,4,5]),R=pick([2,3,4,6]);return num(`Ein Gerät hat U = ${I*R} V und I = ${I} A. Es gilt U = R · I.<br>Wie groß ist der Widerstand R?`,R,"Ω",`R = ${fr("U","I")} = ${fr(I*R+" V",I+" A")} = ${R} Ω`);}
+    if(lv===1){const m=rnd(2,40),F=Math.round(m*9.81*100)/100;return num(`Ein Rucksack hat die Gewichtskraft F<sub>G</sub> = ${kz(F)} N. Es gilt F<sub>G</sub> = m · g mit g = 9,81 N/kg.<br>Welche Masse hat er?`,m,"kg",`m = ${fr("F<sub>G</sub>","g")} = ${fr(kz(F)+" N","9,81 N/kg")} = ${m} kg`);}
+    if(rnd(0,1)){const p=pick([2,3,4,5,6]),A=pick([50,100,150,200,300]);return num(`Ein Schrank drückt mit F = ${p*A} N auf den Boden. Der Druck ist p = ${p} N/cm². Es gilt p = ${fr("F","A")}.<br>Wie groß ist die Fläche A?`,A,"cm²",`A = ${fr("F","p")} = ${fr(p*A+" N",p+" N/cm²")} = ${A} cm²`);}
+    const C=pick([10,15,20,25,30,35,40]),F=1.8*C+32;return num(`Ein amerikanisches Thermometer zeigt ${kz(F)} °F. Es gilt T<sub>F</sub> = 1,8 · T<sub>C</sub> + 32.<br>Wie viel °C sind das?`,C,"°C",`T<sub>C</sub> = ${fr("T<sub>F</sub> − 32","1,8")} = ${fr(kz(F)+" − 32","1,8")} = ${C}`);}
+  if(lv===0){const n=rnd(2,8),p=pick([3,4,5,6,7,8,9]);return num(`${n} Kinokarten kosten zusammen ${n*p} €. Es gilt G = n · p.<br>Wie teuer ist eine Karte?`,p,"€",`p = ${fr("G","n")} = ${fr(n*p+" €",n)} = ${p} €`);}
+  if(lv===1){const g=pick([2,3,4,5]),k=pick([2,3,4]),n=rnd(2,9),K=g+k*n,S=pick([["Bowling",`Schuhe ${g} €`,`${k} € pro Spiel`,"Spiele"],["Fahrradverleih",`Grundgebühr ${g} €`,`${k} € pro Stunde`,"Stunden"],["Minigolf",`Schläger ${g} €`,`${k} € pro Runde`,"Runden"]]);
+    return num(`${S[0]}: ${S[1]} und ${S[2]}. Der Fuchs zahlt ${K} €.<br>Wie viele ${S[3]} sind das?`,n,"",`n = ${fr("K − "+g+" €",k+" €")} = ${fr(K+" € − "+g+" €",k+" €")} = ${n}`);}
+  if(rnd(0,1)){const s0=pick([5,10,15,20]),r=pick([2,3,4,5]),tt=rnd(5,20),L=s0+r*tt;if(L<=100)return num(`Ein Handy-Akku steht auf ${s0} % und lädt ${r} % pro Minute. Es gilt L = ${s0} % + ${r} %/min · t.<br>Nach wie vielen Minuten zeigt er ${L} %?`,tt,"min",`t = ${fr("L − "+s0+" %",r+" %/min")} = ${fr(L+" % − "+s0+" %",r+" %/min")} = ${tt} min`);}
+  const g=pick([3,3.5,4,4.5]),k=pick([2,2.5,3]),s=rnd(4,15),K=g+k*s;
+  return num(`Ein Taxi kostet ${kz(g)} € Grundgebühr und ${kz(k)} € pro km. Die Fahrt kostet ${kz(K)} €.<br>Wie weit war die Fahrt?`,s,"km",`s = ${fr("K − "+kz(g)+" €",kz(k)+" €/km")} = ${fr(kz(K)+" € − "+kz(g)+" €",kz(k)+" €/km")} = ${s} km`);}
+
+/* ================= Master-Level Block 1 (leicht über AE III, nur im Trainer) ================= */
+function mf1(){const F=pick([
+    ["s = ½ · a · t²","a","a = 2s : t²",["a = s : (2t²)","a = 2s − t²","a = (s : 2) · t²"],"| · 2 → a · t² = 2s. | : t² → a = "+fr("2s","t²")+"."],
+    ["E = ½ · m · v²","m","m = 2E : v²",["m = E : (2v²)","m = 2E − v²","m = 2E · v²"],"| · 2 → m · v² = 2E. | : v² → m = "+fr("2E","v²")+"."],
+    ["K = G + k · n","k","k = (K − G) : n",["k = K : n − G","k = (K + G) : n","k = K − G : n"],"| − G → k · n = K − G. | : n → k = "+fr("K − G","n")+"."],
+    ["y = (x + a) : b","x","x = b · y − a",["x = b · y + a","x = y : b − a","x = (y − a) · b"],"| · b → x + a = b · y. | − a → x = b · y − a."]]);
+  return mc(`Stelle um nach <b>${F[1]}</b>: <b>${F[0]}</b>`,"",F[2],F[3],ZST+"Seiten tauschen. "+F[4]);}
+function mf2(){const a=rnd(3,12),f=rnd(0,1);
+  return f?num(`Fülle die Lücke: <b>(x + □)² = x² + ${2*a}x + ${a*a}</b>. Welche Zahl gehört in das Kästchen?`,a,"",`Die Mitte ist 2 · x · □ = ${2*a}x, also □ = ${a}. Probe: ${a}² = ${a*a} ✓`)
+          :num(`Fülle die Lücke: <b>x² − ${2*a}x + □ = (x − ${a})²</b>. Welche Zahl gehört in das Kästchen?`,a*a,"",`Das letzte Glied ist ${a}² = ${a*a}.`);}
+function mf3(){const g=pick([4,5,6,8,10]),k=pick([0.05,0.1]),k2=pick([0.15,0.2,0.25]),m=g/(k2-k);
+  if(!Number.isInteger(Math.round(m*1000)/1000))return mf3();
+  return num(`Tarif A: ${kz(g)} € Grundgebühr und ${kz(k)} € pro Minute. Tarif B: keine Grundgebühr, ${kz(k2)} € pro Minute.<br>Bei wie vielen Minuten kosten beide gleich viel?`,Math.round(m),"min",rechnung([[`${kz(g)} + ${kz(k)}m`,`${kz(k2)}m`,`| − ${kz(k)}m`],[kz(g),`${kz(Math.round((k2-k)*100)/100)}m`,`| : ${kz(Math.round((k2-k)*100)/100)}`],["m",`${Math.round(m)}`]]));}
+function mf4(){const x=rnd(4,15),k=rnd(2,9),u=2*(2*x+k);
+  return num(`Ein Rechteck ist ${k} cm länger als breit. Sein Umfang ist ${u} cm.<br>Wie breit ist es?`,x,"cm",rechnung([[`2 · (x + x + ${k})`,`${u}`,"| : 2"],[`2x + ${k}`,`${u/2}`,`| − ${k}`],["2x",`${u/2-k}`,"| : 2"],["x",`${x}`]]));}
+
 /* ================= Master-Level (nach dem Endgegner, leicht über AE III) ================= */
 function gm1(){if(rnd(0,1)){const k=rnd(2,9),x=6*k,s=11*k;
     return num(`Addiert man zu einer Zahl ihre Hälfte und ihr Drittel, erhält man ${s}. Wie heißt die Zahl?`,x,"",rechnung([[`x + ${fr("x",2)} + ${fr("x",3)}`,`${s}`,"| · 6"],["6x + 3x + 2x",`${6*s}`,"zusammenfassen"],["11x",`${6*s}`,"| : 11"],["x",`${x}`]]));}
@@ -957,7 +1057,11 @@ function gm4(){if(rnd(0,1)){const x=rnd(6,14),j=rnd(2,9),S=4*x+2*j;
 function gm5(){const n=rnd(10,20),p1=pick([35,40,45]),p2=pick([20,25,30]),x=rnd(2,n-2),T=p1*x+p2*(n-x);
   return num(`Konzert: Ein Sitzplatz kostet ${p1} €, ein Stehplatz ${p2} €. Eine Gruppe kauft ${n} Karten für zusammen ${T} €. Wie viele Sitzplätze sind es?`,x,"",rechnung([[`${p1}x + ${p2}(${n} − x)`,`${T}`,"Klammer auflösen"],[`${p1}x + ${p2*n} − ${p2}x`,`${T}`,"zusammenfassen"],[`${p1-p2}x + ${p2*n}`,`${T}`,`| − ${p2*n}`],[`${p1-p2}x`,`${T-p2*n}`,`| : ${p1-p2}`],["x",`${x}`]]));}
 
-const MASTER=[]; /* Master-Level kommt nach Level 3 */
+const MASTER=[
+  {id:"M1",nr:"M1",name:"Knifflige Formeln",gen:mf1,runde:5},
+  {id:"M2",nr:"M2",name:"Lücken in binomischen Formeln",gen:mf2,runde:5},
+  {id:"M3",nr:"M3",name:"Zwei Tarife",gen:mf3,runde:5},
+  {id:"M4",nr:"M4",name:"Rechteck-Rätsel",gen:mf4,runde:5}];
 
 const masterSichtbar=()=>MASTER.length>0&&(S.lehrer||stars("m")>=3);
 const mfertig=id=>!!S.mcredit[id];
