@@ -1056,17 +1056,17 @@ function q2d(lv,i){const t=typ(i,2);
 
 /* ===== Level 3: Reelle Zahlen ===== */
 const RI=["rational","irrational"];
-function q3a(lv,i){const L0=[[WZ(16),0,"16 ist eine Quadratzahl: 4"],[WZ(7),1,"7 ist keine Quadratzahl"],["0,75",0,"0,75 = ¾"],["π",1,"π hat unendlich viele Stellen ohne Periode"],[WZ(100),0,"= 10"],[WZ(3),1,"3 ist keine Quadratzahl"],["0,5",0,"0,5 = ½"]];
+function q3a(lv,i){const L0=[[WZ(16),0,"16 ist eine Quadratzahl: 4"],[WZ(7),1,"7 ist keine Quadratzahl"],["0,75",0,"0,75 = ¾"],[WZ(11),1,"11 ist keine Quadratzahl"],[WZ(100),0,"= 10"],[WZ(3),1,"3 ist keine Quadratzahl"],["0,5",0,"0,5 = ½"]];
   const L1=[[WZ("0,09"),0,"= 0,3"],[WZ("0,9"),1,"0,9 ist keine Quadratzahl mit passenden Stellen"],["0,"+ov("3"),0,"periodisch: = ⅓"],["0,1010010001…",1,"keine Periode"],[WZ(fr(4,9)),0,"= ⅔"],[KZ(27),0,"= 3"],[KZ(10),1,"10 ist keine Kubikzahl"]];
-  const L2=[[WZ(2)+" · "+WZ(2),0,"= 2"],[WZ(8),1,"8 ist keine Quadratzahl"],["0,"+ov("12"),0,"periodisch: = 12/99"],["1,4142",0,"endliche Dezimalzahl, nur eine Näherung von √2"],[WZ("1,44"),0,"= 1,2"],[KZ("0,001"),0,"= 0,1"],["π − 3",1,"π ist irrational"]];
+  const L2=[[WZ("0,16"),0,"= 0,4"],[WZ(8),1,"8 ist keine Quadratzahl"],["0,"+ov("12"),0,"periodisch: = 12/99"],["1,4142",0,"endliche Dezimalzahl, nur eine Näherung von √2"],[WZ("1,44"),0,"= 1,2"],[KZ("0,001"),0,"= 0,1"],[WZ(5)+" − 2",1,"√5 ist irrational"]];
   const[z,r,ex]=pick([L0,L1,L2][lv]);return mc(`Ist die Zahl ${z} rational oder irrational?`,"",RI[r],[RI[1-r]],ex);}
 const ZB=["ℕ","ℤ","ℚ","ℝ"];
-function q3b(lv,i){const L0=[["7",0],["−4",1],["½",2],[WZ(2),3],["0",0],["−12",1],["0,25",2],["π",3]];
+function q3b(lv,i){const L0=[["7",0],["−4",1],["½",2],[WZ(2),3],["0",0],["−12",1],["0,25",2],[WZ(13),3]];
   const L1=[[WZ(49),0],["−"+WZ(9),1],["0,"+ov("6"),2],[WZ(5),3],[KZ(8),0],["−0,5",2],[fr(10,5),0]];
   const L2=[["Lösung von x + 9 = 4",1],["Lösung von 3x = 2",2],["Lösung von x² = 7 mit x &gt; 0",3],["Lösung von 2x = 18",0],["Temperatur −3,5 °C",2],["Anzahl der Schüler: 24",0],["Diagonale eines Quadrats mit 1 m Seite: √2 m",3]];
   const[z,r]=pick([L0,L1,L2][lv]);return mc(`In welchem <b>kleinsten</b> Zahlbereich liegt ${z}?`,"",ZB[r],ZB.filter((_,k)=>k!==r),`${z} gehört zu ${ZB.slice(r).join(", ")}. Der kleinste ist ${ZB[r]}.`);}
 function q3c(lv,i){const S=[[[WZ(16),4],["3,9",3.9],[WZ(20),Math.sqrt(20)],["4,5",4.5]],[[WZ(2),Math.SQRT2],["1,4",1.4],["1,42",1.42],[fr(3,2),1.5]],[[WZ(5),Math.sqrt(5)],["2,2",2.2],[fr(9,4),2.25],["2,3",2.3]],
-   [[WZ(3),Math.sqrt(3)],["1,7",1.7],[fr(7,4),1.75],["1,8",1.8]],[["π",Math.PI],[fr(22,7),22/7],["3,15",3.15],[WZ(10),Math.sqrt(10)]],[[WZ(50),Math.sqrt(50)],["7",7],[fr(29,4),7.25],["7,1",7.1]]];
+   [[WZ(3),Math.sqrt(3)],["1,7",1.7],[fr(7,4),1.75],["1,8",1.8]],[["3,1",3.1],[fr(22,7),22/7],["3,15",3.15],[WZ(10),Math.sqrt(10)]],[[WZ(50),Math.sqrt(50)],["7",7],[fr(29,4),7.25],["7,1",7.1]]];
   const set=lv===0?pick(S.slice(0,1).concat(S.slice(5))):lv===1?pick(S.slice(1,4)):pick(S.slice(3,5));
   const gross=typ(i,2)===0;const sorted=set.slice().sort((a,b)=>a[1]-b[1]);const ziel=gross?sorted[3]:sorted[0];
   return mc(`Welche Zahl ist am ${gross?"größten":"kleinsten"}?`,"",ziel[0],set.filter(x=>x!==ziel).map(x=>x[0]),`Als Dezimalzahl: ${sorted.map(x=>x[0]+" ≈ "+D(Math.round(x[1]*1000)/1000)).join(" &lt; ")}`);}
