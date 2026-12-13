@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
-<title>Trainer Prismen</title><meta name="claude:search" content="Mathe-Trainer als Levelspiel in der Boulderhalle zu Prismen, Klasse 8: Prismen erkennen, Grundfläche finden, Prismen benennen, Ecken, Kanten und Flächen zählen. Spiele werden nacheinander freigeschaltet, Sterne für geschaffte Runden, Credits als goldene Kletter-Volumen-Münzen, Lehrer-Code zum Freischalten.">
+<title>Trainer Prismen</title><meta name="claude:search" content="Mathe-Trainer als Levelspiel in der Boulderhalle zu Prismen, Klasse 8: Prismen erkennen, Netz und Schrägbild, Oberflächeninhalt, Volumen und Verpackungen mit Endgegner und Master-Level. Spiele werden nacheinander freigeschaltet, Sterne für geschaffte Runden, Credits als goldene Kletter-Volumen-Münzen, Lehrer-Code zum Freischalten.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout: Levelspiel im Detektivbüro bei Nacht. Startseite = Level-Pfad, Spielfeld = weiße Aufgabenkarte, Sterne fliegen zum Zähler oben */
@@ -210,8 +210,12 @@ const LEVELS=[
     {id:"3b",nr:"3-2",name:"Mantelfläche",gen:gO2},
     {id:"3c",nr:"3-3",name:"Oberflächeninhalt berechnen",gen:gO3},
     {id:"3d",nr:"3-4",name:"Sachaufgaben",gen:gO4,runde:5}]},
-  {nr:4,name:"Volumen und Verpackungen",info:"kommt bald"}];
-const ALLE_LEVEL_DA=false; /* auf true setzen, wenn alle Level gebaut sind */
+  {nr:4,name:"Volumen und Verpackungen",spiele:[
+    {id:"4a",nr:"4-1",name:"Würfel zählen",gen:gV1},
+    {id:"4b",nr:"4-2",name:"Volumeneinheiten umrechnen",gen:gV2},
+    {id:"4c",nr:"4-3",name:"Volumen berechnen",gen:gV3},
+    {id:"4d",nr:"4-4",name:"Sachaufgaben",gen:gV4,runde:5}]}];
+const ALLE_LEVEL_DA=true; /* auf true setzen, wenn alle Level gebaut sind */
 const ALLE=LEVELS.flatMap(l=>l.spiele||[]);
 const BONUS_PRO_MUENZE=5, HTML=true, STD_EINHEIT="";
 let S={stars:{},bonus:{},topf:0,muenzen:0,mcredit:{},lehrer:false};
@@ -1065,7 +1069,11 @@ function gm4(){if(rnd(0,1)){const x=rnd(6,14),j=rnd(2,9),S=4*x+2*j;
 function gm5(){const n=rnd(10,20),p1=pick([35,40,45]),p2=pick([20,25,30]),x=rnd(2,n-2),T=p1*x+p2*(n-x);
   return num(`Konzert: Ein Sitzplatz kostet ${p1} €, ein Stehplatz ${p2} €. Eine Gruppe kauft ${n} Karten für zusammen ${T} €. Wie viele Sitzplätze sind es?`,x,"",rechnung([[`${p1}x + ${p2}(${n} − x)`,`${T}`,"Klammer auflösen"],[`${p1}x + ${p2*n} − ${p2}x`,`${T}`,"zusammenfassen"],[`${p1-p2}x + ${p2*n}`,`${T}`,`| − ${p2*n}`],[`${p1-p2}x`,`${T-p2*n}`,`| : ${p1-p2}`],["x",`${x}`]]));}
 
-const MASTER=[];
+const MASTER=[
+  {id:"M1",nr:"M1",name:"Verdoppeln und Verdreifachen",gen:mv1,runde:5},
+  {id:"M2",nr:"M2",name:"Der Stein im Aquarium",gen:mv2,runde:5},
+  {id:"M3",nr:"M3",name:"Knete umformen",gen:mv3,runde:5},
+  {id:"M4",nr:"M4",name:"Die beste Verpackung",gen:mv4,runde:5}];
 
 const masterSichtbar=()=>MASTER.length>0&&(S.lehrer||stars("m")>=3);
 const mfertig=id=>!!S.mcredit[id];
@@ -1446,6 +1454,119 @@ function gO4(lv,i){
   const[a,c,s,hg]=zieh("o4v",[[1.2,0.6,0.5,0.4],[1.6,0.4,1,0.8],[1,0.4,0.5,0.4]]);const L=zieh("o4vl",[1.5,2]);const ag=rund((a+c)*hg/2),u=rund(a+c+2*s),ao=rund(2*ag+u*L),d=Math.ceil(ao/2-1e-9);
   return num(`Ein Kletter-Volumen (Trapez: a = ${m_(a)}, c = ${m_(c)}, Schenkel je ${m_(s)}, ${HG_} = ${m_(hg)}; Länge ${m_(L)}) wird rundum gestrichen. 1 Dose reicht für 2 m². Wie viele Dosen braucht man?`,d,"",
     `${AG_} = ${fr(1,2)} · (${m_(a)} + ${m_(c)}) · ${m_(hg)} = ${m2(ag)}. u = ${m_(u)}, ${AM_} = ${m_(u)} · ${m_(L)} = ${m2(rund(u*L))}. ${AO_} = 2 · ${m2(ag)} + ${m2(rund(u*L))} = ${m2(ao)}. ${m2(ao)} : 2 m² = ${dez(rund(ao/2))} → ${d} Dosen.`);}
+
+/* ================= Level 4: Volumen und Verpackungen (Woche 4) ================= */
+/* Sterne-Regel: lv 0 = ★ (alle), lv 1 = ★★, lv 2 = ★★★. In jeder Runde kommen alle Aufgabentypen des Spiels vor. */
+const cm3=x=>dez(x)+" cm³", dm3=x=>dez(x)+" dm³", m3=x=>dez(x)+" m³", l_=x=>dez(x)+" l", ml_=x=>dez(x)+" ml";
+/* Quader aus Würfeln (Schrägbild, 45°, halbe Tiefe) */
+function wuerfelSvg(a,b,c){const U=Math.min(36,240/(a+0.36*b),160/(c+0.36*b)),k=.3536,P=(x,y,z)=>[(x+k*y)*U,-(z+k*y)*U],pt=p=>p[0].toFixed(1)+","+p[1].toFixed(1);let s="";
+  const poly=(ps,f)=>s+=`<polygon points="${ps.map(pt).join(" ")}" fill="${f}" stroke="#000" stroke-width="2" stroke-linejoin="round"/>`;
+  const L=(p,q)=>s+=`<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke="#1565C0" stroke-width="1.2"/>`;
+  poly([P(0,0,0),P(a,0,0),P(a,0,c),P(0,0,c)],"rgba(21,101,192,.14)");poly([P(0,0,c),P(a,0,c),P(a,b,c),P(0,b,c)],"rgba(21,101,192,.26)");poly([P(a,0,0),P(a,b,0),P(a,b,c),P(a,0,c)],"rgba(21,101,192,.2)");
+  for(let i=1;i<a;i++){L(P(i,0,0),P(i,0,c));L(P(i,0,c),P(i,b,c));}
+  for(let j=1;j<b;j++){L(P(0,j,c),P(a,j,c));L(P(a,j,0),P(a,j,c));}
+  for(let h=1;h<c;h++){L(P(0,0,h),P(a,0,h));L(P(a,0,h),P(a,b,h));}
+  const W=(a+k*b)*U,H=(c+k*b)*U;return `<svg viewBox="-8 ${(-H-8).toFixed(0)} ${(W+16).toFixed(0)} ${(H+16).toFixed(0)}" style="max-width:${Math.min(300,W+16)}px;width:100%;max-height:180px">${s}</svg>`;}
+
+/* 4-1 Würfel zählen – Typen: Würfelbau · Schichten · Würfel in der Kiste */
+function gV1(lv,i){const t=typ(i,3);
+  if(lv===0){
+    if(t===0){const[a,b,c]=zieh("v1a",[[3,2,2],[4,2,1],[2,2,3],[3,3,2],[4,3,1],[2,3,2]]);return num(`Der Quader ist aus Würfeln mit 1 cm Kantenlänge gebaut. Wie groß ist sein Volumen?`,a*b*c,"cm³",
+      `Eine Schicht: ${a} · ${b} = ${a*b} Würfel. ${c} ${c===1?"Schicht":"Schichten"}: ${c} · ${a*b} = ${a*b*c} Würfel. V = ${cm3(a*b*c)}.`,wuerfelSvg(a,b,c));}
+    if(t===1){const[n,k]=zieh("v1b",[[6,3],[8,2],[12,3],[10,4],[9,2],[15,2]]);return num(`In einer Schicht liegen ${n} Würfel mit 1 cm Kantenlänge. Der Quader hat ${k} Schichten. Wie groß ist das Volumen?`,n*k,"cm³",`${k} · ${n} = ${n*k} Würfel, also V = ${cm3(n*k)}.`);}
+    const[a,b,c]=zieh("v1c",[[5,4,2],[6,3,2],[4,4,4],[10,2,3],[5,5,2]]);return num(`Eine Kiste ist innen ${cm(a)} lang, ${cm(b)} breit und ${cm(c)} hoch. Wie viele Würfel mit 1 cm Kantenlänge passen hinein?`,a*b*c,"",`Eine Schicht: ${a} · ${b} = ${a*b} Würfel. ${c} Schichten: ${a*b*c} Würfel.`);}
+  if(lv===1){
+    if(t===0){const[a,b,c]=zieh("v1d",[[5,3,4],[6,4,3],[5,4,5],[6,3,4],[4,4,6]]);return num(`Der Quader ist aus Würfeln mit 1 cm Kantenlänge gebaut. Wie groß ist sein Volumen?`,a*b*c,"cm³",
+      `Eine Schicht: ${a} · ${b} = ${a*b} Würfel. ${c} Schichten: ${a*b*c} Würfel. V = ${cm3(a*b*c)}.`,wuerfelSvg(a,b,c));}
+    if(t===1){const[n,k]=zieh("v1e",[[12,4],[15,3],[20,5],[18,4],[24,3]]);return num(`Ein Quader aus 1-cm-Würfeln hat V = ${cm3(n*k)}. In einer Schicht liegen ${n} Würfel. Wie viele Schichten hat er?`,k,"",`${n*k} : ${n} = ${k} Schichten.`);}
+    const[a,b,c]=zieh("v1f",[[10,6,4],[8,6,4],[12,8,2],[10,10,6],[6,4,4]]);const n=(a/2)*(b/2)*(c/2);return num(`In eine Kiste (innen ${cm(a)} × ${cm(b)} × ${cm(c)}) werden Würfel mit 2 cm Kantenlänge gelegt. Wie viele passen hinein?`,n,"",
+      `Der Länge nach ${a} : 2 = ${a/2}, der Breite nach ${b/2}, übereinander ${c/2}. ${a/2} · ${b/2} · ${c/2} = ${n} Würfel.`);}
+  if(t===0){const[a,b,c]=zieh("v1g",[[3,2,2],[2,2,2],[3,3,1],[4,2,2]]);return num(`Der Quader ist aus Würfeln mit <b>2 cm</b> Kantenlänge gebaut. Wie groß ist sein Volumen?`,a*b*c*8,"cm³",
+    `${a} · ${b} · ${c} = ${a*b*c} Würfel. Ein Würfel: 2 cm · 2 cm · 2 cm = ${cm3(8)}. V = ${a*b*c} · ${cm3(8)} = ${cm3(a*b*c*8)}.`,wuerfelSvg(a,b,c));}
+  if(t===1){const[a,b,h]=zieh("v1h",[[4,3,5],[5,2,6],[6,3,4],[5,4,3]]);return num(`Ein Quader aus 1-cm-Würfeln hat eine Grundfläche von ${cm(a)} × ${cm(b)} und V = ${cm3(a*b*h)}. Wie hoch ist er?`,h,"cm",`Eine Schicht: ${a*b} Würfel. ${a*b*h} : ${a*b} = ${h} Schichten, also ${cm(h)} hoch.`);}
+  const[a,b,c,k]=zieh("v1i",[[12,9,6,2],[10,7,5,2],[13,8,6,3],[11,9,4,2]]);const n=Math.floor(a/k)*Math.floor(b/k)*Math.floor(c/k);
+  return num(`Eine Kiste ist innen ${cm(a)} × ${cm(b)} × ${cm(c)} groß. Wie viele Würfel mit ${cm(k)} Kantenlänge passen höchstens hinein?`,n,"",
+    `Der Länge nach ${Math.floor(a/k)}, der Breite nach ${Math.floor(b/k)}, übereinander ${Math.floor(c/k)} (Reste bleiben frei). ${Math.floor(a/k)} · ${Math.floor(b/k)} · ${Math.floor(c/k)} = ${n} Würfel.`);}
+
+/* 4-2 Volumeneinheiten umrechnen – Typen: nach unten · nach oben · Liter und Milliliter */
+function gV2(lv,i){const t=typ(i,3);
+  if(lv===0){
+    if(t===0){const[x,e1,e2]=zieh("v2a",[[3,"dm³","cm³"],[5,"m³","dm³"],[2,"dm³","cm³"],[7,"m³","dm³"],[4,"dm³","cm³"]]);return num(`${x} ${e1} = ? ${e2}`,x*1000,e2,`Eine Stufe nach unten: · 1000. ${x} · 1000 = ${x*1000}.`);}
+    if(t===1){const[x,e1,e2]=zieh("v2b",[[6000,"cm³","dm³"],[2000,"dm³","m³"],[9000,"cm³","dm³"],[4000,"dm³","m³"],[1000,"cm³","dm³"]]);return num(`${x} ${e1} = ? ${e2}`,x/1000,e2,`Eine Stufe nach oben: : 1000. ${x} : 1000 = ${x/1000}.`);}
+    const v=zieh("v2c",[["2 l","ml",2000,"1 l = 1000 ml, also 2 · 1000 ml = 2000 ml."],["3000 ml","l",3,"1000 ml = 1 l, also 3000 ml : 1000 = 3 l."],["5 dm³","l",5,"1 dm³ = 1 l."],["250 cm³","ml",250,"1 cm³ = 1 ml."],["4 l","dm³",4,"1 l = 1 dm³."]]);
+    return num(`${v[0]} = ? ${v[1]}`,v[2],v[1],v[3]);}
+  if(lv===1){
+    if(t===0){const[x,e1,e2]=zieh("v2d",[[1.5,"dm³","cm³"],[0.3,"m³","dm³"],[2.75,"dm³","cm³"],[0.05,"m³","dm³"],[4.2,"m³","dm³"]]);return num(`${dez(x)} ${e1} = ? ${e2}`,rund(x*1000),e2,`Eine Stufe nach unten: · 1000. ${dez(x)} · 1000 = ${dez(rund(x*1000))}.`);}
+    if(t===1){const[x,e1,e2]=zieh("v2e",[[2500,"cm³","dm³"],[750,"dm³","m³"],[80,"cm³","dm³"],[1200,"dm³","m³"],[350,"cm³","dm³"]]);return num(`${x} ${e1} = ? ${e2}`,rund(x/1000),e2,`Eine Stufe nach oben: : 1000. ${x} : 1000 = ${dez(rund(x/1000))}.`);}
+    const v=zieh("v2f",[["0,75 l","ml",750,"0,75 · 1000 ml = 750 ml."],["330 ml","l",0.33,"330 : 1000 = 0,33 l."],["0,2 m³","l",200,"0,2 m³ = 200 dm³ = 200 l."],["1,5 l","cm³",1500,"1,5 l = 1,5 dm³ = 1500 cm³."],["2500 ml","dm³",2.5,"2500 ml = 2500 cm³ = 2,5 dm³."]]);
+    return num(`${v[0]} = ? ${v[1]}`,v[2],v[1],v[3]);}
+  if(t===0){const[x,e1,e2,f]=zieh("v2g",[[0.004,"m³","cm³",1e6],[2,"m³","cm³",1e6],[0.25,"m³","cm³",1e6],[0.0015,"m³","cm³",1e6]]);return num(`${dez(x)} ${e1} = ? ${e2}`,rund(x*f),e2,`Zwei Stufen nach unten: · 1000 · 1000 = · 1 000 000. ${dez(x)} m³ = ${dez(rund(x*1000))} dm³ = ${dez(rund(x*f))} cm³.`);}
+  if(t===1){const[x,e2]=zieh("v2h",[[45000,"m³"],[3500,"m³"],[120000,"m³"],[800,"l"]]);
+    if(e2==="l")return num(`${x} cm³ = ? l`,rund(x/1000),"l",`${x} cm³ = ${x} ml. ${x} : 1000 = ${dez(rund(x/1000))} l.`);
+    return num(`${x} cm³ = ? m³`,rund(x/1e6),"m³",`Zwei Stufen nach oben: ${x} cm³ = ${dez(rund(x/1000))} dm³ = ${dez(rund(x/1e6))} m³.`);}
+  const v=zieh("v2i",[["0,5 l","450 cm³","0,5 l ist mehr: 0,5 l = 500 cm³ > 450 cm³."],["1,2 l","1100 ml","1,2 l = 1200 ml > 1100 ml."],["0,03 m³","25 l","0,03 m³ = 30 dm³ = 30 l > 25 l."],["2 dm³","1900 ml","2 dm³ = 2000 cm³ = 2000 ml > 1900 ml."]]);
+  const tausch=rnd(0,1);const A=tausch?v[1]:v[0],B=tausch?v[0]:v[1];
+  return mc(`Was ist mehr: <b>${A}</b> oder <b>${B}</b>?`,"",v[0],[v[1],"gleich viel"],v[2]);}
+
+/* 4-3 Volumen mit V = A_G · h – Typen: Quader · Dreieck · Trapez/rückwärts */
+function gV3(lv,i){const t=typ(i,3);
+  if(lv===0){
+    if(t===0){const[a,b,h]=zieh("v3q",[[5,4,6],[3,2,10],[6,5,4],[8,2,5],[7,3,4]]);return num(`Quader: Grundfläche ${cm(a)} × ${cm(b)}, h = ${cm(h)}. Berechne V.`,a*b*h,"cm³",
+      `${AG_} = ${cm(a)} · ${cm(b)} = ${cm2(a*b)}. V = ${cm2(a*b)} · ${cm(h)} = ${cm3(a*b*h)}.`);}
+    if(t===1){const ag=zieh("v3g",[12,15,20,8,25]),h=zieh("v3h",[3,4,5,6,10]);return num(`Ein Prisma hat ${AG_} = ${cm2(ag)} und h = ${cm(h)}. Berechne V.`,ag*h,"cm³",`V = ${AG_} · h = ${cm2(ag)} · ${cm(h)} = ${cm3(ag*h)}.`);}
+    const[p,q,h]=zieh("v3r",[[4,3,10],[6,4,5],[8,5,3],[6,2,10],[10,4,6]]);const ag=p*q/2;return num(`Dreiseitiges Prisma: rechtwinkliges Dreieck mit ${cm(p)} und ${cm(q)} am rechten Winkel, h = ${cm(h)}. Berechne V.`,ag*h,"cm³",
+      `${AG_} = ${fr(1,2)} · ${cm(p)} · ${cm(q)} = ${cm2(ag)}. V = ${cm2(ag)} · ${cm(h)} = ${cm3(ag*h)}.`);}
+  if(lv===1){
+    if(t===0){const[a,b,h]=zieh("v3qd",[[2.5,4,8],[1.5,6,10],[3.5,2,12],[4.5,2,5]]);return num(`Quader: Grundfläche ${cm(a)} × ${cm(b)}, h = ${cm(h)}. Berechne V.`,rund(a*b*h),"cm³",
+      `${AG_} = ${cm(a)} · ${cm(b)} = ${cm2(rund(a*b))}. V = ${cm2(rund(a*b))} · ${cm(h)} = ${cm3(rund(a*b*h))}.`);}
+    if(t===1){const[g,hg]=zieh("v3gl",[[6,4],[8,3],[10,6],[7,4],[5,3]]);const h=zieh("v3gh",[10,12,15,20]);const ag=g*hg/2;return num(`Dreiseitiges Prisma: Dreieck mit g = ${cm(g)} und ${HG_} = ${cm(hg)}, h = ${cm(h)}. Berechne V.`,rund(ag*h),"cm³",
+      `${AG_} = ${fr(1,2)} · ${cm(g)} · ${cm(hg)} = ${cm2(ag)}. V = ${cm2(ag)} · ${cm(h)} = ${cm3(rund(ag*h))}.`);}
+    const[a,c,,hg]=zieh("v3t",TRAP);const h=zieh("v3th",[5,8,10,12]);const ag=(a+c)*hg/2;return num(`Trapez-Prisma: a = ${cm(a)}, c = ${cm(c)}, ${HG_} = ${cm(hg)}, h = ${cm(h)}. Berechne V.`,ag*h,"cm³",
+      `${AG_} = ${fr(1,2)} · (${cm(a)} + ${cm(c)}) · ${cm(hg)} = ${cm2(ag)}. V = ${cm2(ag)} · ${cm(h)} = ${cm3(ag*h)}.`);}
+  if(t===0){const[ag,h]=zieh("v3rh",[[16,15],[24,8],[18,12],[35,6]]);return num(`Ein Prisma hat V = ${cm3(ag*h)} und ${AG_} = ${cm2(ag)}. Wie hoch ist es?`,h,"cm",`V = ${AG_} · h, also h = ${cm3(ag*h)} : ${cm2(ag)} = ${cm(h)}.`);}
+  if(t===1){const[a,b,c]=zieh("v3rq",[[6,5,6],[8,4,5],[12,5,3],[9,4,5]]);return num(`Ein Quader hat V = ${cm3(a*b*c)}. Seine Grundfläche ist ${cm(a)} × ${cm(b)}. Wie hoch ist er?`,c,"cm",`${AG_} = ${cm2(a*b)}. h = ${cm3(a*b*c)} : ${cm2(a*b)} = ${cm(c)}.`);}
+  const a=zieh("v3w",[3,4,5,6,7,8,10]);return num(`Ein Würfel hat V = ${cm3(a*a*a)}. Wie lang ist eine Kante?`,a,"cm",`Gesucht ist eine Zahl, die dreimal mit sich selbst multipliziert ${a*a*a} ergibt: ${a} · ${a} · ${a} = ${a*a*a}. Die Kante ist ${cm(a)} lang.`);}
+
+/* 4-4 Sachaufgaben (5 pro Runde) – Typen: Füllmenge · Passt es? · Materialvergleich bzw. Anzahl */
+const PACKS=[["Eine Saftpackung",6,4,12.5],["Eine Milchtüte",7,7,20],["Ein Trinkpäckchen",5,4,10],["Eine Kühlbox",40,25,30],["Ein Aquarium",50,30,40]];
+function gV4(lv,i){const t=typ(i,3);
+  if(lv===0){
+    if(t===0){const[n,a,b,h]=zieh("v4f",PACKS);const v=rund(a*b*h);return num(`${n} ist innen ${cm(a)} breit, ${cm(b)} tief und ${cm(h)} hoch. Wie viele Liter passen hinein?`,rund(v/1000),"l",
+      `V = ${cm(a)} · ${cm(b)} · ${cm(h)} = ${cm3(v)}. ${cm3(v)} = ${ml_(v)} = ${l_(rund(v/1000))}.`);}
+    if(t===1){const[a,b,h,w]=zieh("v4p",[[6,4,8,200],[5,5,20,500],[7,7,20,1000],[6,5,10,250]]);const v=a*b*h,ok=v>=w;
+      return mc(`Eine Packung ist ${cm(a)} × ${cm(b)} × ${cm(h)} groß. Passen ${ml_(w)} hinein?`,"",ok?"ja":"nein",[ok?"nein":"ja"],`V = ${cm3(v)} = ${ml_(v)}. ${ok?`${ml_(v)} ≥ ${ml_(w)}, es passt.`:`${ml_(v)} < ${ml_(w)}, es passt nicht.`}`);}
+    const[V,f]=zieh("v4a",[[10,0.5],[6,0.5],[12,1.5],[20,0.25],[3,0.25]]);return num(`Ein Wasserkanister fasst ${l_(V)}. Wie viele Flaschen mit ${l_(f)} kann man damit füllen?`,rund(V/f),"",`${l_(V)} : ${l_(f)} = ${dez(rund(V/f))} Flaschen.`);}
+  if(lv===1){
+    if(t===0){const[g,hg,L]=zieh("v4d",[[4,3.5,21],[6,5.2,20],[5,4.3,30],[3,2.6,20]]);const v=rund(g*hg/2*L);return num(`Eine Schokoladen-Packung ist ein dreiseitiges Prisma: gleichseitiges Dreieck mit a = ${cm(g)} und ${HG_} ≈ ${cm(hg)}, ${cm(L)} lang. Wie groß ist ihr Volumen?`,v,"cm³",
+      `${AG_} = ${fr(1,2)} · ${cm(g)} · ${cm(hg)} = ${cm2(rund(g*hg/2))}. V = ${cm2(rund(g*hg/2))} · ${cm(L)} = ${cm3(v)}.`);}
+    if(t===1){const[a,b,h]=zieh("v4t",[[1.2,0.8,0.5],[2,1,0.6],[1.5,1,0.8],[2.5,1.2,0.5]]);const v=rund(a*b*h);return num(`Ein Wassertank ist ${m_(a)} lang, ${m_(b)} breit und ${m_(h)} hoch. Wie viele Liter fasst er?`,rund(v*1000),"l",
+      `V = ${m_(a)} · ${m_(b)} · ${m_(h)} = ${m3(v)} = ${dm3(rund(v*1000))} = ${l_(rund(v*1000))}.`);}
+    const P=zieh("v4m",[[[8,5,25],[10,10,10]],[[20,10,5],[10,10,10]],[[4,10,25],[5,10,20]],[[16,5,25],[20,10,10]]]);const ao=([a,b,c])=>2*(a*b+a*c+b*c);const A=ao(P[0]),B=ao(P[1]);
+    return mc(`Packung A ist ${P[0].map(cm).join(" × ")} groß, Packung B ${P[1].map(cm).join(" × ")}. Beide haben dasselbe Volumen. Welche braucht weniger Material?`,"",A<B?"A":"B",[A<B?"B":"A","beide gleich viel"],
+      `${AO_} von A = ${cm2(A)}, ${AO_} von B = ${cm2(B)}. ${A<B?"A":"B"} braucht weniger Material.`);}
+  if(t===0){const[a,b,w]=zieh("v4w",[[60,30,45],[50,40,30],[80,25,60],[40,25,15]]);const h=rund(w*1000/(a*b));return num(`In ein Aquarium mit der Grundfläche ${cm(a)} × ${cm(b)} werden ${l_(w)} Wasser gefüllt. Wie hoch steht das Wasser?`,h,"cm",
+    `${l_(w)} = ${cm3(w*1000)}. ${AG_} = ${cm2(a*b)}. h = ${cm3(w*1000)} : ${cm2(a*b)} = ${cm(h)}.`);}
+  if(t===1){const[a,b,h,x,y,z]=zieh("v4l",[[40,30,20,33,20,12],[30,20,20,25,15,10],[50,40,30,40,30,20]]);const V=a*b*h,v=x*y*z,p=Math.round((V-v)/V*100);
+    return num(`Ein Karton (${cm(x)} × ${cm(y)} × ${cm(z)}) wird in einem Versandkarton (${cm(a)} × ${cm(b)} × ${cm(h)}) verschickt. Wie viel Prozent des Pakets sind Luft? (auf ganze Prozent runden)`,p,"%",
+      `Versandkarton: ${cm3(V)}. Karton: ${cm3(v)}. Luft: ${cm3(V-v)}. 1 % ≙ ${cm3(V)} : 100 = ${cm3(V/100)}. ${cm3(V-v)} : ${cm3(V/100)} ≈ ${p} %.`);}
+  const[a,b]=zieh("v4h",[[8,6],[7,5],[9,6],[6,5]]);const h=Math.ceil(1000/(a*b)*10)/10;return num(`Eine Packung soll 1 l fassen. Ihre Grundfläche ist ${cm(a)} × ${cm(b)}. Wie hoch muss sie mindestens sein? (auf eine Stelle nach dem Komma aufrunden)`,h,"cm",
+    `1 l = ${cm3(1000)}. h = ${cm3(1000)} : ${cm2(a*b)} ≈ ${dez(Math.round(1000/(a*b)*1000)/1000)} cm → aufrunden: ${cm(h)}.`);}
+
+/* ================= Master-Level (nur im Trainer, leicht über AE III) ================= */
+function mv1(){const typen=[["die Grundseite g",2],["g und h<sub>g</sub>",4],["die Höhe h des Prismas",2],["g, h<sub>g</sub> und h",8]];const[w,f]=pick(typen);const k=pick([2,3]);
+  const F=w.includes("g, h")?k*k*k:w.includes("g und")?k*k:k;const V=pick([30,40,60,90,120]);
+  return num(`Ein dreiseitiges Prisma hat V = ${cm3(V)}. Man macht ${w} ${k===2?"doppelt":"dreimal"} so lang. Wie groß ist das neue Volumen?`,V*F,"cm³",
+    `Jede ${k===2?"Verdopplung":"Verdreifachung"} einer Länge, die in V = ${fr(1,2)} · g · h<sub>g</sub> · h vorkommt, macht V ${k}-mal so groß. Hier: Faktor ${F}. ${cm3(V)} · ${F} = ${cm3(V*F)}.`);}
+function mv2(){const[a,b,s]=pick([[50,30,3],[40,25,3],[60,40,6],[50,20,4],[80,30,6]]);const h=rund(s*1000/(a*b));
+  return num(`Ein Aquarium hat die Grundfläche ${cm(a)} × ${cm(b)}. Ein Stein mit ${l_(s)} Volumen wird ganz ins Wasser gelegt. Um wie viel Zentimeter steigt das Wasser?`,h,"cm",
+    `Der Stein verdrängt ${cm3(s*1000)} Wasser. ${cm3(s*1000)} : ${cm2(a*b)} = ${cm(h)}.`);}
+function mv3(){const[a,b,c,k]=pick([[12,8,6,2],[10,10,5,5],[15,6,9,3],[16,8,4,2]]);const n=a*b*c/(k*k*k);
+  return num(`Ein Quader aus Knete (${cm(a)} × ${cm(b)} × ${cm(c)}) wird komplett zu Würfeln mit ${cm(k)} Kantenlänge geformt. Wie viele Würfel entstehen?`,n,"",
+    `V Quader = ${cm3(a*b*c)}. Ein Würfel: ${cm3(k*k*k)}. ${cm3(a*b*c)} : ${cm3(k*k*k)} = ${n} Würfel.`);}
+function mv4(){const[c,opts]=pick([[10,[4,5,10,20]],[12,[6,8,12,24]],[8,[2,4,8,16]]]);const V=c*c*c;
+  const ao=a=>{const h=V/(a*a);return 2*a*a+4*a*h;};const t=a=>`Grundfläche ${a} cm × ${a} cm, Höhe ${dez(rund(V/(a*a)))} cm`;
+  return mc(`Eine Packung mit quadratischer Grundfläche soll ${cm3(V)} fassen. Welche braucht am wenigsten Material?`,"",t(c),opts.filter(a=>a!==c).map(t),
+    `Material: `+opts.map(a=>`${a} cm → ${cm2(Math.round(ao(a)))}`).join(", ")+`. Am wenigsten braucht der Würfel (${c} cm × ${c} cm × ${c} cm).`);}
 
 const BOSS={id:"m",name:"Endgegner",gen:lv=>{const t=pick(ALLE.filter(t=>!t.nurLH1&&(lv>=1||!t.lh)));return t.gen(lv);}};
 
