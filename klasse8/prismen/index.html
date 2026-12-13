@@ -205,7 +205,11 @@ const LEVELS=[
     {id:"2b",nr:"2-2",name:"Fehlende Fläche",gen:gN2},
     {id:"2c",nr:"2-3",name:"Welche Kanten treffen sich?",gen:gN3},
     {id:"2d",nr:"2-4",name:"Schrägbild",gen:gN4}]},
-  {nr:3,name:"Oberflächeninhalt",info:"kommt bald"},
+  {nr:3,name:"Oberflächeninhalt",spiele:[
+    {id:"3a",nr:"3-1",name:"Flächen am Netz addieren",gen:gO1},
+    {id:"3b",nr:"3-2",name:"Mantelfläche",gen:gO2},
+    {id:"3c",nr:"3-3",name:"Oberflächeninhalt berechnen",gen:gO3},
+    {id:"3d",nr:"3-4",name:"Sachaufgaben",gen:gO4,runde:5}]},
   {nr:4,name:"Volumen und Verpackungen",info:"kommt bald"}];
 const ALLE_LEVEL_DA=false; /* auf true setzen, wenn alle Level gebaut sind */
 const ALLE=LEVELS.flatMap(l=>l.spiele||[]);
@@ -1315,6 +1319,133 @@ function gN4(lv,i){const t=typ(i,lv===2?2:3);
     return num(`Ein Kletter-Volumen ist ${d} cm tief. Der Fuchs zeichnet es im Maßstab 1 : ${m} als Schrägbild. Wie lang wird die Kante nach hinten?`,d/m/2,"cm",`Maßstab: ${d} cm : ${m} = ${String(d/m).replace(".",",")} cm. Halbieren: ${String(d/m/2).replace(".",",")} cm.`);}
   const a=zieh("n4w",[4,6,8,5]);
   return num(`Ein Würfel mit ${a} cm Kantenlänge steht auf dem Tisch. Wie lang zeichnest du im Schrägbild die Kante nach hinten?`,a/2,"cm",`Nach rechts und nach oben ${a} cm in wahrer Größe, nach hinten halbiert: ${String(a/2).replace(".",",")} cm.`);}
+
+/* ================= Level 3: Oberflächeninhalt (Woche 3) ================= */
+/* Sterne-Regel: lv 0 = ★ (alle), lv 1 = ★★, lv 2 = ★★★. In jeder Runde kommen alle Aufgabentypen des Spiels vor. */
+const cm=x=>dez(x)+" cm", cm2=x=>dez(x)+" cm²", m_=x=>dez(x)+" m", m2=x=>dez(x)+" m²";
+const AO_="A<sub>O</sub>",AG_="A<sub>G</sub>",AM_="A<sub>M</sub>",HG_="h<sub>g</sub>";
+/* Quadernetz: Streifen a|b|a|b (Höhe h), Deckel a×b oben und unten am ersten Rechteck; Maße außen */
+function netzQ(a,b,h){const s=Math.min(16,230/(2*a+2*b),150/(h+2*b));const W=[a,b,a,b];let x=0,o="";
+  W.forEach(w=>{o+=`<rect x="${x*s}" y="0" width="${w*s}" height="${h*s}" fill="rgba(194,65,12,.15)" stroke="#000" stroke-width="2"/>`;x+=w;});
+  o+=`<rect x="0" y="${-b*s}" width="${a*s}" height="${b*s}" fill="rgba(21,101,192,.32)" stroke="#000" stroke-width="2"/>`;
+  o+=`<rect x="0" y="${h*s}" width="${a*s}" height="${b*s}" fill="rgba(21,101,192,.32)" stroke="#000" stroke-width="2"/>`;
+  const fs=13;
+  o+=`<text x="${a*s/2}" y="${-b*s-6}" text-anchor="middle" font-size="${fs}" font-weight="bold">${cm(a)}</text>`;
+  o+=`<text x="-6" y="${-b*s/2+4}" text-anchor="end" font-size="${fs}" font-weight="bold">${cm(b)}</text>`;
+  o+=`<text x="${x*s+6}" y="${h*s/2+4}" text-anchor="start" font-size="${fs}" font-weight="bold" fill="#2E7D32">${cm(h)}</text>`;
+  const L=-62,T=-b*s-24,Wd=x*s+130,Hd=h*s+2*b*s+36;
+  return `<svg viewBox="${L} ${T} ${Wd} ${Hd}" style="max-width:${Math.min(340,Wd*1.1)}px;width:100%;max-height:240px">${o}</svg>`;}
+const TRIPEL=[[3,4,5],[6,8,10],[5,12,13],[9,12,15],[8,15,17]];
+const GLS=[[6,4,5],[8,3,5],[16,6,10],[10,12,13],[12,8,10]];            /* g, hg, Schenkel */
+const TRAP=[[10,4,5,4],[12,6,5,4],[14,8,5,4],[16,4,10,8],[9,3,5,4]];   /* a, c, Schenkel, hg */
+
+/* 3-1 Flächen am Netz addieren */
+function gO1(lv,i){
+  if(lv===0){const t=typ(i,2);
+    if(t===0){const a=zieh("o1w",[2,3,4,5,6,7,8,9]);return num(`Berechne den Oberflächeninhalt des Würfels.`,6*a*a,"cm²",
+      `Ein Würfel hat 6 gleiche Quadrate. Ein Quadrat: ${cm(a)} · ${cm(a)} = ${cm2(a*a)}. ${AO_} = 6 · ${cm2(a*a)} = ${cm2(6*a*a)}.`,netzQ(a,a,a));}
+    const[a,b,h]=zieh("o1q",[[4,3,2],[5,2,3],[6,4,2],[5,3,4],[6,2,5],[7,3,2]]);
+    return num(`Das ist das Netz eines Quaders. Berechne den Oberflächeninhalt.`,2*a*b+2*a*h+2*b*h,"cm²",
+      `Grund- und Deckfläche: 2 · ${cm(a)} · ${cm(b)} = ${cm2(2*a*b)}. Rechtecke: 2 · ${cm(a)} · ${cm(h)} + 2 · ${cm(b)} · ${cm(h)} = ${cm2(2*a*h+2*b*h)}. ${AO_} = ${cm2(2*a*b)} + ${cm2(2*a*h+2*b*h)} = ${cm2(2*a*b+2*a*h+2*b*h)}.`,netzQ(a,b,h));}
+  if(lv===1){const t=typ(i,2);
+    if(t===0){const a=zieh("o1wd",[1.5,2.5,3.5,4.5,1.2]);return num(`Ein Würfel hat die Kantenlänge ${cm(a)}. Berechne ${AO_}.`,rund(6*a*a),"cm²",
+      `Ein Quadrat: ${cm(a)} · ${cm(a)} = ${cm2(rund(a*a))}. ${AO_} = 6 · ${cm2(rund(a*a))} = ${cm2(rund(6*a*a))}.`,netzQ(a,a,a));}
+    const[p,q,r]=zieh("o1t",TRIPEL.slice(0,3));const h=zieh("o1h",[5,6,8,10,12]);
+    const ag=p*q/2,man=(p+q+r)*h;
+    return num(`Dreiseitiges Prisma: rechtwinkliges Dreieck mit ${cm(p)}, ${cm(q)} und ${cm(r)} (rechter Winkel zwischen ${cm(p)} und ${cm(q)}), Höhe h = ${cm(h)}. Berechne ${AO_} aus allen Flächen des Netzes.`,rund(2*ag+man),"cm²",
+      `Dreieck: ${fr(1,2)} · ${cm(p)} · ${cm(q)} = ${cm2(ag)}, zweimal: ${cm2(2*ag)}. Rechtecke: ${cm(p)} · ${cm(h)} + ${cm(q)} · ${cm(h)} + ${cm(r)} · ${cm(h)} = ${cm2(man)}. ${AO_} = ${cm2(2*ag)} + ${cm2(man)} = ${cm2(rund(2*ag+man))}.`);}
+  const t=typ(i,3);
+  if(t===0){const a=zieh("o1r",[3,4,5,6,7,8,9,10,12]);return num(`Ein Würfel hat ${AO_} = ${cm2(6*a*a)}. Wie lang ist eine Kante?`,a,"cm",
+    `Eine Fläche: ${cm2(6*a*a)} : 6 = ${cm2(a*a)}. Welche Zahl mal sich selbst ergibt ${a*a}? ${a} · ${a} = ${a*a}, also ist die Kante ${cm(a)} lang.`);}
+  if(t===1){const[a,b,h]=zieh("o1f",[[6,4,5],[8,5,3],[7,4,6],[9,5,4]]);const fal=2*a*b+2*a*h+2*b*h-a*b;
+    return num(`Lena berechnet die Oberfläche eines Quaders (${cm(a)} × ${cm(b)} × ${cm(h)}) und erhält ${cm2(fal)}. Sie hat die Deckfläche vergessen. Wie groß ist ${AO_} richtig?`,fal+a*b,"cm²",
+      `Die Deckfläche ist ${cm(a)} · ${cm(b)} = ${cm2(a*b)}. Richtig: ${cm2(fal)} + ${cm2(a*b)} = ${cm2(fal+a*b)}.`);}
+  const[a,b,h]=zieh("o1d",[[2.5,4,6],[3.5,2,5],[4.5,2,3],[1.5,6,4]]);const ao=rund(2*a*b+2*a*h+2*b*h);
+  return num(`Quader: Grundfläche ${cm(a)} × ${cm(b)}, Höhe ${cm(h)}. Berechne ${AO_}.`,ao,"cm²",
+    `2 · ${cm(a)} · ${cm(b)} + 2 · ${cm(a)} · ${cm(h)} + 2 · ${cm(b)} · ${cm(h)} = ${cm2(rund(2*a*b))} + ${cm2(rund(2*a*h))} + ${cm2(rund(2*b*h))} = ${cm2(ao)}.`,netzQ(a,b,h));}
+
+/* 3-2 Mantelfläche A_M = u · h */
+function gO2(lv,i){
+  if(lv===0){const t=typ(i,2);
+    if(t===0){const[a,b,h]=zieh("o2q",[[4,3,5],[6,2,4],[5,5,3],[7,3,2],[8,4,5],[6,3,10]]);const u=2*(a+b);
+      return num(`Quader: Grundfläche ${cm(a)} × ${cm(b)}, Höhe h = ${cm(h)}. Berechne den Mantel ${AM_}.`,u*h,"cm²",
+        `u = 2 · ${cm(a)} + 2 · ${cm(b)} = ${cm(u)}. ${AM_} = u · h = ${cm(u)} · ${cm(h)} = ${cm2(u*h)}.`);}
+    const u=zieh("o2u",[12,15,18,20,24,30]),h=zieh("o2h",[3,4,5,6,10]);
+    return num(`Ein Prisma hat u = ${cm(u)} und h = ${cm(h)}. Berechne ${AM_}.`,u*h,"cm²",`${AM_} = u · h = ${cm(u)} · ${cm(h)} = ${cm2(u*h)}.`);}
+  if(lv===1){const t=typ(i,3);const h=zieh("o2h1",[5,8,10,12,15]);
+    if(t===0){const[p,q,r]=zieh("o2t",TRIPEL);const u=p+q+r;return num(`Dreiseitiges Prisma: Dreieck mit den Seiten ${cm(p)}, ${cm(q)} und ${cm(r)}, h = ${cm(h)}. Berechne ${AM_}.`,u*h,"cm²",
+      `u = ${cm(p)} + ${cm(q)} + ${cm(r)} = ${cm(u)}. ${AM_} = ${cm(u)} · ${cm(h)} = ${cm2(u*h)}.`);}
+    if(t===1){const s=zieh("o2s",[0.5,1.5,2,2.5,3]);const u=rund(6*s);return num(`Sechsseitiges Prisma (alle Seiten gleich lang, ${cm(s)}), h = ${cm(h)}. Berechne ${AM_}.`,rund(u*h),"cm²",
+      `u = 6 · ${cm(s)} = ${cm(u)}. ${AM_} = ${cm(u)} · ${cm(h)} = ${cm2(rund(u*h))}.`);}
+    const[a,c,s]=zieh("o2tr",TRAP);const u=a+c+2*s;return num(`Trapez-Prisma: a = ${cm(a)}, c = ${cm(c)}, Schenkel je ${cm(s)}, h = ${cm(h)}. Berechne ${AM_}.`,u*h,"cm²",
+      `u = ${cm(a)} + ${cm(c)} + ${cm(s)} + ${cm(s)} = ${cm(u)}. ${AM_} = ${cm(u)} · ${cm(h)} = ${cm2(u*h)}.`);}
+  const t=typ(i,3);
+  if(t===0){const u=zieh("o2ru",[14,16,18,24,26]),h=zieh("o2rh",[5,6,8,12]);return num(`Ein Prisma hat ${AM_} = ${cm2(u*h)} und h = ${cm(h)}. Wie groß ist der Umfang u der Grundfläche?`,u,"cm",
+    `${AM_} = u · h, also u = ${cm2(u*h)} : ${cm(h)} = ${cm(u)}.`);}
+  if(t===1){const u=zieh("o2xu",[12,15,20,25]),h=zieh("o2xh",[4,6,7,9]);return num(`Ein Prisma hat ${AM_} = ${cm2(u*h)} und u = ${cm(u)}. Wie hoch ist es?`,h,"cm",
+    `h = ${AM_} : u = ${cm2(u*h)} : ${cm(u)} = ${cm(h)}.`);}
+  const[a,b]=zieh("o2d",[[2.5,4],[3.5,1.5],[4.5,2.5]]);const h=zieh("o2dh",[6,8,12]);const u=rund(2*(a+b));
+  return num(`Ein Etikett wird rund um eine Packung geklebt (Quader, Grundfläche ${cm(a)} × ${cm(b)}, Höhe ${cm(h)}). Es bedeckt genau den Mantel. Wie groß ist es?`,rund(u*h),"cm²",
+    `u = 2 · ${cm(a)} + 2 · ${cm(b)} = ${cm(u)}. ${AM_} = ${cm(u)} · ${cm(h)} = ${cm2(rund(u*h))}.`);}
+
+/* 3-3 Oberflächeninhalt mit der Formel */
+function gO3(lv,i){
+  if(lv===0){const t=typ(i,2);
+    if(t===0){const[a,b,h]=zieh("o3q",[[5,4,10],[6,3,4],[8,5,4],[4,4,7],[10,2,3]]);const ag=a*b,u=2*(a+b),am=u*h;
+      return num(`Quader: Grundfläche ${cm(a)} × ${cm(b)}, h = ${cm(h)}. Berechne ${AO_} = 2 · ${AG_} + ${AM_}.`,2*ag+am,"cm²",
+        `${AG_} = ${cm(a)} · ${cm(b)} = ${cm2(ag)}. u = ${cm(u)}, ${AM_} = ${cm(u)} · ${cm(h)} = ${cm2(am)}. ${AO_} = 2 · ${cm2(ag)} + ${cm2(am)} = ${cm2(2*ag+am)}.`);}
+    const ag=zieh("o3g",[6,10,12,15,20,24]),am=zieh("o3m",[80,100,120,150,180]);
+    return num(`Ein Prisma hat ${AG_} = ${cm2(ag)} und ${AM_} = ${cm2(am)}. Berechne ${AO_}.`,2*ag+am,"cm²",`${AO_} = 2 · ${cm2(ag)} + ${cm2(am)} = ${cm2(2*ag)} + ${cm2(am)} = ${cm2(2*ag+am)}.`);}
+  if(lv===1){const t=typ(i,3);const h=zieh("o3h",[5,6,10,12,20]);
+    if(t===0){const[p,q,r]=zieh("o3t",TRIPEL.slice(0,4));const ag=p*q/2,u=p+q+r,am=u*h;return num(`Dreiseitiges Prisma: rechtwinkliges Dreieck ${cm(p)}, ${cm(q)}, ${cm(r)} (rechter Winkel zwischen ${cm(p)} und ${cm(q)}), h = ${cm(h)}. Berechne ${AO_}.`,2*ag+am,"cm²",
+      `${AG_} = ${fr(1,2)} · ${cm(p)} · ${cm(q)} = ${cm2(ag)}. u = ${cm(u)}, ${AM_} = ${cm(u)} · ${cm(h)} = ${cm2(am)}. ${AO_} = 2 · ${cm2(ag)} + ${cm2(am)} = ${cm2(2*ag+am)}.`);}
+    if(t===1){const[g,hg,s]=zieh("o3gl",GLS);const ag=g*hg/2,u=g+2*s,am=u*h;return num(`Gleichschenkliges Dreieck: g = ${cm(g)}, ${HG_} = ${cm(hg)}, Schenkel je ${cm(s)}; Prisma h = ${cm(h)}. Berechne ${AO_}.`,2*ag+am,"cm²",
+      `${AG_} = ${fr(1,2)} · ${cm(g)} · ${cm(hg)} = ${cm2(ag)}. u = ${cm(g)} + 2 · ${cm(s)} = ${cm(u)}. ${AM_} = ${cm(u)} · ${cm(h)} = ${cm2(am)}. ${AO_} = 2 · ${cm2(ag)} + ${cm2(am)} = ${cm2(2*ag+am)}.`);}
+    const[a,c,s,hg]=zieh("o3tr",TRAP);const ag=(a+c)*hg/2,u=a+c+2*s,am=u*h;return num(`Trapez: a = ${cm(a)}, c = ${cm(c)}, Schenkel je ${cm(s)}, ${HG_} = ${cm(hg)}; Prisma h = ${cm(h)}. Berechne ${AO_}.`,2*ag+am,"cm²",
+      `${AG_} = ${fr(1,2)} · (${cm(a)} + ${cm(c)}) · ${cm(hg)} = ${cm2(ag)}. u = ${cm(u)}. ${AM_} = ${cm(u)} · ${cm(h)} = ${cm2(am)}. ${AO_} = 2 · ${cm2(ag)} + ${cm2(am)} = ${cm2(2*ag+am)}.`);}
+  const t=typ(i,3);
+  if(t===0){const[ag,u,h]=zieh("o3r",[[15,16,12],[12,18,10],[24,20,7],[30,22,9]]);const ao=2*ag+u*h;
+    return num(`Ein Prisma hat ${AG_} = ${cm2(ag)}, u = ${cm(u)} und ${AO_} = ${cm2(ao)}. Wie hoch ist es?`,h,"cm",
+      `${AM_} = ${cm2(ao)} − 2 · ${cm2(ag)} = ${cm2(u*h)}. h = ${cm2(u*h)} : ${cm(u)} = ${cm(h)}.`);}
+  if(t===1){const[a,h]=zieh("o3qq",[[5,10],[4,6],[6,8],[3,12]]);const ao=2*a*a+4*a*h;
+    return num(`Ein Quader hat eine quadratische Grundfläche (${cm(a)} × ${cm(a)}) und ${AO_} = ${cm2(ao)}. Wie hoch ist er?`,h,"cm",
+      `2 · ${AG_} = 2 · ${cm2(a*a)} = ${cm2(2*a*a)}. ${AM_} = ${cm2(ao)} − ${cm2(2*a*a)} = ${cm2(4*a*h)}. u = ${cm(4*a)}, h = ${cm2(4*a*h)} : ${cm(4*a)} = ${cm(h)}.`);}
+  const[a,hg]=zieh("o3e",[[6,5.2],[4,3.5],[8,6.9],[10,8.7]]);const h=zieh("o3eh",[10,15,20]);const ag=rund(a*hg/2),u=3*a,am=u*h;
+  return num(`Gleichseitiges Dreieck mit a = ${cm(a)} und ${HG_} ≈ ${cm(hg)}; Prisma h = ${cm(h)}. Berechne ${AO_}.`,rund(2*ag+am),"cm²",
+    `${AG_} = ${fr(1,2)} · ${cm(a)} · ${cm(hg)} = ${cm2(ag)}. u = 3 · ${cm(a)} = ${cm(u)}. ${AM_} = ${cm(u)} · ${cm(h)} = ${cm2(am)}. ${AO_} = 2 · ${cm2(ag)} + ${cm2(am)} = ${cm2(rund(2*ag+am))}.`);}
+
+/* 3-4 Sachaufgaben (5 pro Runde) */
+const KARTONS=[["Ein Handy-Karton",16,8,4],["Ein Schuhkarton",30,18,10],["Eine Kopfhörer-Schachtel",20,18,8],["Ein Spiele-Karton",19,14,2],["Eine Konsolen-Schachtel",40,30,10]];
+function gO4(lv,i){
+  if(lv===0){const t=typ(i,3);
+    if(t===0){const[n,a,b,h]=zieh("o4k",KARTONS);const ao=2*(a*b+a*h+b*h);
+      return num(`${n} (${cm(a)} × ${cm(b)} × ${cm(h)}) wird in Geschenkpapier eingepackt. Wie viel Papier braucht man mindestens?`,ao,"cm²",
+        `${AO_} = 2 · ${cm(a)} · ${cm(b)} + 2 · ${cm(a)} · ${cm(h)} + 2 · ${cm(b)} · ${cm(h)} = ${cm2(2*a*b)} + ${cm2(2*a*h)} + ${cm2(2*b*h)} = ${cm2(ao)}. Man braucht mindestens ${cm2(ao)} Papier.`);}
+    if(t===1){const a=zieh("o4w",[8,10,12,15]);return num(`Ein würfelförmiges Geschenk (Kante ${cm(a)}) wird eingepackt. Wie viel Papier braucht man mindestens?`,6*a*a,"cm²",
+      `${AO_} = 6 · ${cm(a)} · ${cm(a)} = ${cm2(6*a*a)}.`);}
+    const[a,b,h]=zieh("o4e",[[6,4,10],[5,5,12],[8,3,15],[7,4,10]]);const u=2*(a+b);
+    return num(`Um eine Saftpackung (Grundfläche ${cm(a)} × ${cm(b)}, ${cm(h)} hoch) wird ein Etikett rundherum geklebt. Oben und unten bleibt frei. Wie groß ist das Etikett?`,u*h,"cm²",
+      `Das Etikett ist der Mantel: u = ${cm(u)}, ${AM_} = ${cm(u)} · ${cm(h)} = ${cm2(u*h)}.`);}
+  if(lv===1){const t=typ(i,3);
+    if(t===0){const[n,a,b,h]=zieh("o4kd",KARTONS);const ao=2*(a*b+a*h+b*h);
+      return num(`${n} (${cm(a)} × ${cm(b)} × ${cm(h)}) wird mit Folie beklebt. Wie viel Folie ist das in dm²?`,rund(ao/100),"dm²",
+        `${AO_} = ${cm2(ao)}. Umrechnen: ${cm2(ao)} : 100 = ${dez(rund(ao/100))} dm².`);}
+    if(t===1){const[k,n,d]=zieh("o4h",[[40,4,1.5],[50,3,2],[30,6,1],[40,5,2]]);const ein=rund(5*k*k/10000),all=rund(ein*n),dosen=Math.ceil(all/d-1e-9);
+      return num(`${n} Würfel-Hocker (Kante ${cm(k)}) werden gestrichen, jeweils ohne Boden. 1 Dose reicht für ${m2(d)}. Wie viele Dosen braucht man?`,dosen,"",
+        `Ein Hocker: 5 · ${m_(k/100)} · ${m_(k/100)} = ${m2(ein)}. Alle: ${n} · ${m2(ein)} = ${m2(all)}. ${m2(all)} : ${m2(d)} = ${dez(rund(all/d))} → aufrunden: ${dosen} Dosen.`);}
+    const[g,hg,s,L]=zieh("o4z",[[2.4,0.9,1.5,2],[1.6,0.6,1,2.2],[3,2,2.5,4],[2.4,0.9,1.5,3]]);const ag=rund(g*hg/2),u=rund(g+2*s),ao=rund(2*ag+u*L);
+    return num(`Ein Zelt mit Boden: gleichschenkliges Dreieck g = ${m_(g)}, ${HG_} = ${m_(hg)}, Schenkel je ${m_(s)}; Länge ${m_(L)}. Wie viel Stoff braucht man?`,ao,"m²",
+      `${AG_} = ${fr(1,2)} · ${m_(g)} · ${m_(hg)} = ${m2(ag)}. u = ${m_(u)}, ${AM_} = ${m_(u)} · ${m_(L)} = ${m2(rund(u*L))}. ${AO_} = 2 · ${m2(ag)} + ${m2(rund(u*L))} = ${m2(ao)}.`);}
+  const t=typ(i,3);
+  if(t===0){const[a,p]=zieh("o4p",[[10,10],[20,10],[10,20],[15,20]]);const ao=6*a*a,z=rund(ao*(100+p)/100);
+    return num(`Ein Würfel-Geschenk (Kante ${cm(a)}) wird eingepackt. Fürs Überlappen rechnet man ${p} % dazu. Wie viel Papier braucht man?`,z,"cm²",
+      `${AO_} = 6 · ${cm(a)} · ${cm(a)} = ${cm2(ao)}. 1 % ≙ ${cm2(ao)} : 100 = ${cm2(rund(ao/100))}. ${p} % ≙ ${p} · ${cm2(rund(ao/100))} = ${cm2(rund(ao*p/100))}. Zusammen: ${cm2(ao)} + ${cm2(rund(ao*p/100))} = ${cm2(z)}.`);}
+  if(t===1){const[n,a,b,h]=zieh("o4r",KARTONS.slice(0,4));const ao=2*(a*b+a*h+b*h);const[rb,rl]=zieh("o4rr",[[70,2],[50,3],[100,2]]);const fl=rb*rl*100,k=Math.floor(fl/ao+1e-9);
+    return num(`${n} hat ${AO_} = ${cm2(ao)}. Eine Rolle Geschenkpapier ist ${cm(rb)} breit und ${m_(rl)} lang. Wie viele Kartons kann man höchstens einpacken? (Rechne nur mit den Flächen.)`,k,"",
+      `Rolle: ${cm(rb)} · ${cm(rl*100)} = ${cm2(fl)}. ${cm2(fl)} : ${cm2(ao)} ≈ ${dez(Math.round(fl/ao*100)/100)} → abrunden: ${k} Kartons.`);}
+  const[a,c,s,hg]=zieh("o4v",[[1.2,0.6,0.5,0.4],[1.6,0.4,1,0.8],[1,0.4,0.5,0.4]]);const L=zieh("o4vl",[1.5,2]);const ag=rund((a+c)*hg/2),u=rund(a+c+2*s),ao=rund(2*ag+u*L),d=Math.ceil(ao/2-1e-9);
+  return num(`Ein Kletter-Volumen (Trapez: a = ${m_(a)}, c = ${m_(c)}, Schenkel je ${m_(s)}, ${HG_} = ${m_(hg)}; Länge ${m_(L)}) wird rundum gestrichen. 1 Dose reicht für 2 m². Wie viele Dosen braucht man?`,d,"",
+    `${AG_} = ${fr(1,2)} · (${m_(a)} + ${m_(c)}) · ${m_(hg)} = ${m2(ag)}. u = ${m_(u)}, ${AM_} = ${m_(u)} · ${m_(L)} = ${m2(rund(u*L))}. ${AO_} = 2 · ${m2(ag)} + ${m2(rund(u*L))} = ${m2(ao)}. ${m2(ao)} : 2 m² = ${dez(rund(ao/2))} → ${d} Dosen.`);}
 
 const BOSS={id:"m",name:"Endgegner",gen:lv=>{const t=pick(ALLE.filter(t=>!t.nurLH1&&(lv>=1||!t.lh)));return t.gen(lv);}};
 
