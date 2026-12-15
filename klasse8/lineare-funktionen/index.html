@@ -202,14 +202,14 @@ const LEVELS=[
   {nr:2,name:"Proportionale Funktionen",spiele:[
     {id:"2a",nr:"2-1",name:"Proportional? m aus der Tabelle",gen:lf2a},
     {id:"2b",nr:"2-2",name:"Steigungsdreieck ablesen",gen:lf2b},
-    {id:"2c",nr:"2-3",name:"Steigung im Alltag",gen:lf2c}]},
+    {id:"2c",nr:"2-3",name:"Anstieg im Alltag",gen:lf2c}]},
   {nr:3,name:"f(x) = m · x + n",spiele:[
     {id:"3a",nr:"3-1",name:"Bögen und Gleichung aus der Tabelle",gen:lf3a},
     {id:"3b",nr:"3-2",name:"Welcher Graph passt?",gen:lf3b},
     {id:"3c",nr:"3-3",name:"Punktprobe",gen:lf3c}]},
   {nr:4,name:"Funktionsgleichung bestimmen",spiele:[
     {id:"4a",nr:"4-1",name:"Aus dem Graphen",gen:lf4a,lh:"Für LH 1 und LH 2"},
-    {id:"4b",nr:"4-2",name:"Punkt und Steigung",gen:lf4b,lh:"Für LH 1 und LH 2"},
+    {id:"4b",nr:"4-2",name:"Punkt und Anstieg",gen:lf4b,lh:"Für LH 1 und LH 2"},
     {id:"4c",nr:"4-3",name:"Zwei Punkte",gen:lf4c,lh:"Für LH 1 und LH 2"},
     {id:"4d",nr:"4-4",name:"Werte ablesen und deuten",gen:lf4d}]},
   {nr:5,name:"Eigenschaften und Lage",spiele:[
@@ -1314,7 +1314,7 @@ function lf2a(lv,i){const t=typ(i,2);
   return lgl("Die Tabelle gehört zu einer proportionalen Funktion. Gib die Gleichung an."+lwtab(xs,xs.map(x=>k*x)),"",k,0,`m = y : x = ${dez(xs[1]*k)} : ${dez(xs[1])} = ${dez(k)} → f(x) = ${dez(k)} · x`);}
 function lf2b(lv,i){const m=lv===0?pick([1,2,3,-1,-2]):lv===1?pick([0.5,1.5,-0.5,2/3,-1/3,1/3]):pick([-2/3,3/4,-3/4,5/2,-3/2,2/5]);const f=lbruch(m);
   const svg=lstd(K=>K.ger(m,0,LGR)+(lv===0?K.dr(0,0,1,m):""));
-  return lmA(lv===0?"Lies die Steigung am Steigungsdreieck ab.":"Lies die Steigung ab. Lege selbst ein Steigungsdreieck an (Gitterpunkte!).",svg,m,`${f[1]} nach rechts, ${Math.abs(f[0])} nach ${m>0?"oben":"unten"} → m = ${lmS(m)}`);}
+  return lmA(lv===0?"Lies den Anstieg am Steigungsdreieck ab.":"Lies den Anstieg ab. Lege selbst ein Steigungsdreieck an (Gitterpunkte!).",svg,m,`${f[1]} nach rechts, ${Math.abs(f[0])} nach ${m>0?"oben":"unten"} → m = ${lmS(m)}`);}
 function lf2c(lv,i){const t=typ(i,2);
   if(lv===0){if(t===0){const l=pick([12.5,13.9,14,15,16]),h=rnd(3,8);return num(`Lea arbeitet im Skiverleih. Für ${h} Stunden bekommt sie ${dez(l*h)} €. Wie viel verdient sie pro Stunde (m)?`,l,"€",`m = ${dez(l*h)} € : ${h} = ${dez(l)} € pro Stunde`);}
     const p=pick([1.6,1.8,2,1.75]),l=rnd(20,45);return num(`${l} Liter Benzin kosten ${eur(Math.round(p*l*100)/100)} €. Wie viel kostet ein Liter?`,p,"€",`${eur(Math.round(p*l*100)/100)} € : ${l} = ${eur(p)} €`);}
@@ -1344,7 +1344,7 @@ function lf3c(lv,i){const m=lv===0?lnz(-3,3):pick([0.5,-1.5,2.5,-0.5,1.5]),n=lnz
 function lf4a(lv,i){const m=lv===0?lnz(-3,3):lv===1?pick([0.5,-0.5,1.5,-1.5,1/3,-1/3]):pick([2/3,-2/3,3/4,-3/4,-5/2,2/5]),n=rnd(-3,3);const f=lbruch(m);
   return lgl("Lies die Gleichung ab: erst n, dann m mit einem Steigungsdreieck.",lstd(K=>K.ger(m,n,LGR)),m,n,`S<sub>y</sub>(0 | ${Z(n)}) → n = ${Z(n)}; ${f[1]} nach rechts, ${Math.abs(f[0])} nach ${m>0?"oben":"unten"} → m = ${lmS(m)} → ${ltm(m,n)}`);}
 function lf4b(lv,i){let m,n,x;do{m=lv===0?lnz(-4,4):lv===1?pick([0.5,-0.5,1.5,-2,3]):pick([2/3,-3/4,-1.5,0.25]);n=lv===0?rnd(-6,6):rnd(-8,8);x=lv===0?rnd(1,5):lnz(-6,6)}while(Math.abs(m*x-Math.round(m*x))>1e-9);
-  const y=m*x+n;return lgl(`Die Gerade hat die Steigung m = ${lmS(m)} und geht durch P(${Z(x)} | ${Z(y)}). Bestimme die Gleichung.`,"",m,n,
+  const y=m*x+n;return lgl(`Die Gerade hat den Anstieg m = ${lmS(m)} und geht durch P(${Z(x)} | ${Z(y)}). Bestimme die Gleichung.`,"",m,n,
    `${Z(y)} = ${lmS(m)} · ${ZK(x)} + n → ${Z(y)} = ${Z(m*x)} + n → n = ${Z(n)} → ${ltm(m,n)}`);}
 function lf4c(lv,i){let m,n,x1,x2;do{m=lv===0?lnz(-3,3):lv===1?pick([0.5,-0.5,2,-3,1.5]):pick([2/3,-3/4,-2/5,5/2,-4/3]);n=rnd(-6,6);x1=rnd(-5,3);x2=x1+(lv===2?lbruch(m)[1]*pick([1,2]):rnd(1,4))}while([x1,x2].some(x=>Math.abs(m*x-Math.round(m*x))>1e-9));
   const y1=m*x1+n,y2=m*x2+n;return lgl(`Bestimme die Gleichung der Geraden durch P(${Z(x1)} | ${Z(y1)}) und Q(${Z(x2)} | ${Z(y2)}).`+(lv===2?OTRK:""),"",m,n,
@@ -1372,7 +1372,7 @@ function lf5b(lv,i){const t=typ(i,2);
 function lf5c(lv,i){const t=typ(i,2);
   if(t===0){const m=pick([2,-2,0.5,-0.5,3,-1/3,1.5]),art=rnd(0,2),m2=art===0?m:art===1?-1/m:pick([m+1,-m]);const n1=rnd(-4,4),n2=rnd(-4,4)===n1?n1+1:rnd(-4,4);
     const L=["parallel","orthogonal","schneiden sich (nicht senkrecht)"];const k=Math.abs(m-m2)<1e-9?0:Math.abs(m*m2+1)<1e-9?1:2;
-    return mc(`Wie liegen ${ltm(m,n1,"f(x)")} und ${ltm(m2,art===0&&n2===n1?n1+2:n2,"g(x)")} zueinander?`,"",L[k],L.filter((_,j)=>j!==k),k===0?"Gleiches m → parallel.":k===1?`m₁ · m₂ = ${lmS(m)} · ${lmS(m2)} = −1 → orthogonal.`:"Verschiedene Steigungen, Produkt nicht −1 → sie schneiden sich schräg.");}
+    return mc(`Wie liegen ${ltm(m,n1,"f(x)")} und ${ltm(m2,art===0&&n2===n1?n1+2:n2,"g(x)")} zueinander?`,"",L[k],L.filter((_,j)=>j!==k),k===0?"Gleiches m → parallel.":k===1?`m₁ · m₂ = ${lmS(m)} · ${lmS(m2)} = −1 → orthogonal.`:"Verschiedene Anstiege, Produkt nicht −1 → sie schneiden sich schräg.");}
   let a,b,c,d,x;do{a=lnz(-3,3);c=lnz(-3,3);b=rnd(-6,6);d=rnd(-6,6);x=(d-b)/(a-c)}while(a===c||!Number.isInteger(x)||Math.abs(x)>6||(lv===0&&(a*c===-1)));
   return lpunktA(`Berechne den Schnittpunkt von ${ltm(a,b,"f(x)")} und ${ltm(c,d,"g(x)")}.`+(lv>=1?OTRK:""),"",x,a*x+b,`${ltm(a,b,"")} = ${ltm(c,d,"")} → ${Z(a-c)} · x = ${Z(d-b)} → x = ${Z(x)}; y = f(${Z(x)}) = ${Z(a*x+b)}`);}
 function lf5d(lv,i){const t=typ(i,2);let m,n,L;
@@ -1406,7 +1406,7 @@ function lf6c(lv,i){const t=typ(i,3);
 /* ================= Master-Level ================= */
 function mlf1(lv,i){let m,n,x;do{m=pick([2,-3,0.5,1.5,-2]);n=rnd(-5,5);x=[rnd(-6,-2),rnd(-1,3),rnd(4,8)]}while(x.some(v=>Math.abs(m*v-Math.round(m*v))>1e-9));
   const y=x.map(v=>m*v+n);const t=typ(i,2);if(t===0){const auf=Math.random()<.5;if(!auf)y[2]+=pick([1,-1,2]);
-    return mc(`Liegen A(${Z(x[0])} | ${Z(y[0])}), B(${Z(x[1])} | ${Z(y[1])}) und C(${Z(x[2])} | ${Z(y[2])}) auf einer Geraden?`,"",auf?"ja":"nein",[auf?"nein":"ja"],`Steigung AB = ${Z((m*x[1]-m*x[0])/(x[1]-x[0]))}, Steigung BC = ${Z(Math.round((y[2]-y[1])/(x[2]-x[1])*1000)/1000)} → ${auf?"gleich":"verschieden"}`);}
+    return mc(`Liegen A(${Z(x[0])} | ${Z(y[0])}), B(${Z(x[1])} | ${Z(y[1])}) und C(${Z(x[2])} | ${Z(y[2])}) auf einer Geraden?`,"",auf?"ja":"nein",[auf?"nein":"ja"],`Anstieg AB = ${Z((m*x[1]-m*x[0])/(x[1]-x[0]))}, Anstieg BC = ${Z(Math.round((y[2]-y[1])/(x[2]-x[1])*1000)/1000)} → ${auf?"gleich":"verschieden"}`);}
   return num(`A(${Z(x[0])} | ${Z(y[0])}), B(${Z(x[1])} | ${Z(y[1])}) und C(${Z(x[2])} | c) liegen auf einer Geraden. Berechne c.`,y[2],"",`m = ${Z(m)}, n = ${Z(n)} → c = ${Z(m)} · ${ZK(x[2])} ${n<0?"−":"+"} ${dez(Math.abs(n))} = ${Z(y[2])}`);}
 function mlf2(lv,i){let m,n,x;do{m=pick([-2,-3,-0.5,-1.5,2,-4/3,-3/4]);n=lnz(-8,8);x=-n/m}while(!Number.isInteger(x));
   return num(`Der Graph von ${ltm(m,n)} bildet mit den beiden Achsen ein Dreieck. Berechne seinen Flächeninhalt (in FE).`,Math.abs(x*n)/2,"FE",`S<sub>x</sub>(${Z(x)} | 0), S<sub>y</sub>(0 | ${Z(n)}) → A = ½ · ${Math.abs(x)} · ${Math.abs(n)} = ${dez(Math.abs(x*n)/2)} FE`);}
@@ -1415,7 +1415,7 @@ function mlf3(lv,i){let h1,v1,h2,v2,t;do{h1=pick([800,900,1000]);v1=pick([40,50,
 function mlf4(lv,i){const A=[0,pick([8,9,10])],B=[pick([20,25,30]),pick([5,6])],C=[pick([60,70,80]),0];
   const sAB=(B[0]-A[0])/(A[1]-B[1]),sBC=Math.max((C[0]-B[0])/B[1],C[0]/A[1]);if(sBC<=sAB)return mlf4(lv,i);
   return num(`Drei Angebote für das Fitnessstudio: A ${A[1]} € pro Besuch; B ${B[0]} € im Monat plus ${B[1]} € pro Besuch; C ${C[0]} € Flatrate im Monat. Ab wie vielen Besuchen im Monat ist C am günstigsten?`,Math.floor(sBC)+1,"Besuche",`B = C: ${B[1]} · x + ${B[0]} = ${C[0]} → x = ${dez(Math.round((C[0]-B[0])/B[1]*100)/100)}; A = C: x = ${dez(Math.round(C[0]/A[1]*100)/100)} → ab ${Math.floor(sBC)+1} Besuchen ist C am günstigsten`);}
-function mlf5(lv,i){const L=[["Jede Gerade ist der Graph einer linearen Funktion.","stimmt nicht","Senkrechte Geraden sind keine Funktionen."],["Zwei Geraden mit gleicher Steigung schneiden sich nie, außer sie sind gleich.","stimmt","Gleiches m → parallel oder identisch."],
+function mlf5(lv,i){const L=[["Jede Gerade ist der Graph einer linearen Funktion.","stimmt nicht","Senkrechte Geraden sind keine Funktionen."],["Zwei Geraden mit gleichem Anstieg schneiden sich nie, außer sie sind gleich.","stimmt","Gleiches m → parallel oder identisch."],
   ["f(x) = 2 · x + 3 und g(x) = −½ · x + 3 stehen senkrecht aufeinander.","stimmt","2 · (−½) = −1"],["Bei m = 0 hat die Gerade keinen Schnittpunkt mit der y-Achse.","stimmt nicht","Sie schneidet die y-Achse bei n, aber (für n ≠ 0) nicht die x-Achse."],
   ["Wenn x um 2 wächst, wächst f(x) = 3 · x − 1 um 6.","stimmt","m · 2 = 6"],["Der Graph von f(x) = −x + 4 schneidet die x-Achse bei 4.","stimmt","−x + 4 = 0 → x = 4"],["Eine proportionale Funktion hat immer n = 0.","stimmt","Ursprungsgerade: f(0) = 0"],["f(x) = x² ist eine lineare Funktion.","stimmt nicht","x² → der Graph ist eine Parabel."],["Je größer n, desto steiler die Gerade.","stimmt nicht","Die Steilheit hängt nur von m ab."]];
   const[s,a,e]=pick(L);return mc(`Stimmt das? „${s}“`,"",a,[a==="stimmt"?"stimmt nicht":"stimmt"],e);}
