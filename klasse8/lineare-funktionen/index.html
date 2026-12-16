@@ -1219,15 +1219,16 @@ const lsoll=(m,n)=>`${m}*x+${n}`;
 const LP_=(x,y)=>`(${Z(x)} | ${Z(y)})`;
 /* Koordinatensystem als SVG */
 function LK(o){const id="lk"+(++LFID),u=o.u||26,uh=o.uh||u,ux=o.ux||1,uy=o.uy||1,pad=24,lx=o.lx||ux,ly=o.ly||uy;
-  const W=(o.x1-o.x0)/ux*u+2*pad+Math.max(24,(o.xn||"x").length*8+10),H=(o.y1-o.y0)/uy*uh+2*pad;
-  const px=x=>pad+(x-o.x0)/ux*u,py=y=>pad+(o.y1-y)/uy*uh;
+  let ml=0;for(let y=o.y0;y<=o.y1+1e-9;y+=ly)ml=Math.max(ml,String(Z(y)).length);const pl=Math.max(pad,ml*6.6+10);
+  const W=(o.x1-o.x0)/ux*u+pl+pad+Math.max(24,(o.xn||"x").length*8+10),H=(o.y1-o.y0)/uy*uh+2*pad+(o.unten?6:0);
+  const px=x=>pl+(x-o.x0)/ux*u,py=y=>pad+(o.y1-y)/uy*uh;
   let g=`<defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z"/></marker></defs><g stroke="#cfdde3" stroke-width="1">`;
   for(let x=o.x0;x<=o.x1+1e-9;x+=ux)g+=`<line x1="${px(x)}" y1="${py(o.y0)}" x2="${px(x)}" y2="${py(o.y1)}"/>`;
   for(let y=o.y0;y<=o.y1+1e-9;y+=uy)g+=`<line x1="${px(o.x0)}" y1="${py(y)}" x2="${px(o.x1)}" y2="${py(y)}"/>`;
   const ax=Math.max(o.y0,Math.min(o.y1,0)),ay=Math.max(o.x0,Math.min(o.x1,0));
   g+=`</g><line x1="${px(o.x0)-5}" y1="${py(ax)}" x2="${px(o.x1)+14}" y2="${py(ax)}" stroke="#000" stroke-width="1.5" marker-end="url(#${id})"/><line x1="${px(ay)}" y1="${py(o.y0)+5}" x2="${px(ay)}" y2="${py(o.y1)-14}" stroke="#000" stroke-width="1.5" marker-end="url(#${id})"/>
   <text x="${px(o.x1)+17}" y="${py(ax)+5}" font-size="13" font-style="italic">${o.xn||"x"}</text><text x="${px(ay)+7}" y="${py(o.y1)-8}" font-size="13" font-style="italic">${o.yn||"y"}</text>`;
-  for(let x=o.x0;x<=o.x1+1e-9;x+=lx){if(Math.abs(x)<1e-9)continue;g+=`<line x1="${px(x)}" y1="${py(ax)-3}" x2="${px(x)}" y2="${py(ax)+3}" stroke="#000"/><text x="${px(x)}" y="${py(ax)+14}" font-size="10.5" text-anchor="middle">${Z(x)}</text>`}
+  for(let x=o.x0;x<=o.x1+1e-9;x+=lx){if(Math.abs(x)<1e-9)continue;g+=`<line x1="${px(x)}" y1="${py(ax)-3}" x2="${px(x)}" y2="${py(ax)+3}" stroke="#000"/><text x="${px(x)}" y="${o.unten?py(o.y0)+15:py(ax)+14}" font-size="10.5" text-anchor="middle">${Z(x)}</text>`}
   for(let y=o.y0;y<=o.y1+1e-9;y+=ly){if(Math.abs(y)<1e-9)continue;g+=`<line x1="${px(ay)-3}" y1="${py(y)}" x2="${px(ay)+3}" y2="${py(y)}" stroke="#000"/><text x="${px(ay)-5}" y="${py(y)+4}" font-size="10.5" text-anchor="end">${Z(y)}</text>`}
   if(o.x0===0&&o.y0===0)g+=`<text x="${px(0)-4}" y="${py(0)+13}" font-size="10.5" text-anchor="end">0</text>`;
   const K={px,py,
@@ -1283,27 +1284,79 @@ function lf1a(lv,i){const t=typ(i,3);
     if(Math.random()<.5){if(lv>=1){const j=rnd(1,3);xx[j]=xx[j-1];if(ys[j]===ys[j-1])ys[j]++;f=false}}else if(lv>=1)ys=ys.map(()=>ys[0]);
     if(lv===0&&Math.random()<.5){xx=[2,2,3,4];if(ys[1]===ys[0])ys[1]++;f=false}
     return mc("Gehört zu dieser Wertetabelle eine Funktion?"+lwtab(xx,ys),"",f?LNF[0]:LNF[1],[f?LNF[1]:LNF[0]],f?"Jedes x hat genau einen y-Wert. Gleiche y-Werte sind erlaubt.":"Ein x-Wert hat zwei verschiedene y-Werte.");}
-  const L=lv===0?[["Schüler ↦ sein Geburtstag",true],["Geburtstag ↦ Schüler, die an diesem Tag Geburtstag haben",false],["Skipass ↦ sein Preis",true],["Anzahl der Personen ↦ Preis für die Gondel",true]]
-    :lv===1?[["Monat ↦ Niederschlag in diesem Monat",true],["Körpergröße ↦ Schüler mit dieser Größe",false],["Zahl ↦ das Doppelte der Zahl",true],["Postleitzahl ↦ Straßen mit dieser Postleitzahl",false]]
-    :[["Zahl ↦ ihr Quadrat",true],["Quadratzahl ↦ die Zahlen, deren Quadrat sie ist",false],["Zahl ↦ ihr Betrag",true],["Positive Zahl ↦ ihre beiden Wurzeln (+ und −)",false]];
+  const L=lv===0?[["Schüler ↦ sein Geburtstag",true],["Geburtstag ↦ Schüler, die an diesem Tag Geburtstag haben",false],["Skipass ↦ sein Preis",true],["Anzahl der Personen ↦ Preis für die Gondel",true],["Mutter ↦ ihre Kinder",false],["Kind ↦ seine leibliche Mutter",true],["Tag im Dezember ↦ Höchsttemperatur an diesem Tag",true],["Skilehrer ↦ Kinder in seiner Gruppe",false],["Liftkarte ↦ ihre Nummer",true]]
+    :lv===1?[["Monat ↦ Niederschlag in diesem Monat",true],["Körpergröße ↦ Schüler mit dieser Größe",false],["Zahl ↦ das Doppelte der Zahl",true],["Postleitzahl ↦ Straßen mit dieser Postleitzahl",false],["Uhrzeit ↦ Temperatur an der Bergstation",true],["Temperatur ↦ Uhrzeiten mit dieser Temperatur",false],["Land ↦ seine Hauptstadt",true],["Buchstabe ↦ Wörter, die damit anfangen",false],["Zahl ↦ die Hälfte der Zahl",true]]
+    :[["Zahl ↦ ihr Quadrat",true],["Quadratzahl ↦ die Zahlen, deren Quadrat sie ist",false],["Zahl ↦ ihr Betrag",true],["Positive Zahl ↦ ihre beiden Wurzeln (+ und −)",false],["Zahl ↦ ihre Teiler",false],["Rechteck mit Breite 2 cm: Länge ↦ Flächeninhalt",true],["Flächeninhalt ↦ Rechtecke mit diesem Flächeninhalt",false],["Zahl ↦ ihr Kehrwert (Zahl ≠ 0)",true]];
   const[s,f]=pick(L);return mc(`Ist diese Zuordnung eine Funktion? „${s}“`,"",f?LNF[0]:LNF[1],[f?LNF[1]:LNF[0]],f?"Jedem Element links wird genau eins rechts zugeordnet.":"Einem Element links werden mehrere rechts zugeordnet.");}
 function lf1b(lv,i){const t=typ(i,2);
   if(lv===0){const k=rnd(2,9),x=rnd(2,12);return num(`f(x) = ${k} · x. Berechne f(${x}).`,k*x,"",`f(${x}) = ${k} · ${x} = ${k*x}`);}
   if(lv===1){const m=lnz(-4,4),n=lnz(-6,6),x=lnz(-5,5);return num(`f(x) = ${ltm(m,n,"").replace(" = ","")}. Berechne f(${Z(x)}).`.replace("f(x) = f(x)","f(x)"),m*x+n,"",`f(${Z(x)}) = ${Z(m)} · ${ZK(x)} ${n<0?"−":"+"} ${dez(Math.abs(n))} = ${Z(m*x+n)}`);}
   if(t===0){const c=rnd(1,9),x=lnz(-4,4);return num(`f(x) = x² − ${c}. Berechne f(${Z(x)}).`,x*x-c,"",`f(${Z(x)}) = ${ZK(x)}² − ${c} = ${x*x} − ${c} = ${Z(x*x-c)}`);}
   const m=lnz(-4,4),n=lnz(-6,6),x=lnz(-5,5),y=m*x+n;return num(`f(x) = ${ltm(m,n,"")}. Für welches x ist f(x) = ${Z(y)}?`,x,"",`${ltm(m,n,"")} = ${Z(y)} | ${n<0?"+ "+dez(-n):"− "+dez(n)} → ${Z(m)} · x = ${Z(y-n)} | : ${ZK(m)} → x = ${Z(x)}`);}
-const llese1=(K,P)=>K.poly(P,LGR,3.5);
-function lf1c(lv,i){const t=typ(i,2);
-  if(t===0){/* Lift: Höhe über Zeit */let a,b,h,e;do{a=rnd(2,4);b=a+rnd(1,2);h=rnd(3,6)*100;e=b+rnd(2,4)}while(h%(e-b)!==0||e>10);
-    const P=[[0,0],[a,h],[b,h],[e,0]],K=LK({x0:0,x1:10,y0:0,y1:700,uy:100,ly:100,u:26,uh:22,xn:"min",yn:"m"});const svg=K.svg(llese1(K,P));
-    if(lv===0)return num(`Lea fährt mit dem Sessellift hoch, macht oben eine Pause und fährt die Piste hinunter. Wie hoch ist sie nach ${a} min?`,h,"m",`Von ${a} auf der x-Achse senkrecht zum Graphen, dann waagerecht: ${h} m.`,svg);
-    if(lv===1)return num(`Lea fährt mit dem Sessellift hoch, macht eine Pause und fährt hinunter. Wie lange dauert die Pause?`,b-a,"min",`Waagerechtes Stück von ${a} min bis ${b} min: ${b-a} min.`,svg);
-    return num(`Lea fährt mit dem Sessellift hoch, macht eine Pause und fährt hinunter. Wie viele Meter fährt sie pro Minute bergab?`,h/(e-b),"m",`${h} m in ${e-b} min → ${h} m : ${e-b} = ${dez(h/(e-b))} m pro Minute.`,svg);}
-  const T=[[6,-6],[8,-5],[10,-1],[12,1],[14,3],[16,1],[18,-2]],K=LK({x0:6,x1:18,y0:-6,y1:4,ux:2,lx:2,u:28,xn:"Uhr",yn:"°C"});
-  const T2=T.map(p=>[p[0],p[1]]),svg=K.svg(K.poly(T2,LGR,3.5));
-  if(lv===0){const p=pick(T);return num(`Der Graph zeigt die Temperatur im Skigebiet. Wie warm ist es um ${p[0]} Uhr?`,p[1],"°C",`Bei ${p[0]} Uhr senkrecht zum Graphen, dann zur y-Achse: ${Z(p[1])} °C.`,svg);}
-  if(lv===1)return num(`Der Graph zeigt die Temperatur im Skigebiet. Um wie viel Grad steigt die Temperatur von 8 Uhr bis 14 Uhr?`,8,"°C",`Von −5 °C auf 3 °C: 8 °C wärmer.`,svg);
-  return mc(`Der Graph zeigt die Temperatur. Wann stieg sie am stärksten?`,svg,"von 8 bis 10 Uhr",["von 12 bis 14 Uhr","von 14 bis 16 Uhr","von 6 bis 8 Uhr"],"Von 8 bis 10 Uhr steigt sie um 4 °C – so viel wie in keinem anderen Abschnitt. Dort ist der Graph am steilsten.");}
+/* ===== Graphen lesen: viele Situationen, zufällige Verläufe ===== */
+function lwalk(x0,x1,dxs,ys,y0,y1,start,flat){/* zufälliger Streckenzug auf Gitterpunkten mit Steigen, Fallen und (optional) Waagerecht */
+  for(let v=0;v<5000;v++){const P=[[x0,start]];let x=x0,y=start;
+    while(x<x1){const dx=Math.min(pick(dxs),x1-x);let dy=pick(ys)*pick([-1,1,-1,1,0].slice(0,flat?5:4));let ny=y+dy;if(ny<y0||ny>y1)continue;x+=dx;y=ny;P.push([x,y])}
+    const S=lsegs(P),Ys=P.map(p=>p[1]);if(Math.max(...Ys)-Math.min(...Ys)>=0.45*(y1-y0)&&S.some(s=>s.d>0)&&S.some(s=>s.d<0)&&(!flat||S.some(s=>s.d===0))&&S.every((s,j)=>!j||s.d!==S[j-1].d||s.r!==S[j-1].r))return P}
+  return[[x0,start],[x1,start]]}
+function lsegs(P){return P.slice(1).map((p,j)=>{const a=P[j],dy=p[1]-a[1],dx=p[0]-a[0];return{a:a[0],b:p[0],ya:a[1],yb:p[1],dx,dy,d:Math.sign(dy),r:Math.abs(dy/dx)}})}
+const lwert=(P,x)=>{for(let j=1;j<P.length;j++)if(x<=P[j][0]+1e-9){const a=P[j-1],b=P[j];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])}return P[P.length-1][1]};
+function lerst(P,Y){for(let j=1;j<P.length;j++){const a=P[j-1],b=P[j];if(a[1]===Y)return a[0];if((a[1]-Y)*(b[1]-Y)<0)return a[0]+(Y-a[1])*(b[0]-a[0])/(b[1]-a[1])}return P[P.length-1][1]===Y?P[P.length-1][0]:null}
+const LSZ=[
+ {id:"lift",fy:x=>`Wie hoch ist Lea ${"nach "+dez(x)+" min"}?`,t:"Lea fährt mit dem Sessellift hoch, macht oben eine Pause und fährt die Piste hinunter.",w:"Leas Höhe über der Talstation",ein:"m",xu:"min",ze:"Minute",
+  K:{x0:0,x1:12,y0:0,y1:700,uy:100,ly:100,u:24,uh:20,xn:"min",yn:"m"},zp:x=>`nach ${dez(x)} min`,iv:(a,b)=>`von ${a} bis ${b} min`,auf:["steigt",""],ab:["sinkt",""],
+  P(){for(;;){const a=rnd(2,5),p=rnd(1,3),h=rnd(3,6)*100,d=rnd(1,4),b=a+p,e=b+d;if(e<=12&&(h/d)%50===0){if(Math.random()<.5&&e+4<=12){const a2=e+rnd(1,2),h2=rnd(2,4)*100,e2=a2+rnd(1,2);if(e2<=12&&(h2/(e2-a2))%50===0)return[[0,0],[a,h],[b,h],[e,0],[a2,h2],[e2,0]]}return[[0,0],[a,h],[b,h],[e,0]]}}}},
+ {id:"gondel",fy:x=>`Wie hoch ist die Gondel nach ${dez(x)} min?`,t:"Der Fuchs fährt mit der Gondel von der Talstation zur Mittelstation, steigt dort um und fährt weiter zur Bergstation. 🦊",w:"die Höhe der Gondel über der Talstation",ein:"m",xu:"min",ze:"Minute",
+  K:{x0:0,x1:14,y0:0,y1:1200,uy:100,ly:200,u:22,uh:12,xn:"min",yn:"m"},zp:x=>`nach ${dez(x)} min`,iv:(a,b)=>`von ${a} bis ${b} min`,auf:["steigt",""],ab:["sinkt",""],
+  P(){for(;;){const a=rnd(3,6),h1=rnd(3,6)*100,p=rnd(1,3),c=a+p+rnd(2,6),h2=h1+rnd(3,6)*100;if(c<=14&&h2<=1200&&(h1/a)%50===0&&((h2-h1)/(c-a-p))%50===0){const P=[[0,0],[a,h1],[a+p,h1],[c,h2]];if(c<=11&&Math.random()<.5)P.push([c+rnd(1,3),h2]);return P}}}},
+ {id:"wander",fy:x=>`Wie weit ist der Fuchs nach ${dez(x)} h von der Hütte entfernt?`,t:"Der Fuchs wandert von der Hütte los, rastet und kehrt zurück. Der Graph zeigt seine Entfernung von der Hütte. 🦊",w:"die Entfernung des Fuchses von der Hütte",ein:"km",xu:"h",ze:"Stunde",
+  K:{x0:0,x1:8,y0:0,y1:10,uy:1,ly:2,u:34,uh:15,xn:"h",yn:"km"},zp:x=>`nach ${dez(x)} h`,iv:(a,b)=>`von ${a} bis ${b} h`,auf:["nimmt","zu"],ab:["nimmt","ab"],
+  P(){for(;;){const P=lwalk(0,8,[1,2],[1,2,3,4],0,10,0,true);if(P[P.length-1][1]===0&&P.slice(1,-1).every(p=>p[1]>0))return P}}},
+ {id:"schnee",fy:x=>`Wie hoch liegt der Schnee in Woche ${x}?`,t:"Der Graph zeigt die Schneehöhe an der Bergstation im Winter.",w:"die Schneehöhe",ein:"cm",xu:"",ze:"Woche",
+  K:{x0:0,x1:12,y0:0,y1:120,uy:10,ly:20,u:24,uh:11,xn:"Woche",yn:"cm"},zp:x=>`in Woche ${x}`,fx:true,iv:(a,b)=>`von Woche ${a} bis Woche ${b}`,auf:["steigt",""],ab:["sinkt",""],
+  P(){return lwalk(0,12,[1,2,3],[10,20,30],0,120,pick([0,10,20]),true)}},
+ {id:"akku",fy:x=>`Wie voll ist der Akku um ${x} Uhr?`,t:"Der Graph zeigt den Akkustand von Toms Handy während eines Skitags.",w:"der Akkustand",ein:"%",xu:"Uhr",ze:"Stunde",
+  K:{x0:8,x1:20,y0:0,y1:100,ux:1,lx:2,uy:10,ly:20,u:22,uh:12,xn:"Uhr",yn:"%"},zp:x=>`um ${x} Uhr`,iv:(a,b)=>`von ${a} bis ${b} Uhr`,auf:["steigt",""],ab:["sinkt",""],
+  P(){return lwalk(8,20,[1,2,3],[10,20,30],10,100,pick([100,90,80]),true)}},
+ {id:"temp",fy:x=>`Wie warm ist es um ${x} Uhr?`,t:"Der Graph zeigt die Temperatur an der Bergstation an einem Wintertag.",w:"die Temperatur",ein:"°C",xu:"Uhr",ze:"Stunde",
+  K:{x0:6,x1:20,y0:-10,y1:8,ux:2,lx:2,uy:2,ly:2,u:26,uh:12,xn:"Uhr",yn:"°C",unten:1},zp:x=>`um ${x} Uhr`,iv:(a,b)=>`von ${a} bis ${b} Uhr`,auf:["steigt",""],ab:["sinkt",""],
+  P(){return lwalk(6,20,[2,4],[2,4,6],-10,8,pick([-8,-6,-4,-2]),false)}},
+ {id:"schlange",fy:x=>`Wie viele Personen warten um ${x} Uhr?`,t:"Der Graph zeigt, wie viele Personen am Skilift anstehen. Der Fuchs steht natürlich ganz vorn. 🦊",w:"die Zahl der Wartenden",ein:"Personen",xu:"Uhr",ze:"Stunde",
+  K:{x0:8,x1:16,y0:0,y1:80,ux:1,lx:1,uy:10,ly:20,u:30,uh:12,xn:"Uhr",yn:"Personen"},zp:x=>`um ${x} Uhr`,iv:(a,b)=>`von ${a} bis ${b} Uhr`,auf:["nimmt","zu"],ab:["nimmt","ab"],
+  P(){return lwalk(8,16,[1,2],[10,20,30],0,80,pick([0,10,20]),true)}},
+ {id:"teich",fy:x=>`Wie viel Wasser (in Tausend m³) ist um ${x} Uhr im Teich?`,t:"Aus dem Speicherteich wird Wasser für die Schneekanonen gepumpt. Nachts läuft Wasser nach.",w:"die Wassermenge im Teich",ein:"Tausend m³",xu:"Uhr",ze:"Stunde",
+  K:{x0:0,x1:12,y0:0,y1:60,ux:1,lx:2,uy:5,ly:10,u:24,uh:10,xn:"Uhr",yn:"Tsd. m³"},zp:x=>`um ${x} Uhr`,iv:(a,b)=>`von ${a} bis ${b} Uhr`,auf:["steigt",""],ab:["sinkt",""],
+  P(){return lwalk(0,12,[1,2,3],[5,10,15],0,60,pick([30,40,50]),true)}},
+ {id:"rodel",fy:x=>`Wie schnell ist Mia nach ${x} s?`,t:"Mia fährt mit dem Schlitten. Der Graph zeigt ihre Geschwindigkeit.",w:"Mias Geschwindigkeit",ein:"km/h",xu:"s",ze:"Sekunde",
+  K:{x0:0,x1:40,y0:0,y1:35,ux:5,lx:5,uy:5,ly:5,u:24,uh:14,xn:"s",yn:"km/h"},zp:x=>`nach ${x} s`,iv:(a,b)=>`von ${a} bis ${b} s`,auf:["steigt",""],ab:["sinkt",""],
+  P(){for(;;){const P=lwalk(0,40,[5,10],[5,10,15],0,35,0,true);if(P[P.length-1][1]===0)return P}}}];
+const vb=(v,w)=>v[0]+" "+w+(v[1]?" "+v[1]:"");
+const lzeit=(S,x)=>S.xu==="Uhr"?`${x} Uhr`:S.fx?`Woche ${x}`:`${dez(x)} ${S.xu}`;
+function lf1c(lv,i){
+  for(let v=0;v<200;v++){const S=pick(LSZ),P=S.P(),K=LK(Object.assign({},S.K)),svg=K.svg(K.poly(P,LGR,3.5),380),Sg=lsegs(P),o=S.K;
+    const yst=o.uy,xs=[],xe=P[P.length-1][0];for(let x=o.x0;x<=xe;x+=(o.ux||1)){const y=lwert(P,x);if(Math.abs(y/yst-Math.round(y/yst))<1e-9)xs.push(x)}
+    const T=lv===0?["wert","erst","max","wert"]:lv===1?["konst","diff","rich","wert2"]:["rate","steil","dauer","diff"];
+    const art=T[typ(i,T.length)],E=S.ein,uu=S.xu==="Uhr"?"Uhr":S.xu,sz={sz:S.id};
+    const R=(q,n,u,ex)=>Object.assign(num(`${S.t} ${q}`,n,u,ex,svg),sz),M=(q,c,w,ex)=>Object.assign(mc(`${S.t} ${q}`,svg,c,w,ex),sz);
+    if(art==="wert"||art==="wert2"){let c=xs.filter(x=>art==="wert"?P.some(p=>p[0]===x):!P.some(p=>p[0]===x));const c2=c.filter(x=>lwert(P,x)!==P[0][1]&&lwert(P,x)!==0);if(c2.length)c=c2;if(!c.length)continue;const x=pick(c),y=lwert(P,x);
+      return R(S.fy(x),y,E,`Bei ${lzeit(S,x)} senkrecht zum Graphen, dann waagerecht zur y-Achse: ${Z(y)} ${E}.`);}
+    if(art==="erst"){const Ys=[...new Set(P.slice(1).map(p=>p[1]))].filter(Y=>Y!==P[0][1]&&lerst(P,Y)!==null&&Number.isInteger(lerst(P,Y)));if(!Ys.length)continue;const Y=pick(Ys),x=lerst(P,Y);
+      return R(`${S.fx?"In welcher Woche":"Wann"} ist ${S.w} zum ersten Mal ${Z(Y)} ${E}?`,x,uu,`Bei ${Z(Y)} ${E} waagerecht zum Graphen (erster Treffpunkt), dann senkrecht zur x-Achse: ${lzeit(S,x)}.`);}
+    if(art==="max"){const mx=Math.max(...P.map(p=>p[1]));return R(`Welchen höchsten Wert erreicht ${S.w}?`,mx,E,`Der höchste Punkt des Graphen liegt bei ${Z(mx)} ${E}.`);}
+    if(art==="konst"){const F=Sg.filter(s=>s.d===0);if(F.length!==1)continue;const f=F[0];
+      return R(`Wie lange bleibt ${S.w} gleich?`,f.dx,S.xu==="Uhr"?"h":S.fx?"Wochen":S.xu,`Der Graph ist ${S.iv(f.a,f.b)} waagerecht: ${dez(f.dx)} ${S.xu==="Uhr"?"h":S.fx?"Wochen":S.xu}.`);}
+    if(art==="diff"){const j=rnd(0,P.length-2),k=rnd(j+1,P.length-1),a=P[j],b=P[k],d=b[1]-a[1];if(d===0)continue;
+      return R(`Um wie viel ändert sich ${S.w} ${S.iv(a[0],b[0])}? (Abnahme mit Minus)`,d,E,`${Z(a[1])} ${E} → ${Z(b[1])} ${E}: ${Z(b[1])} − ${ZK(a[1])} = ${Z(d)} ${E}`);}
+    if(art==="rich"){const r=pick([1,-1]),C=Sg.filter(s=>s.d===r),W=Sg.filter(s=>s.d!==r);if(!C.length||W.length<2)continue;const c=pick(C);
+      return M(`In welchem Zeitraum ${vb(r>0?S.auf:S.ab,S.w)}?`,S.iv(c.a,c.b),W.slice(0,3).map(s=>S.iv(s.a,s.b)),`${S.iv(c.a,c.b)} ${r>0?"steigt":"fällt"} der Graph.`);}
+    if(art==="rate"){const C=Sg.filter(s=>s.d!==0&&Math.abs(s.r*2-Math.round(s.r*2))<1e-9);if(!C.length)continue;const s=pick(C);
+      {const v=s.d>0?S.auf:S.ab;return R(`Um wie viel ${E} pro ${S.ze} ${v[0]} ${S.w} ${S.iv(s.a,s.b)}${v[1]?" "+v[1]:""}?`,s.r,E+" pro "+S.ze,`${Z(Math.abs(s.dy))} ${E} in ${dez(s.dx)} ${S.ze==="Woche"?"Wochen":S.xu==="Uhr"?"h":S.xu} → ${Z(Math.abs(s.dy))} : ${dez(s.dx)} = ${Z(s.r)} ${E} pro ${S.ze}`);}}
+    if(art==="steil"){const C=Sg.filter(s=>s.d!==0),mx=Math.max(...C.map(s=>s.r)),B=C.filter(s=>s.r===mx);if(B.length!==1||C.length<3)continue;const s=B[0];
+      return M(`In welchem Zeitraum ändert sich ${S.w} am schnellsten?`,S.iv(s.a,s.b),C.filter(c=>c!==s).slice(0,3).map(c=>S.iv(c.a,c.b)),`Dort ist der Graph am steilsten: ${Z(Math.abs(s.dy))} ${E} in ${dez(s.dx)} → ${Z(s.r)} ${E} pro ${S.ze}.`);}
+    if(art==="dauer"){const C=Sg.filter(s=>s.d>0);if(C.length<2)continue;const t=C.reduce((z,s)=>z+s.dx,0),u=S.xu==="Uhr"?"h":S.fx?"Wochen":S.xu;
+      return R(`Wie lange ${vb(S.auf,S.w).replace(/ (zu|ab)$/," insgesamt $1")}${S.auf[1]?"":" insgesamt"}?`,t,u,`Steigende Stücke: ${C.map(s=>S.iv(s.a,s.b)).join(", ")} → ${C.map(s=>dez(s.dx)).join(" + ")} = ${dez(t)} ${u}.`);}
+  }
+  return lf1b(lv,i);}
 
 /* ================= Level 2: Proportionale Funktionen ================= */
 function lf2a(lv,i){const t=typ(i,2);
@@ -1349,16 +1402,19 @@ function lf4b(lv,i){let m,n,x;do{m=lv===0?lnz(-4,4):lv===1?pick([0.5,-0.5,1.5,-2
 function lf4c(lv,i){let m,n,x1,x2;do{m=lv===0?lnz(-3,3):lv===1?pick([0.5,-0.5,2,-3,1.5]):pick([2/3,-3/4,-2/5,5/2,-4/3]);n=rnd(-6,6);x1=rnd(-5,3);x2=x1+(lv===2?lbruch(m)[1]*pick([1,2]):rnd(1,4))}while([x1,x2].some(x=>Math.abs(m*x-Math.round(m*x))>1e-9));
   const y1=m*x1+n,y2=m*x2+n;return lgl(`Bestimme die Gleichung der Geraden durch P(${Z(x1)} | ${Z(y1)}) und Q(${Z(x2)} | ${Z(y2)}).`+(lv===2?OTRK:""),"",m,n,
    `m = (${Z(y2)} − ${ZK(y1)}) : (${Z(x2)} − ${ZK(x1)}) = ${Z(y2-y1)} : ${Z(x2-x1)} = ${lmS(m)}; ${Z(y1)} = ${lmS(m)} · ${ZK(x1)} + n → n = ${Z(n)} → ${ltm(m,n)}`);}
-const LSIT4=[{n:"Taxi",t:"Taxifahrt:",m:2,b:4,xn:"km",yn:"€",K:{x0:0,x1:10,y0:0,y1:26,uy:2,ly:4,u:26,uh:12},bed:["Grundgebühr 4 €","2 € pro km"],
-  fy:x=>`Was kostet eine Fahrt über ${x} km?`,fx:y=>`Wie weit kommt man für ${y} €?`},
- {n:"Kerze",t:"Eine Kerze brennt ab.",m:-2.5,b:20,xn:"h",yn:"cm",K:{x0:0,x1:8,y0:0,y1:22,uy:2,ly:4,u:30,uh:12},bed:["Anfangslänge 20 cm","pro Stunde 2,5 cm kürzer"],
-  fy:x=>`Wie lang ist die Kerze nach ${x} h?`,fx:y=>`Nach wie vielen Stunden ist sie noch ${dez(y)} cm lang?`},
- {n:"Gondel",t:"Eine Gondel fährt bergauf.",m:100,b:800,xn:"min",yn:"m",K:{x0:0,x1:10,y0:0,y1:1800,uy:100,ly:200,u:26,uh:10},bed:["Höhe der Talstation 800 m","100 m pro Minute höher"],
-  fy:x=>`In welcher Höhe ist die Gondel nach ${x} min?`,fx:y=>`Nach wie vielen Minuten ist sie auf ${y} m?`}];
-function lf4d(lv,i){const S=pick(LSIT4),K=LK(Object.assign({xn:S.xn,yn:S.yn},S.K));const svg=K.svg(K.ger(S.m,S.b,LGR,0,S.K.x1));let x;do x=rnd(1,S.K.x1-1);while(S.m*x+S.b<=0);const y=S.m*x+S.b;
-  if(lv===0)return num(`${S.t} Lies ab: ${S.fy(x)}`,y,S.yn,`Von x = ${x} senkrecht zum Graphen, dann waagerecht: ${dez(y)} ${S.yn}.`,svg);
-  if(lv===1)return num(`${S.t} Lies ab: ${S.fx(y)}`,x,S.xn,`Von y = ${dez(y)} waagerecht zum Graphen, dann senkrecht: ${x} ${S.xn}.`,svg);
-  const w=typ(i,2);return mc(`${S.t} Was bedeutet ${w?"m":"n"} = ${Z(w?S.m:S.b)} hier?`,svg,S.bed[w],[S.bed[1-w],w?"die Länge der Strecke":"der Preis nach 10 Einheiten","der Schnittpunkt mit der x-Achse"],`n: Startwert bei x = 0. m: Änderung pro Einheit.`);}
+const LSIT4=[
+ ()=>{const b=pick([3,4,5]),m=pick([1.5,2,2.5]);return{n:"Taxi",t:`Taxifahrt: ${eur(b)} € Grundgebühr und ein fester Preis pro km.`,m,b,xn:"km",yn:"€",K:{x0:0,x1:10,y0:0,y1:30,uy:2,ly:4,u:26,uh:10},bed:[`Grundgebühr ${eur(b)} €`,`${eur(m)} € pro km`],fy:x=>`Was kostet eine Fahrt über ${x} km?`,fx:y=>`Wie weit kommt man für ${eur(y)} €?`}},
+ ()=>{const b=pick([16,20,24]),m=-pick([2,4]);return{n:"Kerze",t:"Eine Kerze brennt gleichmäßig ab.",m,b,xn:"h",yn:"cm",K:{x0:0,x1:12,y0:0,y1:26,uy:2,ly:4,u:24,uh:10},bed:[`Anfangslänge ${b} cm`,`pro Stunde ${-m} cm kürzer`],fy:x=>`Wie lang ist die Kerze nach ${x} h?`,fx:y=>`Nach wie vielen Stunden ist sie noch ${dez(y)} cm lang?`}},
+ ()=>{const b=pick([600,800,1000]),m=pick([50,100]);return{n:"Gondel",t:"Eine Gondel fährt gleichmäßig bergauf.",m,b,xn:"min",yn:"m",K:{x0:0,x1:10,y0:0,y1:2000,uy:100,ly:200,u:26,uh:8},bed:[`Höhe der Talstation ${b} m`,`${m} m pro Minute höher`],fy:x=>`In welcher Höhe ist die Gondel nach ${x} min?`,fx:y=>`Nach wie vielen Minuten ist sie auf ${y} m?`}},
+ ()=>{const b=pick([15,20,25,30]),m=-pick([1,2,2.5]);return{n:"Guthaben",t:"Toms Prepaid-Guthaben nimmt jede Woche um den gleichen Betrag ab.",m,b,xn:"Woche",yn:"€",K:{x0:0,x1:12,y0:0,y1:32,uy:2,ly:4,u:24,uh:8},bed:[`Startguthaben ${b} €`,`${eur(-m)} € weniger pro Woche`],fy:x=>`Wie viel Guthaben hat Tom nach ${x} Wochen?`,fx:y=>`Nach wie vielen Wochen hat er noch ${eur(y)} €?`}},
+ ()=>{const b=pick([10,20,30]),m=5;return{n:"Teich",t:"Ein Speicherteich für die Schneekanonen wird gleichmäßig gefüllt.",m,b,xn:"h",yn:"Tsd. m³",K:{x0:0,x1:10,y0:0,y1:80,uy:10,ly:10,u:26,uh:12},bed:[`Anfangs ${b} Tausend m³ im Teich`,`${m} Tausend m³ mehr pro Stunde`],fy:x=>`Wie viel Wasser (in Tausend m³) ist nach ${x} h im Teich?`,fx:y=>`Nach wie vielen Stunden sind ${y} Tausend m³ im Teich?`}},
+ ()=>{const b=pick([5,10]),m=pick([3,4,5]);return{n:"Rad",t:"Leihrad: Grundpreis plus fester Preis pro Stunde.",m,b,xn:"h",yn:"€",K:{x0:0,x1:8,y0:0,y1:50,uy:5,ly:10,u:30,uh:10},bed:[`Grundpreis ${b} €`,`${m} € pro Stunde`],fy:x=>`Was kostet das Rad für ${x} h?`,fx:y=>`Wie viele Stunden bekommt man für ${y} €?`}},
+ ()=>{const b=pick([-12,-10,-8]),m=pick([1,2]);return{n:"Tee",t:"Eine gefrorene Flasche taut im Warmen auf. Ihre Temperatur steigt gleichmäßig.",m,b,xn:"min",yn:"°C",K:{x0:0,x1:10,y0:-12,y1:12,uy:2,ly:4,u:26,uh:8,unten:1},bed:[`Anfangstemperatur ${Z(b)} °C`,`${m} °C wärmer pro Minute`],fy:x=>`Wie warm ist die Flasche nach ${x} min?`,fx:y=>`Nach wie vielen Minuten hat sie ${Z(y)} °C?`}}];
+function lf4d(lv,i){const S=pick(LSIT4)(),K=LK(Object.assign({xn:S.xn,yn:S.yn},S.K));const svg=K.svg(K.ger(S.m,S.b,LGR,0,S.K.x1));let x,y;do{x=rnd(1,S.K.x1-1);y=S.m*x+S.b}while(y<S.K.y0||y>S.K.y1||(S.n!=="Tee"&&y<=0)||Math.abs(y/S.K.uy*2-Math.round(y/S.K.uy*2))>1e-9);
+  const sz={sz:"4d"+S.n};
+  if(lv===0)return Object.assign(num(`${S.t} Lies ab: ${S.fy(x)}`,y,S.yn,`Von x = ${x} senkrecht zum Graphen, dann waagerecht: ${Z(y)} ${S.yn}.`,svg),sz);
+  if(lv===1)return Object.assign(num(`${S.t} Lies ab: ${S.fx(y)}`,x,S.xn,`Von y = ${Z(y)} waagerecht zum Graphen, dann senkrecht: ${x} ${S.xn}.`,svg),sz);
+  const w=typ(i,2);return Object.assign(mc(`${S.t} Was bedeutet ${w?"m":"n"} = ${Z(w?S.m:S.b)} hier?`,svg,S.bed[w],[S.bed[1-w],"der Wert am Ende","der Schnittpunkt mit der x-Achse"],`n: Startwert bei x = 0. m: Änderung pro Einheit.`),sz);}
 
 /* ================= Level 5: Eigenschaften und Lage ================= */
 function lf5a(lv,i){const t=typ(i,2);let m,n,x;
@@ -1367,7 +1423,7 @@ function lf5a(lv,i){const t=typ(i,2);let m,n,x;
   return num(`${ltm(m,n)}. Berechne die x-Koordinate von S<sub>x</sub>.`+(lv===2?RUNDTXT[2]:""),x,"",`f(x) = 0: ${lmS(m)} · x ${n<0?"−":"+"} ${dez(Math.abs(n))} = 0 → ${lmS(m)} · x = ${Z(-n)} → x = ${Z(x)}`);}
 function lf5b(lv,i){const t=typ(i,2);
   if(t===0){const m=pick([0,lnz(-4,4),pick([0.5,-0.5,-1/3])]),n=rnd(-5,5);return mc(`Wie verläuft der Graph von ${ltm(m,n)}?`,"",m>0?"monoton steigend":m<0?"monoton fallend":"konstant",["monoton steigend","monoton fallend","konstant"],m>0?"m > 0 → steigend":m<0?"m < 0 → fallend":"m = 0 → konstant (waagerecht)");}
-  const S=pick([["Eine Kerze ist 24 cm lang und brennt 3 cm pro Stunde ab.","0 ≤ x ≤ 8","0 ≤ y ≤ 24","x in Stunden"],["Ein Tank mit 60 Litern wird mit 4 Litern pro Minute leer gepumpt.","0 ≤ x ≤ 15","0 ≤ y ≤ 60","x in Minuten"],["Eine Gondel fährt in 12 Minuten von 900 m auf 2100 m.","0 ≤ x ≤ 12","900 ≤ y ≤ 2100","x in Minuten"]]);
+  const S=pick([["Eine Kerze ist 24 cm lang und brennt 3 cm pro Stunde ab.","0 ≤ x ≤ 8","0 ≤ y ≤ 24","x in Stunden"],["Ein Tank mit 60 Litern wird mit 4 Litern pro Minute leer gepumpt.","0 ≤ x ≤ 15","0 ≤ y ≤ 60","x in Minuten"],["Eine Gondel fährt in 12 Minuten von 900 m auf 2100 m.","0 ≤ x ≤ 12","900 ≤ y ≤ 2100","x in Minuten"],["Ein Akku mit 100 % verliert 10 % pro Stunde.","0 ≤ x ≤ 10","0 ≤ y ≤ 100","x in Stunden"],["Ein Schwimmbecken mit 30 m³ wird mit 2 m³ pro Stunde gefüllt, bis 90 m³ drin sind.","0 ≤ x ≤ 30","30 ≤ y ≤ 90","x in Stunden"],["Ein Sparschwein mit 20 € bekommt jede Woche 5 € dazu, bis 80 € drin sind.","0 ≤ x ≤ 12","20 ≤ y ≤ 80","x in Wochen"],["Ein Skilift fährt mit 3 m pro Sekunde 450 m nach oben.","0 ≤ x ≤ 150","0 ≤ y ≤ 450","x in Sekunden"]]);
   const w=lv===2?1:0;return mc(`${S[0]} Gib den sinnvollen ${w?"Wertebereich":"Definitionsbereich"} an (${S[3]}).`,"",w?S[2]:S[1],w?[S[1],"y ≥ 0","alle reellen Zahlen"]:[S[2],"x ≥ 0","alle reellen Zahlen"],`${w?"y":"x"} kann nur zwischen Anfang und Ende liegen: ${w?S[2]:S[1]}.`);}
 function lf5c(lv,i){const t=typ(i,2);
   if(t===0){const m=pick([2,-2,0.5,-0.5,3,-1/3,1.5]),art=rnd(0,2),m2=art===0?m:art===1?-1/m:pick([m+1,-m]);const n1=rnd(-4,4),n2=rnd(-4,4)===n1?n1+1:rnd(-4,4);
@@ -1473,7 +1529,7 @@ function home(){
 }
 
 let R=null, letzte="";
-const schluessel=a=>a.q+"|"+(a.svg||"")+"|"+(a.opts?a.opts.slice().sort().join("/"):a.form?a.loes:a.num);
+const schluessel=a=>(a.q+"|"+(a.svg||"")).replace(/lk\d+/g,"lk")+"|"+(a.opts?a.opts.slice().sort().join("/"):a.form?a.loes:a.num);
 function start(id){
   zahlEl.textContent=summe();
   const ma=MASTER.find(t=>t.id===id);
@@ -1485,7 +1541,8 @@ function start(id){
   while(R.aufgaben.length<R.n){
     const a=spiel.gen(lv,R.aufgaben.length), k=schluessel(a), n=R.aufgaben.length, vorher=n?schluessel(R.aufgaben[n-1]):letzte;
     versuche++;
-    if(k===vorher)continue;                                   /* nie zweimal dieselbe Aufgabe hintereinander */
+    if(k===vorher)continue;
+    if(versuche<2000&&n&&a.sz&&R.aufgaben[n-1].sz===a.sz)continue;   /* nie zweimal dieselbe Situation hintereinander */                                   /* nie zweimal dieselbe Aufgabe hintereinander */
     if(versuche<2000){
       if(seen.has(k))continue;                                /* keine Wiederholung in der Runde */
       if(n>=2&&kat(R.aufgaben[n-1])===kat(a)&&kat(R.aufgaben[n-2])===kat(a))continue; /* höchstens 2x dieselbe Lösung hintereinander */
