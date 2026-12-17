@@ -1063,16 +1063,36 @@ function schrankSvg(lab){let s=`<svg viewBox="0 0 400 260" style="max-width:400p
 const NAMEN=[["a","b","c"],["p","q","r"],["e","f","g"],["x","y","z"],["k","m","s"],["u","v","w"]];
 
 /* ---------- Level 1 ---------- */
-function p1a(lv,i){const t=typ(i,2);const [x,y]=pick([[4,3],[5,3],[6,4],[8,3]]);const n=pick(NAMEN);const lg=lv===0?{rot:pick([0,180]),flip:Math.random()<.5}:zufallLage();
-  const svg=rtSvg(x,y,[n[0],n[1],n[2]],{...lg,schwarz:true});
-  if(t===0||lv===0)return mc("Welche Seite ist die Hypotenuse?",svg,n[2],[n[0],n[1]],`Die Hypotenuse liegt gegenüber dem rechten Winkel und ist die längste Seite: ${n[2]}.`);
-  if(lv===1)return mc("Welche Seiten sind die Katheten?",svg,`${n[0]} und ${n[1]}`,[`${n[0]} und ${n[2]}`,`${n[1]} und ${n[2]}`],`Die Katheten bilden den rechten Winkel: ${n[0]} und ${n[1]}.`);
-  const L=[["Die Hypotenuse liegt gegenüber dem rechten Winkel.","stimmt"],["Die Hypotenuse ist immer die längste Seite.","stimmt"],["Die Katheten liegen am rechten Winkel an.","stimmt"],["Die Hypotenuse ist immer die waagerechte Seite.","stimmt nicht"],["Jedes Dreieck hat eine Hypotenuse.","stimmt nicht"],["Eine Kathete kann länger sein als die Hypotenuse.","stimmt nicht"]];
-  const [s,a]=pick(L);return mc(`Stimmt das? „${s}“`,"",a,[a==="stimmt"?"stimmt nicht":"stimmt"],"Nur rechtwinklige Dreiecke haben eine Hypotenuse. Sie liegt gegenüber dem rechten Winkel und ist die längste Seite.");}
-function p1b(lv,i){const n=lv===0?NAMEN[0]:pick(NAMEN.slice(1));const [x,y]=pick([[4,3],[5,3],[6,4]]);const lg=lv===0?{rot:0,flip:Math.random()<.5}:zufallLage();
-  const svg=rtSvg(x,y,[n[0],n[1],n[2]],{...lg,schwarz:true});const [a,b,c]=n;const ok=`${c}² = ${a}² + ${b}²`;
-  const t=typ(i,2);
-  if(lv===2&&t===1){const ok2=`${a}² = ${c}² − ${b}²`;return mc(`Welche Gleichung gilt in diesem Dreieck?`,svg,ok2,[`${a}² = ${b}² + ${c}²`,`${a}² = ${b}² − ${c}²`,`${c}² = ${a}² − ${b}²`],`Zuerst die Formel mit der Hypotenuse ${c}: ${ok}. Umgestellt nach ${a}²: ${ok2}.`);}
+/* Buchstaben mischen: [Kathete, Kathete, Hypotenuse], die Hypotenuse ist mal a, mal b, mal c */
+let _letzteHyp="";
+function namen(set){set=set||pick(NAMEN);let h;do{h=pick(set);}while(h===_letzteHyp&&Math.random()<.85);_letzteHyp=h;const k=set.filter(x=>x!==h).sort();return [k[0],k[1],h];}
+/* Dreieck ABC: Ecken gegen den Uhrzeigersinn ab links unten, Seite a gegenüber A; der rechte Winkel liegt bei der gewünschten Ecke */
+function abcDreieck(k1,k2,ziel,lv){let best=null;
+  for(let t=0;t<80;t++){const lg=lv===0?{rot:pick([0,90,180,270,0,30,-30]),flip:Math.random()<.5}:zufallLage();const P=rtPunkte(k1,k2,lg.rot,lg.flip);
+    const g=[(P[0][0]+P[1][0]+P[2][0])/3,(P[0][1]+P[1][1]+P[2][1])/3];
+    const ang=P.map(p=>Math.atan2(-(p[1]-g[1]),p[0]-g[0]));
+    const ymax=Math.max(...P.map(p=>p[1]));const unten=[0,1,2].filter(k=>P[k][1]>ymax-1e-6*Math.max(k1,k2)-0.35*Math.min(k1,k2));
+    const start=unten.sort((u,v)=>P[u][0]-P[v][0])[0];
+    const ord=[0,1,2].sort((u,v)=>{const a=(ang[u]-ang[start]+4*Math.PI)%(2*Math.PI),b=(ang[v]-ang[start]+4*Math.PI)%(2*Math.PI);return a-b;});
+    const L=[];ord.forEach((k,n)=>L[k]="ABC"[n]);
+    if(L[2]===ziel){best={P,L};break;}}
+  const {P,L}=best;const lo=x=>x.toLowerCase();
+  const hyp=lo(L[2]),kat=[lo(L[0]),lo(L[1])].sort();
+  return {svg:dreieck(P,[hyp,lo(L[0]),lo(L[1])],L,2,null,{}),hyp,kat};}
+function p1a(lv,i){const t=typ(i,lv===2?3:2);const [x,y]=pick([[4,3],[5,3],[6,4],[8,3],[5,4]]);
+  let svg,h,k;
+  if(lv===0||Math.random()<.4){const ziel=namen(["A","B","C"])[2];const D=abcDreieck(x,y,ziel,lv);svg=D.svg;h=D.hyp;k=D.kat;}
+  else{const n=namen(pick(NAMEN.slice(1)));h=n[2];k=[n[0],n[1]];svg=rtSvg(x,y,[n[0],n[1],n[2]],{...zufallLage(),schwarz:true});}
+  if(t===0)return mc("Welche Seite ist die Hypotenuse?",svg,h,k,`Die Hypotenuse liegt gegenüber dem rechten Winkel und ist die längste Seite: ${h}.`);
+  if(t===1)return mc("Welche Seiten sind die Katheten?",svg,`${k[0]} und ${k[1]}`,[`${k[0]} und ${h}`,`${k[1]} und ${h}`],`Die Katheten bilden den rechten Winkel: ${k[0]} und ${k[1]}. Gegenüber liegt die Hypotenuse ${h}.`);
+  const L=[["Die Hypotenuse liegt gegenüber dem rechten Winkel.","stimmt"],["Die Hypotenuse ist immer die längste Seite.","stimmt"],["Die Katheten liegen am rechten Winkel an.","stimmt"],["Die Hypotenuse heißt immer c.","stimmt nicht"],["Die Hypotenuse ist immer die waagerechte Seite.","stimmt nicht"],["Jedes Dreieck hat eine Hypotenuse.","stimmt nicht"],["Eine Kathete kann länger sein als die Hypotenuse.","stimmt nicht"]];
+  const [s,a]=pick(L);return mc(`Stimmt das? „${s}“`,"",a,[a==="stimmt"?"stimmt nicht":"stimmt"],"Nur rechtwinklige Dreiecke haben eine Hypotenuse. Sie liegt gegenüber dem rechten Winkel, ist die längste Seite und kann jeden Buchstaben haben.");}
+function p1b(lv,i){const [x,y]=pick([[4,3],[5,3],[6,4],[5,4]]);let svg,c,a,b;
+  if(lv===0||Math.random()<.4){const ziel=namen(["A","B","C"])[2];const D=abcDreieck(x,y,ziel,lv);svg=D.svg;c=D.hyp;[a,b]=D.kat;}
+  else{const n=namen(pick(NAMEN.slice(1)));[a,b,c]=n;svg=rtSvg(x,y,[a,b,c],{...zufallLage(),schwarz:true});}
+  const ok=`${c}² = ${a}² + ${b}²`;const t=typ(i,2);
+  if(lv===2&&t===1){const ok2=pick([[`${a}² = ${c}² − ${b}²`,a,b],[`${b}² = ${c}² − ${a}²`,b,a]]);const [f,z,o]=ok2;
+    return mc(`Welche Gleichung gilt in diesem Dreieck?`,svg,f,[`${z}² = ${o}² + ${c}²`,`${z}² = ${o}² − ${c}²`,`${c}² = ${z}² − ${o}²`],`Zuerst die Formel mit der Hypotenuse ${c}: ${ok}. Umgestellt nach ${z}²: ${f}.`);}
   return mc("Welche Formel gilt für dieses Dreieck?",svg,ok,[`${a}² = ${b}² + ${c}²`,`${b}² = ${a}² + ${c}²`,`${c} = ${a} + ${b}`],`Die Hypotenuse ${c} liegt gegenüber dem rechten Winkel. Ihr Quadrat steht allein: ${ok}.`);}
 function p1c(lv,i){const t=typ(i,3);let a,b,c;const [x,y,z]=pick(lv===0?KLEIN:TRI);
   if(t===0){a=x;b=y;c=z;}else if(t===1){a=x;b=y;c=z-(lv===2?1:pick([1,2]));}else{a=x;b=y;c=z+(lv===2?1:pick([1,2]));}
@@ -1086,7 +1106,7 @@ function werte(lv){/* liefert Katheten k1,k2, Hypotenuse h, Einheit, Anzeige */
   if(lv===0){const [a,b,c]=pick(KLEIN.concat(TRI.slice(5,8)));const f=pick([1,1,2]);return{k1:a*f,k2:b*f,h:c*f,u:"cm",ganz:true};}
   if(lv===1){const k1=rnd(15,95)/10,k2=rnd(15,95)/10;return{k1,k2,h:Math.hypot(k1,k2),u:pick(["cm","m"]),ganz:false};}
   const k1=rnd(12,48)/10,k2=rnd(30,90);return{k1,k2:k2/100,h:Math.hypot(k1,k2/100),u:"m",cm2:k2,ganz:false};}
-function p2a(lv,i){const t=typ(i,2);const w=werte(lv);const n=pick(NAMEN.slice(0,4));const [a,b,c]=n;const lg=zufallLage();
+function p2a(lv,i){const t=typ(i,2);const w=werte(lv);const [a,b,c]=namen(pick(NAMEN.slice(0,4)));const lg=zufallLage();
   const A=w.cm2?`${w.cm2} cm`:`${dez(w.k1)} ${w.u}`,B=w.cm2?`${dez(w.k1)} m`:`${dez(w.k2)} ${w.u}`;
   const v1=w.cm2?w.k2:w.k1,v2=w.cm2?w.k1:w.k2;
   const prop=(p,q)=>[Math.max(p,q*0.45),Math.max(q,p*0.45)];const [pw,ph]=prop(w.cm2?w.k2:w.k1,w.cm2?w.k1:w.k2);const svg=rtSvg(pw,ph,[`${a} = ${A}`,`${b} = ${B}`,`${c} = ?`],lg);
@@ -1125,7 +1145,7 @@ function p2d(lv,i){const t=typ(i,3);
     nm(`Ein Handy-Display ist ${dez(b)} cm breit und ${dez(h)} cm hoch. Wie lang ist die Bildschirmdiagonale?`+RUNDTXT[1],d,"cm",`d² = b² + h² = ${qu(dez(b),"cm")} + ${qu(dez(h),"cm")} → d ≈ ${kd(d,1)} cm`,rechteckSvg(b,h,[`${dez(b)} cm`,`${dez(h)} cm`],"d = ?"),1);}
 
 /* ---------- Level 3 ---------- */
-function p3a(lv,i){const t=typ(i,2);const n=pick(NAMEN.slice(0,4));const [a,b,c]=n;const lg=zufallLage();
+function p3a(lv,i){const t=typ(i,2);const [a,b,c]=namen(pick(NAMEN.slice(0,4)));const lg=zufallLage();
   let H,K,X,U="cm",hTxt,kTxt,pre="";
   if(lv===0){const [x,y,z]=pick(KLEIN.concat(TRI.slice(5,8)));H=z;K=t?y:x;X=t?x:y;hTxt=`${H} cm`;kTxt=`${K} cm`;}
   else if(lv===1){H=rnd(60,150)/10;K=rnd(20,Math.round(H*10)-15)/10;X=Math.sqrt(H*H-K*K);U=pick(["cm","m"]);hTxt=`${dez(H)} ${U}`;kTxt=`${dez(K)} ${U}`;}
