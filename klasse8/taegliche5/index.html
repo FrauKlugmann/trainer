@@ -356,10 +356,10 @@ const TG=[
    const a=ri(2,3),b=ri(2,5),x=-ri(1,4),r=a*x*x-b*x;return T8("Termwert",`Berechne den Termwert von ${N(`${a}x² − ${b}x`)} für x = ${de(x)}.`,de(r),`${a} · (${de(x)})² − ${b} · (${de(x)})<br>= ${a} · ${x*x} + ${-b*x} = ${a*x*x} + ${-b*x} = ${r}`)}],
  [0,L=>{if(L===0){let a,b,c;do{a=ri(2,9);b=ri(2,9);c=ri(1,9)}while(a+b-c<2);const r=a+b-c;return T8("Zusammenfassen",`Fasse zusammen: ${N(`${a}x + ${b}x − ${c}x`)}`,`${r}x`,`Gleichartige Glieder: (${a} + ${b} − ${c})x = ${r}x`,TP(SL(r),"x"))}
    if(L===1){const a=ri(5,9),c=ri(1,a-2),b=ri(2,9),d=ri(1,9);return T8("Zusammenfassen",`Fasse zusammen: ${N(`${a}x + ${b} − ${c}x + ${d}`)}`,`${a-c}x + ${b+d}`,`x-Glieder: ${a}x − ${c}x = ${a-c}x<br>Zahlen: ${b} + ${d} = ${b+d}`,TP(SL(a-c),"x + ",SL(b+d)))}
-   const a=ri(2,9),c=ri(1,6),b=ri(1,6),d=ri(b+2,12);return T8("Zusammenfassen",`Fasse zusammen: ${N(`${a}x − ${b}y + ${c}x + ${d}y`)}`,`${a+c}x + ${d-b}y`,`x-Glieder: ${a}x + ${c}x = ${a+c}x<br>y-Glieder: −${b}y + ${d}y = ${d-b}y`,TP(SL(a+c),"x + ",SL(d-b),"y"))}],
+   const a=ri(2,9),c=ri(1,6),b=ri(1,6),d=ri(b+2,12);return T8("Zusammenfassen",`Fasse zusammen: ${N(`${a}x − ${b}y + ${kx(c)} + ${d}y`)}`,`${a+c}x + ${kx(d-b,"y")}`,`x-Glieder: ${a}x + ${kx(c)} = ${a+c}x<br>y-Glieder: −${b}y + ${d}y = ${kx(d-b,"y")}`,TP(SL(a+c),"x + ",SL(d-b),"y"))}],
  [0,L=>{if(L===0){const a=ri(2,9),b=ri(1,9);return T8("Klammern auflösen",`Löse die Klammer auf: ${N(`${a}(x + ${b})`)}`,`${a}x + ${a*b}`,`Jedes Glied mit ${a} multiplizieren: ${a} · x + ${a} · ${b}`,TP(SL(a),"x + ",SL(a*b)))}
    if(L===1){const a=ri(2,9),b=ri(1,9);return T8("Klammern auflösen",`Löse die Klammer auf: ${N(`−${a}(x − ${b})`)}`,`−${a}x + ${a*b}`,`−${a} · x = −${a}x und −${a} · (−${b}) = +${a*b}`,TP(SL(-a),"x + ",SL(a*b)))}
-   const a=ri(1,7),b=ri(1,7);return T8("Klammern auflösen",`Multipliziere aus: ${N(`(x + ${a})(x + ${b})`)}`,`x² + ${a+b}x + ${a*b}`,`Jeder mit jedem: x · x + x · ${b} + ${a} · x + ${a} · ${b}<br>= x² + ${b}x + ${a}x + ${a*b} = x² + ${a+b}x + ${a*b}`,TP("x² + ",SL(a+b),"x + ",SL(a*b)))}],
+   const a=ri(1,7),b=ri(1,7);return T8("Klammern auflösen",`Multipliziere aus: ${N(`(x + ${a})(x + ${b})`)}`,`x² + ${a+b}x + ${a*b}`,`Jeder mit jedem: x · x + x · ${b} + ${a} · x + ${a} · ${b}<br>= x² + ${kx(b)} + ${kx(a)} + ${a*b} = x² + ${a+b}x + ${a*b}`,TP("x² + ",SL(a+b),"x + ",SL(a*b)))}],
  [0,L=>{if(L===0){const a=ri(2,9),b=ri(1,9);return T8("Ausklammern",`Klammere aus: ${N(`${a}x + ${a*b} = ${a}(x + ▢)`)}`,`${a}(x + ${b})`,`${a*b} : ${a} = ${b}<br>Probe: ${a} · x + ${a} · ${b} = ${a}x + ${a*b} ✓`,TP(`${a}(x + `,SL(b),")"))}
    if(L===1){let g,k,m;do{g=ri(2,6);k=ri(2,5);m=ri(1,7)}while(gcd(k,m)>1);return T8("Ausklammern",`Welcher Faktor fehlt? ${N(`${g*k}x − ${g*m} = ▢(${k}x − ${m})`)}`,`${g}(${k}x − ${m})`,`Gemeinsamer Faktor von ${g*k} und ${g*m}: ${g}<br>Probe: ${g} · ${k}x − ${g} · ${m} = ${g*k}x − ${g*m} ✓`,TP(SL(g),`(${k}x − ${m})`))}
    let g,k,m;do{g=ri(2,5);k=ri(1,5);m=ri(1,7)}while(gcd(k,m)>1);const gx=`${g}x`;return T8("Ausklammern",`Klammere ${gx} aus: ${N(`${g*k===1?"":g*k}x² + ${g*m}x = ${gx}(▢x + ▢)`)}`,`${gx}(${k===1?"":k}x + ${m})`,`${g*k}x² : ${gx} = ${k===1?"":k}x und ${g*m}x : ${gx} = ${m}<br>Probe: ${gx} · ${k===1?"":k}x + ${gx} · ${m} = ${g*k}x² + ${g*m}x ✓`,TP(`${gx}(`,SL(k),"x + ",SL(m),")"))}],
@@ -826,7 +826,7 @@ const STUFEN=[
 const RANKS=[[0,"Rookie"],[150,"Rechen-Azubi"],[400,"Zahlen-Profi"],[800,"Mathe-Ninja"],[1400,"Rechen-Ass"],[2200,"Legende"]];
 const KEY="taeglicheFuenf8.trainer";
 const avail=th=>!th.ab||STOFFSTAND>=th.ab||S.all;
-const AEN=[["★","Grundlagen","AE I"],["★★","Fortgeschritten","AE II"],["★★★","Profi","AE III"]];
+const AEN=[["★","AE I"],["★★","AE II"],["★★★","AE III"]];
 const AE=()=>S.ae==null?1:S.ae, below=()=>Math.max(0,AE()-1);
 
 /* ---------- Speicher ---------- */
@@ -876,9 +876,9 @@ let VIEW="home";
 function show(v){VIEW=v;document.body.classList.toggle("compact",v!=="home");["home","thema","play"].forEach(x=>$(x).hidden=x!==v);window.scrollTo(0,0)}
 function stars(n,need){let s="";for(let i=0;i<need;i++)s+=`<span class="${i<n?"on":""}">★</span>`;return `<span class="stars">${s}</span>`}
 
-function aeBar(){$("aeBar").innerHTML=`<span class="ael">Dein Niveau:</span>`+AEN.map(([s,n],i)=>`<button class="aeo${S.ae===i?" on":""}" data-ae="${i}"><b>${s}</b>${n}</button>`).join("");
+function aeBar(){$("aeBar").innerHTML=`<span class="ael">Dein Niveau:</span>`+AEN.map(([s,n],i)=>`<button class="aeo${S.ae===i?" on":""}" data-ae="${i}">${n} <b>${s}</b></button>`).join("");
   document.querySelectorAll(".aeo").forEach(b=>b.onclick=()=>{S.ae=+b.dataset.ae;save();aeBar()})}
-function askAE(){$("ov").innerHTML=`<div class="ovb"><div class="ovi">🎯</div><div class="ovt">Wähle dein Niveau</div><div class="ovx">Du kannst es später jederzeit oben auf der Startseite ändern.</div><div class="aech">${AEN.map(([s,n],i)=>`<button class="btn go" data-ae="${i}">${s} ${n}</button>`).join("")}</div></div>`;
+function askAE(){$("ov").innerHTML=`<div class="ovb"><div class="ovi">🎯</div><div class="ovt">Wähle dein Niveau</div><div class="ovx">Du kannst es später jederzeit oben auf der Startseite ändern.</div><div class="aech">${AEN.map(([s,n],i)=>`<button class="btn go" data-ae="${i}">${n} ${s}</button>`).join("")}</div></div>`;
   $("ov").hidden=false;$("ov").querySelectorAll("[data-ae]").forEach(b=>b.onclick=()=>{S.ae=+b.dataset.ae;save();$("ov").hidden=true;home()})}
 function home(){
   stopTimer();show("home");hudXP();aeBar();
