@@ -273,8 +273,8 @@ const Ge=[
    const l=pick([20,30,40,50]),b=pick([10,20,30]),h=pick([10,20,30]);return T("Volumen",`Aquarium ${l} cm × ${b} cm × ${h} cm. Wie viele Liter?`,`${l*b*h/1000} Liter`,"1 Liter = 1000 cm³")}],
  [1,()=>{const s=pick([1.5,2]),sch=pick([2,3]),B=pick([6,9,12]);return T("Strahlensatz",`Ein ${de(s)} m langer Stab wirft einen ${sch} m langen Schatten, ein Baum einen ${B} m langen. Wie hoch ist der Baum?`,`${de(s*B/sch)} m`,`${N(fr("h",B+" m")+" = "+fr(de(s)+" m",sch+" m"))} → h = ${de(s)} m · ${B} : ${sch}`)}],
  [2,()=>{const t=pick([0,1,2,3]);if(t===0){const [f,w,v]=pick([["sin",30,fr(1,2)],["cos",60,fr(1,2)],["tan",45,"1"],["sin",90,"1"],["cos",0,"1"],["sin",60,fr("√3",2)],["cos",45,fr("√2",2)]]);return T("Besondere Werte",`Gib ${f} ${w}° an.`,v,"Merkhilfe: ½√0, ½√1, ½√2, ½√3, ½√4")}
-   if(t===1){const c=pick([6,8,10,14,20]);return T("Trigonometrie",`Rechtwinkliges Dreieck: Hypotenuse ${c} cm, α = 30°. Gegenkathete von α?`,`${c/2} cm`,"sin 30° = ½")}
-   if(t===2){const a=pick([4,6,8]),b=pick([5,10]);return T("Flächeninhalt",`Dreieck mit a = ${a} cm, b = ${b} cm, γ = 30°. Flächeninhalt?`,`${a*b/4} cm²`,"A = ½ · a · b · sin γ, sin 30° = ½")}
+   if(t===1){const c=pick([6,8,10,14,20]);return T("Trigonometrie",`Rechtwinkliges Dreieck: Hypotenuse ${c} cm, α = 30°. Gegenkathete von α?`,`${c/2} cm`,"sin(30°) = ½")}
+   if(t===2){const a=pick([4,6,8]),b=pick([5,10]);return T("Flächeninhalt",`Dreieck mit a = ${a} cm, b = ${b} cm, γ = 30°. Flächeninhalt?`,`${a*b/4} cm²`,"A = ½ · a · b · sin γ, sin(30°) = ½")}
    return T("Trigonometrie",`Im rechtwinkligen Dreieck sind Gegenkathete und Ankathete von α gleich lang. Wie groß ist α?`,"45°","tan α = 1")}],
 ];
 /* ---------- Bereich 5: Stochastik ---------- */
