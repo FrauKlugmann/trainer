@@ -844,7 +844,7 @@ TASKS.push(
  {k:'b',be:2,t:'Sneaker kosten 60 €. Es gibt 30 % Rabatt und auf den reduzierten Preis noch 10 % Treuerabatt. Berechne den Endpreis und den Gesamtrabatt in Prozent.',fields:[{l:'Endpreis:',a:37.8,tol:0.01,u:'€',c:'s'},{l:'Gesamtrabatt:',a:37,tol:0.05,u:'%',c:'s'}],
   sol:R([['60 € · 0,7 · 0,9','37,80 €'],['0,7 · 0,9','0,63  ⇒  Rabatt 37 % (nicht 40 %!)']])}
 ]},
-{id:'L6-A3',lv:'L6',part:'A',title:'Zinsen',be:5,intro:'Rechne ohne Taschenrechner.',subs:[
+{id:'L6-A3',lv:'L6',ost:true,part:'A',title:'Zinsen',be:5,intro:'Rechne ohne Taschenrechner.',subs:[
  {k:'a',be:3,t:'Berechne.',fields:[{l:'Zinsen für 2000 € bei 3 % in einem Jahr:',a:60,u:'€',c:'s'},{l:'Kapital nach 2 Jahren (Zinseszins):',a:2121.8,tol:0.01,u:'€',c:'w'},{l:'Aus 500 € werden in einem Jahr 520 €. Zinssatz:',a:4,u:'%',c:'s'}],
   sol:R([['Z','2000 € · 0,03 = 60 €'],['K<sub>2</sub>','2000 € · 1,03<sup>2</sup> = 2000 € · 1,0609 = 2121,80 €'],['p',F('20 €','500 €')+' = 0,04 = 4 %']])},
  {k:'b',be:2,t:'Ein Guthaben wächst zwei Jahre lang jeweils um 5 %. Um wie viel Prozent ist es insgesamt gewachsen?',fields:[{type:'choice',l:'',opts:['10 %','10,25 %','5 %'],a:1}],sol:R([['1,05<sup>2</sup>','1,1025  ⇒  + 10,25 %']])+'Im zweiten Jahr gibt es auch Zinsen auf die Zinsen des ersten Jahres.'}
@@ -859,7 +859,7 @@ TASKS.push(
   sol:R([['10 %','6 €','≙'],['40 %','24 €;  25 % ≙ 15 €;  15 % ≙ 9 €','≙']])},
  {k:'b',be:2,t:'Berechne die Mittelpunktswinkel im Kreisdiagramm.',fields:[{l:'Handy und Spiele:',a:72,u:'°',c:'s'},{l:'Sparen:',a:54,u:'°',c:'s'}],sol:R([['0,2 · 360°','72°'],['0,15 · 360°','54°']])}
 ]},
-{id:'L6-A6',lv:'L6',part:'A',title:'Zinseszinsformel',be:5,intro:'Es gilt K<sub>n</sub> = K<sub>0</sub> · (1 + '+F('p','100')+')<sup>n</sup>.',subs:[
+{id:'L6-A6',lv:'L6',ost:true,part:'A',title:'Zinseszinsformel',be:5,intro:'Es gilt K<sub>n</sub> = K<sub>0</sub> · (1 + '+F('p','100')+')<sup>n</sup>.',subs:[
  {k:'a',be:2,t:'Berechne K<sub>2</sub> für K<sub>0</sub> = 10 000 € und p = 10.',fields:[{l:'K<sub>2</sub> =',a:12100,tol:0.01,u:'€',c:'w'}],sol:R([['K<sub>2</sub>','10 000 € · 1,1<sup>2</sup> = 10 000 € · 1,21 = 12 100 €']])},
  {k:'b',be:3,t:'Welches Startkapital wächst bei 10 % in 2 Jahren auf 6050 €?',fields:[{l:'K<sub>0</sub> =',a:5000,tol:0.01,u:'€',c:'w'}],self:{be:1,c:['Ich habe die Formel nach K<sub>0</sub> umgestellt: K<sub>0</sub> = K<sub>2</sub> : 1,21.']},
   sol:R([['K<sub>2</sub>','K<sub>0</sub> · 1,1<sup>2</sup>  | : 1,21'],['K<sub>0</sub>','6050 € : 1,21 = 5000 €']])}
@@ -868,18 +868,18 @@ TASKS.push(
  {k:'a',be:3,t:'Bestimme den Prozentsatz einer Erhöhung.',fields:[{l:'p =',a:20,u:'%',c:'s'}],sol:R([['q<sup>2</sup>','1,44  | '+W(' ')],['q','1,2  ⇒  p = 20 %']])},
  {k:'b',be:2,t:'Begründe, warum es nicht 22 % sind.',self:{be:2,c:['Ich habe begründet: Die zweite Erhöhung bezieht sich auf den schon erhöhten Preis (Zinseszins-Effekt), 1,22 · 1,22 ≈ 1,49.']},sol:'Die zweite Erhöhung wird vom bereits erhöhten Preis berechnet. 1,22<sup>2</sup> ≈ 1,49 wären 49 % statt 44 %.'}
 ]},
-{id:'L6-K2',lv:'L6',part:'A3',title:'Verdopplung',be:5,intro:'Ein Kapital verdoppelt sich bei festem Zinssatz in 10 Jahren.',subs:[
+{id:'L6-K2',lv:'L6',ost:true,part:'A3',title:'Verdopplung',be:5,intro:'Ein Kapital verdoppelt sich bei festem Zinssatz in 10 Jahren.',subs:[
  {k:'a',be:2,t:'Um welchen Faktor wächst es in 30 Jahren?',fields:[{l:'Faktor:',a:8,c:'s'}],sol:'30 Jahre sind 3 Verdopplungen: 2<sup>3</sup> = 8.'},
  {k:'b',be:3,t:'Um welchen Faktor wächst es in 5 Jahren? Gib den Faktor exakt an und begründe.',fields:[{l:'Faktor:',a:Math.SQRT2,s:'√2',c:'s'}],self:{be:1,c:['Ich habe q<sup>10</sup> = 2 und q<sup>5</sup> · q<sup>5</sup> = 2 genutzt, also q<sup>5</sup> = '+W(2)+'.']},
   sol:R([['q<sup>10</sup>','2'],['(q<sup>5</sup>)<sup>2</sup>','2  ⇒  q<sup>5</sup> = '+W(2)+' ≈ 1,41']])}
 ]},
-{id:'L6-B1',lv:'L6',part:'B',title:'Sparen für den Führerschein',be:10,intro:'Mia legt 3000 € zu 2,5 % Zinsen pro Jahr an. Die Zinsen werden jedes Jahr mitverzinst.',subs:[
+{id:'L6-B1',lv:'L6',ost:true,part:'B',title:'Sparen für den Führerschein',be:10,intro:'Mia legt 3000 € zu 2,5 % Zinsen pro Jahr an. Die Zinsen werden jedes Jahr mitverzinst.',subs:[
  {k:'a',be:2,t:'Berechne das Kapital nach 8 Jahren.',fields:[{l:'K<sub>8</sub> ≈',a:3655.2087,tol:0.02,u:'€',c:'w'}],sol:R([['K<sub>8</sub>','3000 € · 1,025<sup>8</sup> ≈ 3655,21 €']])+CP('3000×1.025^8')},
  {k:'b',be:3,t:'Welcher Zinssatz wäre nötig, damit nach 8 Jahren 4000 € auf dem Konto sind?',fields:[{l:'p ≈',a:3.6615,tol:0.012,u:'%'}],sol:R([['3000 · q<sup>8</sup>','4000  | : 3000'],['q<sup>8</sup>',F(4,3)],['q',F(4,3)+XS(1,8,'')+' ≈ 1,0366']])+'Nötig wären etwa 3,66 %.'+CP('(4/3)^(1/8)')},
  {k:'c',be:3,t:'Eine andere Bank zahlt sofort einen Bonus von 150 €, verzinst aber nur mit 2 %. Wie viel Euro hat Mia dort nach 8 Jahren mehr?',fields:[{l:'Unterschied ≈',a:35.5184,tol:0.03,u:'€'}],sol:R([['K<sub>8</sub>','3150 € · 1,02<sup>8</sup> ≈ 3690,73 €'],['Unterschied','3690,73 € − 3655,21 € = 35,52 €']])},
  {k:'d',be:2,t:'Beurteile: „In 16 Jahren bekommt Mia doppelt so viele Zinsen wie in 8 Jahren.“',fields:[{type:'choice',l:'Die Aussage ist',opts:['richtig','falsch'],a:1}],self:{be:1,c:['Ich habe mit dem Zinseszins begründet: In 16 Jahren gibt es mehr als doppelt so viele Zinsen.']},sol:'Falsch. Zinsen nach 8 Jahren: 655,21 €, nach 16 Jahren: 3000 € · 1,025<sup>16</sup> − 3000 € ≈ 1453,53 €. Durch den Zinseszins sind es mehr als doppelt so viele.'}
 ]},
-{id:'L6-B2',lv:'L6',part:'B',title:'Streaming wird teurer',be:10,intro:'Ein Streaming-Abo kostet heute 12,99 € pro Monat. Der Anbieter erhöht den Preis jedes Jahr um 8 %.',subs:[
+{id:'L6-B2',lv:'L6',ost:true,part:'B',title:'Streaming wird teurer',be:10,intro:'Ein Streaming-Abo kostet heute 12,99 € pro Monat. Der Anbieter erhöht den Preis jedes Jahr um 8 %.',subs:[
  {k:'a',be:2,t:'Berechne den Monatspreis in 3 Jahren.',fields:[{l:'Preis ≈',a:16.3637,tol:0.01,u:'€'}],sol:R([['P(3)','12,99 € · 1,08<sup>3</sup> ≈ 16,36 €']])},
  {k:'b',be:3,t:'Wie viel kostete das Abo vor 2 Jahren, wenn die Steigerung auch damals schon galt?',fields:[{l:'Preis ≈',a:11.1368,tol:0.01,u:'€'}],sol:R([['P(−2)','12,99 € : 1,08<sup>2</sup> ≈ 11,14 €']])},
  {k:'c',be:3,t:'Ein anderes Abo stieg in 5 Jahren von 7,99 € auf 12,99 €. Berechne die durchschnittliche jährliche Preissteigerung.',fields:[{l:'p ≈',a:10.2078,tol:0.03,u:'%'}],sol:R([['7,99 · q<sup>5</sup>','12,99'],['q','('+F('12,99','7,99')+')'+XS(1,5,'')+' ≈ 1,102']])+'Durchschnittlich etwa 10,2 % pro Jahr.'+CP('(12.99/7.99)^(1/5)')},
@@ -891,7 +891,7 @@ TASKS.push(
  {k:'c',be:3,t:'Bei Ratenzahlung über 24 Monate kommt ein Aufschlag von 5,9 % auf den Black-Friday-Preis. Berechne die Monatsrate.',fields:[{l:'Rate ≈',a:37.4912,tol:0.01,u:'€'}],sol:R([['Gesamtpreis','849,66 € · 1,059 ≈ 899,79 €'],['Rate','899,79 € : 24 ≈ 37,49 €']])},
  {k:'d',be:2,t:'Beurteile: „15 % Rabatt und 5,9 % Aufschlag ergeben zusammen 9,1 % Ersparnis.“',fields:[{type:'choice',l:'Die Aussage ist',opts:['richtig','falsch'],a:1}],self:{be:1,c:['Ich habe 0,85 · 1,059 ≈ 0,900 berechnet: Ersparnis etwa 10 %.']},sol:R([['0,85 · 1,059','0,900','≈']])+'Die Ersparnis beträgt etwa 10 %, nicht 9,1 %. Prozente darf man nicht einfach addieren oder subtrahieren.'}
 ]},
-{id:'L6-B4',lv:'L6',part:'B',title:'Eine Kleinstadt schrumpft',be:10,intro:'Eine Kleinstadt hat 25 000 Einwohner. Die Zahl nimmt jedes Jahr um 1,2 % ab.',subs:[
+{id:'L6-B4',lv:'L6',ost:true,part:'B',title:'Eine Kleinstadt schrumpft',be:10,intro:'Eine Kleinstadt hat 25 000 Einwohner. Die Zahl nimmt jedes Jahr um 1,2 % ab.',subs:[
  {k:'a',be:2,t:'Berechne die Einwohnerzahl nach 10 Jahren.',fields:[{l:'Einwohner ≈',a:22156.9,tol:2,c:'w'}],sol:R([['E(10)','25 000 · 0,988<sup>10</sup> ≈ 22 157']])},
  {k:'b',be:3,t:'Wie viele Einwohner hatte die Stadt vor 5 Jahren?',fields:[{l:'Einwohner ≈',a:26555.5,tol:2,c:'w'}],sol:R([['E(−5)','25 000 : 0,988<sup>5</sup> ≈ 26 556']])},
  {k:'c',be:3,t:'Um wie viel Prozent nimmt die Einwohnerzahl in 10 Jahren insgesamt ab?',fields:[{l:'Abnahme ≈',a:11.3723,tol:0.03,u:'%'}],sol:R([['0,988<sup>10</sup>','0,886  ⇒  Abnahme ≈ 11,4 %','≈']])},
@@ -1381,7 +1381,7 @@ function home(){
    <div><div class="muted">Probeprüfungen</div>${ex.length?ex.map(e=>`<div><b>Nr. ${e.nr}:</b> ${fmtBE(e.be)} BE · Note ${e.note} <span class="muted">(${e.d})</span></div>`).join(''):'<div class="muted">noch keine</div>'}</div></div>`;
   h+=`<h2>Üben nach Themengebieten</h2><div class="grid">`;
   LEVELS.forEach((L,i)=>{const st=levelStats(L.id);const on=st.n>0;
-    h+=`<div class="tile ${on?'':'off'}" data-lv="${L.id}">${ringSVG(st.done,st.n)}<div><div class="nm">Level ${i+1}</div><div>${L.n}${TAGS(L)}</div><div class="ds">${on?L.d:'folgt in Kürze'}</div></div><span class="amp ${ampel(st.be,st.max)}"></span></div>`});
+    h+=`<div class="tile ${on?'':'off'}" data-lv="${L.id}">${ringSVG(st.done,st.n)}<div><div class="nm">Level ${i+1}</div><div>${L.n}</div><div class="ds">${on?L.d:'folgt in Kürze'}</div></div><span class="amp ${ampel(st.be,st.max)}"></span></div>`});
   h+=`</div><h2>Probeprüfungen</h2><div class="grid">`;
   [1,2,3].forEach(n=>{const on=!!EXAMS[n];const run=P.run[n];
     h+=`<div class="tile ${on?'':'off'}" data-ex="${n}"><div style="font-size:30px">📝</div><div><div class="nm">Probeprüfung ${n}</div><div class="ds">${on?(run&&run.ph&&run.ph!=='res'?'läuft gerade – weiter':'210 min · 60 BE'):'folgt in Kürze'}</div></div></div>`});
@@ -1394,9 +1394,9 @@ function home(){
 function levelPage(lv){
   scrollTo(0,0);EXN=null;
   const L=LEVELS.find(x=>x.id===lv),i=LEVELS.indexOf(L),st=levelStats(lv);
-  let h=`<div class="top"><button class="back" id="bk">← Übersicht</button><div><div class="school">Level ${i+1}</div><h1>${L.n}${TAGS(L)}</h1><div class="sub">${st.done} von ${st.n} Aufgaben bearbeitet${st.max?' · '+fmtBE(st.be)+' von '+st.max+' BE':''}</div></div></div>`;
+  let h=`<div class="top"><button class="back" id="bk">← Übersicht</button><div><div class="school">Level ${i+1}</div><h1>${L.n}</h1><div class="sub">${st.done} von ${st.n} Aufgaben bearbeitet${st.max?' · '+fmtBE(st.be)+' von '+st.max+' BE':''}</div></div></div>`;
   ['A','A3','B'].forEach(p=>{const ts=TASKS.filter(t=>t.lv===lv&&t.part===p);if(!ts.length)return;
-    h+=`<h2>${PARTS[p]}</h2><div class="list">`+ts.map(t=>{const r=P.t[t.id];return `<div class="trow" data-t="${t.id}"><span class="ck ${r?'done':''}">${r?'✓':''}</span><span class="t">${t.title}</span><span class="be">${r?fmtBE(r.be)+' / ':''}${t.be} BE</span></div>`}).join('')+`</div>`});
+    h+=`<h2>${PARTS[p]}</h2><div class="list">`+ts.map(t=>{const r=P.t[t.id];return `<div class="trow" data-t="${t.id}"><span class="ck ${r?'done':''}">${r?'✓':''}</span><span class="t">${t.title}${TAGS(t)}</span><span class="be">${r?fmtBE(r.be)+' / ':''}${t.be} BE</span></div>`}).join('')+`</div>`});
   h+=FOOT;app.innerHTML=h;
   document.getElementById('bk').onclick=home;
   app.querySelectorAll('[data-t]').forEach(r=>r.onclick=()=>taskPage(r.dataset.t));
