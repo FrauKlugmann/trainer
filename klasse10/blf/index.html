@@ -1381,7 +1381,7 @@ function home(){
    <div><div class="muted">Probeprüfungen</div>${ex.length?ex.map(e=>`<div><b>Nr. ${e.nr}:</b> ${fmtBE(e.be)} BE · Note ${e.note} <span class="muted">(${e.d})</span></div>`).join(''):'<div class="muted">noch keine</div>'}</div></div>`;
   h+=`<h2>Üben nach Themengebieten</h2><div class="grid">`;
   LEVELS.forEach((L,i)=>{const st=levelStats(L.id);const on=st.n>0;
-    h+=`<div class="tile ${on?'':'off'}" data-lv="${L.id}">${ringSVG(st.done,st.n)}<div><div class="nm">Level ${i+1}</div><div>${L.n}</div><div class="ds">${on?L.d:'folgt in Kürze'}</div></div><span class="amp ${ampel(st.be,st.max)}"></span></div>`});
+    h+=`<div class="tile ${on?'':'off'}" data-lv="${L.id}">${ringSVG(st.done,st.n)}<div><div class="nm">Level ${i+1}</div><div>${L.n}${TAGS(L)}</div><div class="ds">${on?L.d:'folgt in Kürze'}</div></div><span class="amp ${ampel(st.be,st.max)}"></span></div>`});
   h+=`</div><h2>Probeprüfungen</h2><div class="grid">`;
   [1,2,3].forEach(n=>{const on=!!EXAMS[n];const run=P.run[n];
     h+=`<div class="tile ${on?'':'off'}" data-ex="${n}"><div style="font-size:30px">📝</div><div><div class="nm">Probeprüfung ${n}</div><div class="ds">${on?(run&&run.ph&&run.ph!=='res'?'läuft gerade – weiter':'210 min · 60 BE'):'folgt in Kürze'}</div></div></div>`});
@@ -1394,7 +1394,7 @@ function home(){
 function levelPage(lv){
   scrollTo(0,0);EXN=null;
   const L=LEVELS.find(x=>x.id===lv),i=LEVELS.indexOf(L),st=levelStats(lv);
-  let h=`<div class="top"><button class="back" id="bk">← Übersicht</button><div><div class="school">Level ${i+1}</div><h1>${L.n}</h1><div class="sub">${st.done} von ${st.n} Aufgaben bearbeitet${st.max?' · '+fmtBE(st.be)+' von '+st.max+' BE':''}</div></div></div>`;
+  let h=`<div class="top"><button class="back" id="bk">← Übersicht</button><div><div class="school">Level ${i+1}</div><h1>${L.n}${TAGS(L)}</h1><div class="sub">${st.done} von ${st.n} Aufgaben bearbeitet${st.max?' · '+fmtBE(st.be)+' von '+st.max+' BE':''}</div></div></div>`;
   ['A','A3','B'].forEach(p=>{const ts=TASKS.filter(t=>t.lv===lv&&t.part===p);if(!ts.length)return;
     h+=`<h2>${PARTS[p]}</h2><div class="list">`+ts.map(t=>{const r=P.t[t.id];return `<div class="trow" data-t="${t.id}"><span class="ck ${r?'done':''}">${r?'✓':''}</span><span class="t">${t.title}${TAGS(t)}</span><span class="be">${r?fmtBE(r.be)+' / ':''}${t.be} BE</span></div>`}).join('')+`</div>`});
   h+=FOOT;app.innerHTML=h;
