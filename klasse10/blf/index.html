@@ -269,7 +269,10 @@ const LEVELS=[
  {id:'L10',n:'Stochastik',d:'Baumdiagramm, Vierfeldertafel, Erwartungswert'}
 ];
 const isDraw=sb=>/^(Zeichne|Skizziere)/.test(sb.t);
-const TAGS=t=>(t.wf?'<span class="tag wf">ab Winterferien</span>':'')+(t.ost?'<span class="tag ost">ab Ostern</span>':'');
+// Hinweise verschwinden automatisch: ab 1.2.2027 (Winterferien) bzw. ab Ostersonntag 28.3.2027
+const WF_AB=new Date(2027,1,1),OST_AB=new Date(2027,2,28);
+const showWF=()=>new Date()<WF_AB,showOST=()=>new Date()<OST_AB;
+const TAGS=t=>(t.wf&&showWF()?'<span class="tag wf">ab Winterferien</span>':'')+(t.ost&&showOST()?'<span class="tag ost">ab Ostern</span>':'');
 const PARTS={A:'Teil A – ohne Hilfsmittel',A3:'Teil A – Knobeln (AFB III)',B:'Teil B – mit CAS und Tafelwerk'};
 
 /* ---------- Aufgaben Level 1 ---------- */
@@ -1487,7 +1490,7 @@ function examPage(n){
     <li><b>Bearbeitungszeit (180 min):</b> Zuerst Teil A <b>ohne Hilfsmittel</b>. Wähle 3 Aufgaben aus A1–A4 und 1 Aufgabe aus A5/A6 (je 5 BE). Nach der Abgabe von Teil A holst du CAS und Tafelwerk.</li>
     <li><b>Teil B:</b> Wähle 4 von 6 Aufgaben (je 10 BE). Deine Wahl kannst du bis zur Abgabe noch ändern.</li>
     <li>Zeichnungen, Begründungen und Nachweise schreibst du auf Papier. In der Korrektur vergleichst du mit der Musterlösung und vergibst die Punkte selbst – ehrlich bleiben! 🦊</li>
-    <li>Aufgaben mit <span class="tag wf">ab Winterferien</span> oder <span class="tag ost">ab Ostern</span> behandeln wir erst später im Unterricht – vorher wählst du sie einfach nicht.</li></ul>
+    ${showWF()||showOST()?'<li>Aufgaben mit '+[showWF()?'<span class="tag wf">ab Winterferien</span>':'',showOST()?'<span class="tag ost">ab Ostern</span>':''].filter(x=>x).join(' oder ')+' behandeln wir erst später im Unterricht – vorher wählst du sie einfach nicht.</li>':''}</ul>
     <p><b>Du brauchst:</b> Konzeptpapier, Prüfungspapier, Zeichengeräte. Erst für Teil B: CAS-Rechner und Tafelwerk.</p>
     <button class="btn" id="go">Probeprüfung starten (Einlesezeit beginnt)</button></div>`+FOOT;
     document.getElementById('bk').onclick=home;
