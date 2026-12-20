@@ -217,7 +217,7 @@ const LEVELS=[
     {id:"4b",nr:"4-2",name:"Ungleichungen als Intervall",gen:qg4b,lh:"Für AE II und AE III",ae:2},
     {id:"4c",nr:"4-3",name:"Anwendungen",gen:qg4c,runde:5,lh:"Für AE II und AE III",ae:2}]},
   {nr:5,name:"Bruchgleichungen",spiele:[
-    {id:"5a",nr:"5-1",name:"Definitionsmenge und Überlegen",gen:qg5a},
+    {id:"5a",nr:"5-1",name:"Definitionsbereich und Überlegen",gen:qg5a},
     {id:"5b",nr:"5-2",name:"Lineare Bruchgleichungen",gen:qg5b,lh:"Für AE II und AE III",ae:2},
     {id:"5c",nr:"5-3",name:"Führt auf quadratische Gleichung",gen:qg5c,lh:"Nur für AE III",ae:3},
     {id:"5d",nr:"5-4",name:"Zusammenarbeit und Tempo",gen:qg5d,runde:5,lh:"Für AE II und AE III",ae:2}]}];
@@ -1888,7 +1888,7 @@ function qg5a(lv,i){const t=typ(i,2);
   if(t===0){if(lv<2){const b=lv===0?pick([0,lnz(1,9)]):lnz(-9,9);const z=rnd(1,12);
       return num(`Welche Zahl darf für x nicht eingesetzt werden? ${fr(z,nen(b))}`,b,"",`Der Nenner ${nen(b)} darf nicht 0 werden: ${nen(b)} = 0 für x = ${Z(b)} → D = ℝ \\ {${Z(b)}}`);}
     const b=lnz(-6,6);const ok=`D = ℝ \\ {${[0,b].sort((u,v)=>u-v).map(Z).join("; ")}}`;
-    return mc(`Gib die Definitionsmenge an: ${fr(3,"x")} + ${fr(5,nen(b))} = 2`,"",ok,[`D = ℝ \\ {0}`,`D = ℝ \\ {${Z(b)}}`,`D = ℝ \\ {${[0,-b].sort((u,v)=>u-v).map(Z).join("; ")}}`],`Beide Nenner dürfen nicht 0 werden: x ≠ 0 und x ≠ ${Z(b)} → ${ok}`);}
+    return mc(`Gib den Definitionsbereich an: ${fr(3,"x")} + ${fr(5,nen(b))} = 2`,"",ok,[`D = ℝ \\ {0}`,`D = ℝ \\ {${Z(b)}}`,`D = ℝ \\ {${[0,-b].sort((u,v)=>u-v).map(Z).join("; ")}}`],`Beide Nenner dürfen nicht 0 werden: x ≠ 0 und x ≠ ${Z(b)} → ${ok}`);}
   if(lv===0){const x=rnd(2,9),c=rnd(2,6);return num(`Löse durch Überlegen: ${fr(x*c,"x")} = ${c}`,x,"",`${x*c} : ? = ${c} → ? = ${x}; Probe: ${x*c} : ${x} = ${c} → w.A.`);}
   if(lv===1){const b=lnz(-5,5),c=rnd(2,6),k=rnd(1,6);const x=k+b;if(x===b)return qg5a(lv,i);
     return num(`Löse durch Überlegen: ${fr(c*k,nen(b))} = ${c}`,x,"",`Der Nenner muss ${k} sein: ${nen(b)} = ${k} → x = ${Z(x)}; Probe: ${c*k} : ${k} = ${c} → w.A.`);}
