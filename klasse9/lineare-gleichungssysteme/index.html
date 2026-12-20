@@ -192,25 +192,25 @@ const codeHash=t=>{let h=5381;for(const c of t)h=(h*33^c.charCodeAt(0))>>>0;retu
 const LEVELS=[
   {nr:1,name:"Lineare Funktionen",spiele:[
     {id:"1a",nr:"1-1",name:"Wertetabelle und Bögen",gen:k9g1a},
-    {id:"1b",nr:"1-2",name:"m und n am Graphen",gen:k9g1b},
-    {id:"1c",nr:"1-3",name:"Gerade durch zwei Punkte, Lage",gen:k9g1c}]},
+    {id:"1b",nr:"1-2",name:"m und n am Graphen",gen:k9g1b,lh:"Für AE II und AE III",ae:2},
+    {id:"1c",nr:"1-3",name:"Gerade durch zwei Punkte, Lage",gen:k9g1c,lh:"Nur für AE III",ae:3}]},
   {nr:2,name:"Gleichungssysteme grafisch lösen",spiele:[
     {id:"2a",nr:"2-1",name:"Schnittpunkt ablesen",gen:k9g2a},
     {id:"2b",nr:"2-2",name:"Probe mit w.A. und f.A.",gen:k9g2b},
     {id:"2c",nr:"2-3",name:"Wie viele Lösungen?",gen:k9g2c}]},
   {nr:3,name:"Rechnerisch lösen",spiele:[
     {id:"3a",nr:"3-1",name:"Gleichungssystem aufstellen",gen:k9g3a},
-    {id:"3b",nr:"3-2",name:"Gleichsetzungsverfahren",gen:k9g3b},
-    {id:"3c",nr:"3-3",name:"Einsetzungsverfahren",gen:k9g3c}]},
+    {id:"3b",nr:"3-2",name:"Gleichsetzungsverfahren",gen:k9g3b,lh:"Für AE II und AE III",ae:2},
+    {id:"3c",nr:"3-3",name:"Einsetzungsverfahren",gen:k9g3c,lh:"Nur für AE III",ae:3}]},
   {nr:4,name:"Lösbarkeit und Additionsverfahren",spiele:[
     {id:"4a",nr:"4-1",name:"Grafisch mit Probe",gen:k9g4a},
-    {id:"4b",nr:"4-2",name:"Keine oder unendlich viele Lösungen",gen:k9g4b},
-    {id:"4c",nr:"4-3",name:"Additionsverfahren",gen:k9g4c},
-    {id:"4d",nr:"4-4",name:"Welches Verfahren passt?",gen:k9g4d}]},
+    {id:"4b",nr:"4-2",name:"Keine oder unendlich viele Lösungen",gen:k9g4b,lh:"Für AE II und AE III",ae:2},
+    {id:"4c",nr:"4-3",name:"Additionsverfahren",gen:k9g4c,lh:"Nur für AE III",ae:3},
+    {id:"4d",nr:"4-4",name:"Welches Verfahren passt?",gen:k9g4d,lh:"Nur für AE III",ae:3}]},
   {nr:5,name:"Sachaufgaben",spiele:[
     {id:"5a",nr:"5-1",name:"Tarife vergleichen",gen:k9g5a,runde:5},
-    {id:"5b",nr:"5-2",name:"Zahlen, Preise, Anzahlen",gen:k9g5b,runde:5},
-    {id:"5c",nr:"5-3",name:"Mischungen",gen:k9g5c,runde:5}]}];
+    {id:"5b",nr:"5-2",name:"Zahlen, Preise, Anzahlen",gen:k9g5b,runde:5,lh:"Für AE II und AE III",ae:2},
+    {id:"5c",nr:"5-3",name:"Mischungen",gen:k9g5c,runde:5,lh:"Nur für AE III",ae:3}]}];
 const ALLE_LEVEL_DA=true; /* auf true setzen, wenn alle Level gebaut sind */
 const ALLE=LEVELS.flatMap(l=>l.spiele||[]);
 const BONUS_PRO_MUENZE=5, HTML=true, STD_EINHEIT="";
@@ -994,7 +994,7 @@ function gV4(lv,i){const t=typ(i,3);
     `1 l = ${cm3(1000)}. h = ${cm3(1000)} : ${cm2(a*b)} ≈ ${dez(Math.round(1000/(a*b)*1000)/1000)} cm → aufrunden: ${cm(h)}.`);}
 
 /* ================= Master-Level (nur im Trainer, leicht über AE III) ================= */
-const BOSS={id:"m",name:"Endgegner",gen:lv=>{const t=pick(ALLE);return t.gen(lv);}};
+const BOSS={id:"m",name:"Endgegner",gen:lv=>{const t=pick(ALLE.filter(t=>(t.ae||1)<=lv+1));return t.gen(lv);}};
 
 /* ================= Kreise: Hilfen ================= */
 const PI=Math.PI;
@@ -1495,6 +1495,9 @@ function sysInt(lv,xr,yr){/* zwei Geraden mit ganzzahligem Schnittpunkt im Berei
 
 /* ---------- Level 1: Lineare Funktionen ---------- */
 function k9g1a(lv,i){const t=typ(i,2);let m,n,st,x0;
+  if(lv===0&&t===1){const mm=pick([2,-2,0.5,-0.5,3,-3,1,-1]),nn=rnd(-4,4);const L_=["steigend","fallend"],k=mm>0?0:1;
+    if(rnd(0,1)){const K=LK({x0:-5,x1:5,y0:-5,y1:5,u:24});return mc("Ist die Gerade steigend oder fallend?",K.svg(K.ger(mm,nn,LGR)),L_[k],[L_[1-k]],mm>0?"Von links nach rechts geht es bergauf → steigend.":"Von links nach rechts geht es bergab → fallend.");}
+    const xs=[0,1,2],ys=xs.map(x=>mm*x+nn);return mc(`Die Wertetabelle: x = 0, 1, 2 → y = ${ys.map(Z).join(", ")}. Ist die Gerade steigend oder fallend?`,"",L_[k],[L_[1-k]],mm>0?"Die y-Werte werden größer → steigend.":"Die y-Werte werden kleiner → fallend.");}
   if(lv===0){m=lnz(-3,3);n=rnd(-4,4);st=1;x0=rnd(-1,0);}else if(lv===1){m=pick([0.5,-0.5,1.5,-1.5,2.5]);n=rnd(-4,4);st=2;x0=pick([-2,0]);}else{m=pick([2/3,-2/3,3/4,-3/4,-4/3,5/2]);n=rnd(-5,5);st=lbruch(m)[1];x0=pick([st,2*st,-st]);}
   const xs=[x0,x0+st,x0+2*st],ys=xs.map(x=>m*x+n);
   if(t===0){return lfelder(`Ergänze die Wertetabelle von ${yT(m,n,"f(x)")}.`,lbogenTab(xs,["?","?","?"],xs.slice(1).map(()=>"+"+st),null),
@@ -1569,8 +1572,9 @@ function k9g3c(lv,i){let x,y;do{x=rnd(-4,6);y=rnd(-4,6);}while(x===y);
 /* ---------- Level 4: Lösbarkeit, Additionsverfahren, Verfahren wählen ---------- */
 function k9g4a(lv,i){const t=typ(i,2);const s=sysInt(lv,3,3);const K=LK({x0:-5,x1:5,y0:-5,y1:5,u:24});
   const svg=K.svg(K.ger(s.m1,s.n1,LGR)+K.ger(s.m2,s.n2,LLI)+llab(K,s.m1,s.n1,2,"I",LGR)+llab(K,s.m2,s.n2,0,"II",LLI));
-  if(t===0)return lL(`Lies die Lösung ab und prüfe sie: ${SYS(allg(s.m1,s.n1),allg(s.m2,s.n2))}`,svg,s.x0,s.y0,`S${LP_(s.x0,s.y0)} – Probe in I und II ergibt jeweils w.A.`);
-  const r=allg(s.m1,s.n1);return mc("Welche Gleichung gehört zur grünen Geraden I?",K.svg(K.ger(s.m1,s.n1,LGR)+K.ger(s.m2,s.n2,LLI)+llab(K,s.m1,s.n1,2,"I",LGR)),r,[allg(-s.m1,s.n1),allg(s.m1,-s.n1),allg(s.m2,s.n2)],`Grüne Gerade: n = ${Z(s.n1)}, m = ${lmS(s.m1)} → ${yT(s.m1,s.n1)} → umgeformt ${r}`);}
+  const f1=lv===0?yT(s.m1,s.n1):allg(s.m1,s.n1),f2=lv===0?yT(s.m2,s.n2):allg(s.m2,s.n2);
+  if(t===0)return lL(`Lies die Lösung ab und prüfe sie: ${SYS(f1,f2)}`,svg,s.x0,s.y0,`S${LP_(s.x0,s.y0)} – Probe in I und II ergibt jeweils w.A.`);
+  const r=lv===0?yT(s.m1,s.n1):allg(s.m1,s.n1);const al=lv===0?yT:allg;return mc("Welche Gleichung gehört zur grünen Geraden I?",K.svg(K.ger(s.m1,s.n1,LGR)+K.ger(s.m2,s.n2,LLI)+llab(K,s.m1,s.n1,2,"I",LGR)),r,[al(-s.m1,s.n1),al(s.m1,-s.n1),al(s.m2,s.n2)],`Grüne Gerade: n = ${Z(s.n1)}, m = ${lmS(s.m1)} → ${yT(s.m1,s.n1)} → umgeformt ${r}`);}
 function k9g4b(lv,i){const art=rnd(0,2);const m=pick([2,-3,0.5,-1,3]),n1=rnd(-5,5);let n2=art===0?n1+pick([3,-2,4]):art===1?n1:rnd(-5,5);const m2=art===2?pick([m+1,-m]):m;const f=pick([2,3]);
   if(lv===2&&rnd(0,1)){const c=rnd(-6,6);return num(`Für welche Zahl c hat ${SYS(yT(m,n1),`${f}y − ${f*m===1?"":Z(f*m)}x = c`)} unendlich viele Lösungen?`,f*n1,"",`II: y = ${lmS(m)}x + c : ${f}. Identisch mit I, wenn c : ${f} = ${Z(n1)} → c = ${Z(f*n1)}.`);}
   const e2=`${f}y = ${f*m2===1?"":f*m2===-1?"−":Z(f*m2)}x${f*n2?(f*n2>0?" + ":" − ")+dez(Math.abs(f*n2)):""}`;
