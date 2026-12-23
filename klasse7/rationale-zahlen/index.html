@@ -1,0 +1,889 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<title>Trainer Rationale Zahlen</title><meta name="claude:search" content="Mathe-Trainer als Levelspiel zu rationalen Zahlen in der Tiefsee-Station: sechs Level von Zahlen unter null über Koordinatensystem, Rechnen mit negativen Zahlen und Rechenregeln bis zu Zehnerpotenzen und Sachaufgaben, dazu Endgegner und Master-Level. Ohne Taschenrechner, mit Sternen, Bonussternen, Credits und Rechenwegen.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: Levelspiel in der Tiefsee-Station. Startseite = Level-Pfad, Spielfeld = weiße Aufgabenkarte, Sterne fliegen zum Zähler oben */
+:root{
+  color-scheme:dark;
+  --nacht1:#1f1036; --nacht2:#341544; --nacht3:#4e1f33;
+  --text:#ffffff; --leise:#e2c6ee; --glas:rgba(255,255,255,.08); --glasrand:rgba(255,255,255,.2);
+  --gold:#ffd54a; --goldd:#f29a00; --gruen:#00a97e; --gruend:#00694e;
+  --karte:#ffffff; --tinte:#111111; --ok:#1b7a3e; --okbg:#e3f5e9; --err:#b3261e; --errbg:#fdecea;
+  --font:Arial,"Liberation Sans",Helvetica,sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--nacht1)}
+body{margin:0;min-height:100vh;color:var(--text);font-family:var(--font);font-size:18px;line-height:1.45;
+  background:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/34px 34px,linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/34px 34px,radial-gradient(700px 380px at 85% -5%,rgba(255,150,60,.38) 0%,transparent 60%),radial-gradient(600px 360px at 5% 105%,rgba(255,80,140,.25) 0%,transparent 60%),linear-gradient(180deg,var(--nacht1) 0%,var(--nacht2) 55%,var(--nacht3) 100%);background-attachment:fixed;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 28px}
+#himmel{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.schule{font-size:.75rem;letter-spacing:.14em;color:var(--leise)}
+.zurueck{display:inline-block;margin:0 0 8px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;font-weight:700;font-size:.9rem;text-decoration:none;backdrop-filter:blur(6px)}
+.zurueck:hover{background:rgba(255,255,255,.26)}
+h1{margin:2px 0 0;font-size:clamp(1.7rem,4.5vw,2.5rem);line-height:1.1}
+h1 span{color:var(--gold)}
+.zaehler{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.25);border-radius:999px;padding:7px 16px;font-weight:700;font-size:1.2rem;font-variant-numeric:tabular-nums;transition:transform .25s}
+.zaehler svg{width:28px;height:28px}
+.zaehlwerk{display:flex;gap:10px;flex-wrap:wrap}
+.bonus{display:inline-flex;align-items:center;gap:3px;font-size:.85rem;font-weight:700;color:#1b2559;background:#ffe98a;border-radius:999px;padding:2px 9px}
+.topf{display:flex;align-items:center;gap:6px;justify-content:center;color:#1b2559;font-size:.95rem}
+.topf i{width:16px;height:16px;border-radius:50%;border:2px solid #f2a900;display:inline-block}
+.topf i.voll{background:#ffd23f}
+.topf svg{width:30px;height:30px}
+.mflug{position:fixed;left:50%;top:45%;width:200px;height:200px;margin:-100px 0 0 -100px;z-index:50;pointer-events:none;perspective:600px}
+.mflug svg{width:100%;height:100%;filter:drop-shadow(0 0 22px rgba(255,213,74,.9))}
+.zaehler.puls{transform:scale(1.25);box-shadow:0 0 30px rgba(255,213,74,.7)}
+.sub{color:#f1e2f6;margin:0}
+#app{display:flex;flex-direction:column;gap:18px}
+/* Level-Pfad */
+.levels{position:relative;display:flex;flex-direction:column;gap:20px;padding-left:66px}
+.levels:before{content:"";position:absolute;left:28px;top:36px;bottom:36px;border-left:4px dashed rgba(255,255,255,.25)}
+.lv{position:relative;border-radius:20px;padding:16px 20px;background:var(--glas);border:1.5px solid var(--glasrand)}
+.lv .badge{position:absolute;left:-66px;top:14px;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1.5rem;background:#0b4f74;border:3px solid rgba(255,255,255,.35)}
+.lv.aktiv{background:linear-gradient(135deg,rgba(255,213,74,.16),rgba(0,169,126,.14));border:2px solid var(--gold);box-shadow:0 0 40px rgba(255,213,74,.22)}
+.lv.aktiv .badge{background:var(--gold);color:#1b2559;border-color:#fff}
+.lv.zu{opacity:.62}
+.lvkopf{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.tag{font-size:.8rem;letter-spacing:.18em;color:var(--gold);font-weight:700}
+.lvkopf h2{margin:2px 0 0;font-size:1.45rem;text-wrap:balance}
+.lv.zu h2{color:#e6d3ef}
+.klein{font-size:.85rem;color:var(--leise)}
+.zahl{display:flex;align-items:center;gap:6px;color:#f5eafa;font-size:.95rem}
+.zahl svg{width:20px;height:20px}
+.lvkopf>div:first-child{flex:1 1 200px;min-width:0}
+.fwahl{display:flex;flex-direction:column;align-items:center;gap:3px;margin:0 14px 0 auto}
+.lvkopf .zahl{min-width:148px;justify-content:flex-end}
+.fwz{display:flex;align-items:center;gap:10px;font-size:.95rem;font-weight:700;color:#fff}
+.fwk{display:inline-flex;gap:6px}
+.fwk button{font:inherit;font-size:1.1rem;font-weight:800;cursor:pointer;width:44px;height:44px;border-radius:50%;border:2.5px solid rgba(255,255,255,.45);background:rgba(0,0,0,.25);color:#fff;padding:0;touch-action:manipulation}
+.fwk button[aria-pressed=true]{background:var(--gold);border-color:#fff;color:#1b2559}
+.fwahl small{font-size:.8rem;color:#fff;opacity:.85}.fwahl small.weg{visibility:hidden}
+.bahn{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
+.bahn .linie{position:absolute;left:12.5%;right:12.5%;top:41px;height:6px;border-radius:3px;background:rgba(255,255,255,.2)}
+.bahn .linie i{display:block;height:100%;border-radius:3px;background:var(--gold)}
+.node{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;min-width:0}
+.kreis{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;font-size:1.6rem;font-weight:800;background:#0b4f74;border:4px solid rgba(255,255,255,.3);color:#fff;padding:0;cursor:pointer}
+.node.fertig .kreis{background:radial-gradient(circle at 35% 30%,#ffe98a,#f5b400);color:#5a3b00;border-color:#fff3c4}
+.node.jetzt .kreis{background:#fff;color:#1b2559;border-color:var(--gold);box-shadow:0 0 0 8px rgba(255,213,74,.25),0 0 30px rgba(255,213,74,.7);animation:puls 2s ease-in-out infinite}
+.node.zu .kreis{background:#0a3049;color:#8fb6c9;cursor:not-allowed}
+@keyframes puls{50%{box-shadow:0 0 0 14px rgba(255,213,74,.12),0 0 40px rgba(255,213,74,.9)}}
+.node b{font-size:1rem}
+.lh1{display:inline-block;margin:2px 0 4px;padding:1px 8px;border-radius:999px;background:#C62828;color:#fff;font-size:.75rem;font-weight:800}
+.sterne{display:flex;gap:3px}
+.sterne svg{width:28px;height:28px}
+.btn{font:inherit;cursor:pointer;border:0;background:var(--gruen);color:#fff;font-weight:800;font-size:1rem;border-radius:999px;padding:9px 22px;box-shadow:0 5px 0 var(--gruend);touch-action:manipulation}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--gruend)}
+.btn.hell{background:rgba(255,255,255,.14);box-shadow:0 5px 0 rgba(0,0,0,.35)}
+.btn.gold{background:var(--gold);color:#1b2559;box-shadow:0 5px 0 #b88a00}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.boss{background:linear-gradient(135deg,rgba(220,60,60,.22),rgba(255,213,74,.10));border:1.5px dashed rgba(255,120,120,.7)}
+.boss .badge{background:#7a1f2b}
+.boss.aktiv{border:2px solid #ff7a7a;box-shadow:0 0 40px rgba(255,90,90,.3)}
+.boss.aktiv .badge{background:#d23a3a;color:#fff}
+.bossrow{display:flex;align-items:center;gap:16px;margin-top:12px;flex-wrap:wrap}
+details{border:1.5px dashed var(--glasrand);border-radius:12px;padding:8px 14px;color:var(--leise)}
+summary{cursor:pointer}
+.lehrer{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+input[type=text]{font:inherit;border:2px solid var(--glasrand);background:rgba(0,0,0,.25);color:#fff;border-radius:10px;padding:8px 12px;width:12em;max-width:100%}
+.msg{font-size:.9rem}
+/* Spielfeld */
+.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.bar .titel{font-weight:700}
+.bar .titel small{display:block;font-weight:400;color:var(--leise);font-size:.85rem}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dot{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.35)}
+.dot.ok{background:#3fd08a;border-color:#3fd08a} .dot.err{background:#ff6b6b;border-color:#ff6b6b} .dot.now{border-color:var(--gold);box-shadow:0 0 10px var(--gold)}
+.card{position:relative;background:var(--karte);color:var(--tinte);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.frage{font-size:1.3rem;font-weight:700;margin:0}
+.fig{display:flex;justify-content:center}
+.fig svg{max-width:100%;height:auto}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.opts button{font:inherit;cursor:pointer;padding:14px 10px;font-size:1.1rem;font-weight:700;border:2.5px solid #1b2559;border-radius:14px;background:#fff;color:#1b2559;box-shadow:0 4px 0 #1b2559;touch-action:manipulation}
+.opts button:disabled{cursor:default}
+.opts button.richtig{background:var(--okbg);border-color:var(--ok);color:var(--ok);box-shadow:0 4px 0 var(--ok)}
+.opts button.falsch{background:var(--errbg);border-color:var(--err);color:var(--err);box-shadow:0 4px 0 var(--err)}
+.num{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:1.2rem}
+.num input{font:inherit;font-size:1.3rem;width:6em;text-align:center;border:2.5px solid #1b2559;border-radius:12px;padding:8px;color:#111;background:#fff}
+.fb{padding:12px 16px;font-weight:700;border-radius:12px}
+.fb.ok{background:var(--okbg);color:var(--ok)} .fb.err{background:var(--errbg);color:var(--err)}
+
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.ende{align-items:center;text-align:center}
+.ende .gross{display:flex;gap:10px}
+.ende .gross svg{width:64px;height:64px}
+.ende .frage{color:#1b2559}
+/* Sternflug */
+.flug{position:fixed;left:50%;top:45%;width:170px;height:170px;margin:-85px 0 0 -85px;z-index:50;pointer-events:none;filter:drop-shadow(0 0 25px rgba(255,213,74,.9))}
+.glitzer{position:fixed;z-index:49;width:10px;height:10px;border-radius:50%;background:#fff3b0;pointer-events:none;box-shadow:0 0 12px #ffd54a}
+.banner{background:linear-gradient(90deg,var(--gold),#ffe98a);color:#1b2559;font-weight:800;border-radius:14px;padding:10px 16px;text-align:center}
+.fuss{text-align:right;color:var(--leise);font-size:.82rem;font-style:italic;margin:6px 0 0}
+@media (max-width:640px){
+  .bahn{grid-template-columns:repeat(2,minmax(0,1fr))}.bahn .linie{display:none}
+  .lvkopf>div:first-child{flex-basis:100%}.fwahl{margin:0;align-items:flex-start}.lvkopf .zahl{justify-content:flex-start}.levels{padding-left:0}.levels:before{display:none}.lv .badge{position:static;width:44px;height:44px;font-size:1.1rem;margin-bottom:8px}
+  .kreis{width:72px;height:72px;font-size:1.3rem}
+  .lv.master .bahn{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 .12em;font-size:.95em}
+.fr span:first-child{border-bottom:2px solid currentColor;padding:0 .15em}
+.frage .fr{font-size:1em}
+.cG{color:#1565C0}.cW{color:#C2410C}.cP{color:#2e7d32}
+.num .einheit{font-weight:700}
+.opts button.gelb{background:#FFF3B0;border-color:#C99700;color:#7a5a00;box-shadow:0 4px 0 #C99700}
+.num input.gelb{background:#FFF3B0;border-color:#C99700}
+.fb.hinweis{background:#FFF3B0;color:#7a5a00}
+.fb > span{display:block;font-weight:400;color:var(--tinte);margin-top:4px}
+.fb span.fr{display:inline-flex;margin:0 .12em}.fb .fr span{display:block;margin:0}
+.form{display:flex;flex-direction:column;gap:16px;font-size:1.25rem}
+.glw,.glx{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.glb{display:inline-flex;flex-direction:column;align-items:center;gap:6px;font-weight:700}
+.glb .oben{border-bottom:3px solid #111;padding:0 6px 8px}
+.glb > span:last-child{min-height:52px;display:flex;align-items:center;gap:6px}
+.gleich{font-size:1.6rem;font-weight:700}
+.form input.fx{font:inherit;font-size:1.25rem;width:5em;text-align:center;border:2.5px solid #1b2559;border-radius:12px;padding:6px;color:#111;background:#fff}
+.form input.fx.satz{display:block;width:100%;box-sizing:border-box;text-align:left;margin-top:6px;font-weight:400}
+.form input.fx.gelb{background:#FFF3B0;border-color:#C99700}
+.form input.fx.gut{background:var(--okbg);border-color:var(--ok)}
+.form input.fx.schlecht{background:var(--errbg);border-color:var(--err)}
+.form .einheit,.satzlab{font-weight:700}
+.dot.gelb{background:#ffd54a;border-color:#ffd54a}
+.fehlz{font-weight:700;font-size:.95rem;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.3);border-radius:999px;padding:5px 14px}
+.lv.master,.lv.master.aktiv{background:#141014;border:2px solid #d4af37;box-shadow:0 0 40px rgba(212,175,55,.22)}
+.lv.master .badge{background:#d4af37;color:#2a1e00;border-color:#f5d77a}
+.master .tag{color:#d4af37;letter-spacing:.22em}
+.master h2,.master.zu h2{color:#f5d77a}
+.master .klein{color:#cbb98a}
+.master .zahl{color:#f5d77a}
+.master .bahn{grid-template-columns:repeat(5,minmax(0,1fr))}
+.master .bahn .linie{left:10%;right:10%;background:#4a3d2a}
+.master .bahn .linie i{background:#d4af37}
+.master .node.fertig .kreis{background:radial-gradient(circle at 35% 30%,#fff3c4,#d4af37);color:#2a1e00;border-color:#fff3c4}
+.master .node.jetzt .kreis{background:#fff;color:#141014;border-color:#d4af37;box-shadow:0 0 0 8px rgba(212,175,55,.25),0 0 30px rgba(212,175,55,.7)}
+.master .node.zu .kreis{background:#2a2228;color:#8a7a6a;border-color:#5a4a3a}
+.master .btn{background:#d4af37;color:#2a1e00;box-shadow:0 5px 0 #8a6d14}
+.mcred{display:flex;align-items:center;gap:4px;color:#f5d77a;font-weight:700}
+.mcred svg{width:32px;height:32px}
+.ende .mgross svg{width:90px;height:90px}
+.fehlz.zuviel{background:#ff6b6b;border-color:#ff6b6b;color:#fff}
+
+/* Szene Tiefsee-Station */
+:root{--nacht1:#0a5a7d;--nacht2:#06304d;--nacht3:#020c1b;--leise:#bfe6f2}
+html{background:#020c1b}
+body{background:linear-gradient(180deg,#0d6f94 0%,#07406a 28%,#052548 58%,#020c1b 100%) fixed!important}
+.sub{color:#e2f5fb!important}.lv .badge{background:#0b4f74}.lv.zu h2{color:#d3ecf5}.zahl{color:#e8f7fc}
+.cV{color:#6A1B9A}.cO{color:#C2410C}.cGr{color:#555}.cB{color:#1565C0}
+.mform{font-size:1.2rem;font-weight:700;line-height:2.3}.mform .fx{font:inherit;font-weight:700;line-height:1.2;height:1.95em;border:2px solid #333;border-radius:8px;padding:0 .3em}.mform sup .fx{font-size:1.15rem;height:1.8em;vertical-align:.35em}
+.mhilf{font-size:.9rem;color:#444;margin-top:4px;font-weight:400}
+.nw{white-space:nowrap}.form .lese{background:#EAF6FA!important;border-style:dashed!important}.form .lese.gelb{background:#FFF3B0!important}
+.form .lese.gut{background:var(--okbg)!important}.form .lese.schlecht{background:var(--errbg)!important}
+.ka{display:inline-block;min-width:1.5em;text-align:center;border:2px dashed #555;border-radius:6px;background:#FFF8D6;line-height:1.35}
+.karten{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.karten button{position:relative;font:inherit;font-weight:700;font-size:1.2rem;min-width:92px;min-height:58px;padding:8px 16px;border:2.5px solid #1b2559;border-radius:12px;background:#fff;color:#111;cursor:pointer;touch-action:manipulation}
+.karten button.an{background:#E3F6F4;border-color:#0E9C94}.karten button.an:after{content:attr(data-n);position:absolute;top:-12px;right:-10px;width:26px;height:26px;border-radius:50%;background:#0A6F69;color:#fff;font-size:.95rem;display:grid;place-items:center}
+.reihe{min-height:2em;text-align:center;font-weight:700}
+.mtast{display:inline-flex;gap:8px;margin-left:14px;vertical-align:middle}.mtast button{font:700 22px Arial;width:52px;height:46px;border:2px solid #0A6F69;border-radius:10px;background:#E3F6F4;color:#000;cursor:pointer;touch-action:manipulation}
+.frage sup,.opts sup,.fb sup,.mform sup{font-size:.7em;line-height:0}.fb .fig{margin-top:8px}.ex .fig svg{background:#fff;border-radius:10px}
+.fb span.nw{display:inline;margin:0}.fb span.ka{display:inline-block;margin:0}
+.blase{animation:auf linear infinite}@keyframes auf{from{transform:translateY(0)}to{transform:translateY(-112vh)}}
+.boot{animation:treib 70s linear infinite}@keyframes treib{from{transform:translateX(-12vw)}to{transform:translateX(112vw)}}
+.qual{animation:schweb 9s ease-in-out infinite}@keyframes schweb{50%{transform:translateY(-26px)}}
+.licht{animation:lsch 11s ease-in-out infinite}@keyframes lsch{50%{opacity:.35}}
+</style>
+</head><body>
+<svg id="himmel" aria-hidden="true"></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2a8"/><stop offset=".45" stop-color="#ffd23f"/><stop offset="1" stop-color="#f29a00"/></linearGradient>
+<radialGradient id="mg" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#FFF3B0"/><stop offset=".45" stop-color="#FFC83D"/><stop offset="1" stop-color="#C77B0A"/></radialGradient><radialGradient id="mw" cx=".5" cy=".35" r=".75"><stop offset="0" stop-color="#2FC1D6"/><stop offset="1" stop-color="#05466B"/></radialGradient>
+<symbol id="credit" viewBox="0 0 300 300"><circle cx="150" cy="154" r="140" fill="#7A4306"/><circle cx="150" cy="148" r="140" fill="url(#mg)" stroke="#8A5208" stroke-width="4"/><circle cx="150" cy="148" r="125" fill="none" stroke="#A8660B" stroke-width="5" stroke-dasharray="3 11.8" stroke-linecap="round"/><circle cx="150" cy="148" r="110" fill="url(#mw)" stroke="#8A5208" stroke-width="5"/><path d="M52 200 Q100 182 150 204 T248 200 A110 110 0 0 1 52 200Z" fill="#0A3550"/><g stroke="#3b2503" stroke-width="5" stroke-linejoin="round"><rect x="135" y="78" width="44" height="36" rx="8" fill="#FFB300"/><path d="M157 78V58h20" fill="none" stroke-linecap="round"/><path d="M232 132l22-20v64l-22-18z" fill="#E65100"/><ellipse cx="152" cy="146" rx="86" ry="40" fill="#FFD54F"/><g fill="#B3ECF7"><circle cx="105" cy="144" r="17"/><circle cx="152" cy="144" r="17"/><circle cx="197" cy="144" r="13"/></g></g><path d="M80 126q30-16 90-15" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".8"/><path d="M66 150L48 134M66 150L46 162" stroke="#FFF59D" stroke-width="4" stroke-linecap="round"/><g fill="#fff" fill-opacity=".35" stroke="#fff" stroke-width="2" transform="translate(222 92)"><circle cx="0" cy="0" r="7"/><circle cx="12" cy="-20" r="5"/><circle cx="-3" cy="-36" r="4"/></g></symbol>
+  <symbol id="st" viewBox="0 0 24 24"><path d="M12 2.6l2.75 5.9 6.45.75-4.8 4.4 1.3 6.35L12 16.8 6.3 20l1.3-6.35-4.8-4.4 6.45-.75z" stroke-linejoin="round"/></symbol>
+</defs></svg>
+<div class="wrap">
+  <div class="top">
+    <div><a class="zurueck" href="https://frauklugmann.github.io/trainer/klasse7/">← Trainer-Übersicht</a><div class="schule">EMIL-PETRI-SCHULE ARNSTADT – MATHEMATIK KLASSE 7</div><h1>Trainer <span>Rationale Zahlen</span></h1></div>
+    <div class="zaehlwerk"><div class="zaehler" id="zaehler" aria-label="Gesammelte Sterne"><svg><use href="#st" fill="url(#gold)" stroke="#b86e00" stroke-width="1.2"/></svg><span id="zahl">0</span></div>
+    <div class="zaehler" id="muenzer" aria-label="Credits"><svg viewBox="0 0 300 300"><use href="#credit"/></svg><span id="mzahl">0</span></div></div>
+  </div>
+  <main id="app"></main>
+  <div class="probe-link" style="text-align:center;margin:10px 0 4px"><a href="probearbeit/" style="display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:999px;background:#ffd54a;color:#1b2559;font-weight:800;text-decoration:none;box-shadow:0 5px 0 #b88a00">📝 Probearbeit Rationale Zahlen</a><div style="font-size:.85rem;color:#cdeaf4;margin-top:8px">Generalprobe für die Klassenarbeit – öffnet sich, wenn du in jedem Spiel genug Sterne hast (LH 3: ★, LH 2: ★★, LH 1: ★★★).</div></div>
+  <p class="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p>
+</div>
+
+<script>
+(function(){
+/* ================= Daten ================= */
+const KEY="trainer-rationale-zahlen-v1", CODE_H=1428710757, RUNDE=10, FEHLER_ERLAUBT=2;
+/* Fehlerwahl der Schüler: pro Level 0, 1 oder 2 (S.fehler, Schlüssel = Levelnummer, "m" = Endgegner); ohne Wahl gilt 2. Master-Level: eigene Regel */
+const fehlerWahl=k=>{const w=S.fehler[k];return w===0||w===1||w===2?w:FEHLER_ERLAUBT;};
+const erlaubt=()=>{const w=fehlerWahl(R.id[0]);return R.n<=5?Math.min(1,w):w;}; /* kurze Runden (5 Aufgaben): höchstens 1 Fehler */
+const kurzText=sp=>{const k=(sp||[]).filter(s=>s.runde&&s.runde<=5);return !k.length?"":k.every(s=>s.name==="Sachaufgaben")?"bei Sachaufgaben nur 1":"bei "+k.map(s=>s.nr).join(", ").replace(/, ([^,]*)$/," und $1")+" nur 1";};
+const wahlFeld=(k,sp)=>{const kt=kurzText(sp);return `<div class="fwahl" data-fw="${k}"><div class="fwz"><span>Erlaubte Fehler:</span><span class="fwk" role="group" aria-label="Erlaubte Fehler wählen">${[0,1,2].map(i=>`<button type="button" data-f="${i}" aria-pressed="${fehlerWahl(k)===i}">${i}</button>`).join("")}</span></div>${kt?`<small${fehlerWahl(k)===2?"":' class="weg"'}>${kt}</small>`:""}</div>`;};
+const codeHash=t=>{let h=5381;for(const c of t)h=(h*33^c.charCodeAt(0))>>>0;return h;};
+const LEVELS=[
+  {nr:1,name:"Zahlen unter null",spiele:[
+    {id:"1a",nr:"1-1",name:"Zahlbereiche, Gegenzahl, Betrag",gen:g1a},
+    {id:"1b",nr:"1-2",name:"Zahlengerade",gen:g1b},
+    {id:"1c",nr:"1-3",name:"Vergleichen und ordnen",gen:g1c},
+    {id:"1d",nr:"1-4",name:"Runden",gen:g1d}]},
+  {nr:2,name:"Koordinatensystem",spiele:[
+    {id:"2a",nr:"2-1",name:"Punkte ablesen",gen:g2a},
+    {id:"2b",nr:"2-2",name:"Punkte und Figuren",gen:g2b},
+    {id:"2c",nr:"2-3",name:"Spiegeln",gen:g2c,lh:"Für LH 1 und LH 2"}]},
+  {nr:3,name:"Addition und Subtraktion",spiele:[
+    {id:"3a",nr:"3-1",name:"Addieren und subtrahieren",gen:g3a},
+    {id:"3b",nr:"3-2",name:"Temperatur und Geld",gen:g3b,runde:5},
+    {id:"3c",nr:"3-3",name:"Kommazahlen und Brüche",gen:g3c,lh:"Für LH 1 und LH 2"},
+    {id:"3d",nr:"3-4",name:"Fehlende Zahl",gen:g3d}]},
+  {nr:4,name:"Multiplikation, Division, Potenzen",spiele:[
+    {id:"4a",nr:"4-1",name:"Vorzeichen und 1 × 1",gen:g4a},
+    {id:"4b",nr:"4-2",name:"Multiplizieren und dividieren",gen:g4b},
+    {id:"4c",nr:"4-3",name:"Potenzen",gen:g4c}]},
+  {nr:5,name:"Rechenregeln",spiele:[
+    {id:"5a",nr:"5-1",name:"Rechenschritt bauen",gen:g5a},
+    {id:"5b",nr:"5-2",name:"Vorteilhaft rechnen",gen:g5b},
+    {id:"5c",nr:"5-3",name:"Fehler-Detektiv",gen:g5c}]},
+  {nr:6,name:"Große und kleine Zahlen, Sachaufgaben",spiele:[
+    {id:"6a",nr:"6-1",name:"Stellenwert",gen:g6a},
+    {id:"6b",nr:"6-2",name:"Zehnerpotenzen",gen:g6b},
+    {id:"6c",nr:"6-3",name:"Kleine Zahlen",gen:g6c,nurLH1:true},
+    {id:"6d",nr:"6-4",name:"Sachaufgaben",gen:g6d,runde:5}]}];
+const ALLE_LEVEL_DA=true; /* auf true setzen, wenn alle Level gebaut sind */
+const ALLE=LEVELS.flatMap(l=>l.spiele||[]);
+const BONUS_PRO_MUENZE=5, HTML=true, STD_EINHEIT="";
+let S={stars:{},bonus:{},fehler:{},topf:0,muenzen:0,mcredit:{},lehrer:false};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r));}catch(e){}
+S.fehler=S.fehler||{};S.bonus=S.bonus||{};S.mcredit=S.mcredit||{};S.topf=S.topf||0;S.muenzen=S.muenzen||0;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+const stars=id=>S.stars[id]||0;
+function offen(sp){if(S.lehrer)return true;const i=ALLE.findIndex(t=>t.id===sp.id);return ALLE.slice(0,i).filter(t=>!t.nurLH1&&!t.lh).every(t=>stars(t.id)>=1);} /* offen erst, wenn ALLE Spiele davor einen Stern haben */
+const bossOffen=()=>ALLE_LEVEL_DA&&(S.lehrer||ALLE.filter(t=>!t.nurLH1&&!t.lh).every(t=>stars(t.id)>=1));
+const summe=()=>Object.values(S.stars).reduce((a,b)=>a+b,0);
+
+/* ================= Hilfen ================= */
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const rund=x=>Math.round(x*1e6)/1e6;
+const dez=x=>Z(x);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const fr=(z,n)=>`<span class="fr"><span>${z}</span><span>${n}</span></span>`;
+const G_=t=>`<b class="cG">${t}</b>`, W_=t=>`<b class="cW">${t}</b>`, P_=t=>`<b class="cP">${t}</b>`;
+function mc(q,svg,correct,wrongs,ex){const w=[...new Set(wrongs.filter(x=>x!==correct&&x!=null))].slice(0,3);const opts=shuffle([correct,...w]);return{q,svg,opts,ans:opts.indexOf(correct),ex};}
+const num=(q,n,unit,ex,svg)=>({q,svg,num:rund(n),unit,ex});
+function feld(n){let s='<svg viewBox="0 0 204 204" style="max-width:220px">';for(let k=0;k<100;k++){const r=Math.floor(k/10),c=k%10;
+  s+=`<rect x="${2+c*20}" y="${2+r*20}" width="20" height="20" fill="${k<n?"#7fb89a":"#fff"}" stroke="#555" stroke-width="1"/>`;}return s+'<rect x="2" y="2" width="200" height="200" fill="none" stroke="#000" stroke-width="2.5"/></svg>';}
+
+/* ================= Aufgaben: Rationale Zahlen ================= */
+/* Sterne-Regel (Marion, 08.12.2026): Runde 1 (0★ vorher) = ★-Aufgaben (AE I), Runde 2 = ★★ (AE II), Runde 3 = ★★★ (AE III).
+   In jeder Runde kommen alle Aufgabentypen des Spiels vor (reihum), nur die Schwierigkeit steigt. Kein Taschenrechner im ganzen Stoffgebiet. */
+const zahl=s=>{let t=String(s).replace(/[\s\u00a0\u202f]/g,"").replace(/[−–]/g,"-");if(/^[+-]?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t))t=t.replace(/\./g,"");t=t.replace(",",".");
+  const b=t.match(/^([+-]?\d+(?:\.\d+)?)[\/:]([+-]?\d+(?:\.\d+)?)$/);if(b)return parseFloat(b[1])/parseFloat(b[2]);return /^[+-]?(\d+\.?\d*|\.\d+)(°C|°|m|€|km)?$/i.test(t)?parseFloat(t):NaN;};
+let TYP_START=0;
+function typ(i,k){if(i==null)return rnd(0,k-1);if(i===0)TYP_START=rnd(0,k-1);return (i+TYP_START)%k;}
+const tsd=t=>{const [a,b]=t.split(",");return (a.length>4?a.replace(/\B(?=(\d{3})+(?!\d))/g,"\u202f"):a)+(b!=null?","+b:"");};
+const lang=x=>{x=Math.abs(x);let t=x.toFixed(12).replace(/0+$/,"").replace(/\.$/,"");return tsd(t.replace(".",","));};
+const Z=n=>(n<0?"−":"")+lang(n);
+const ZK=n=>n<0?"("+Z(n)+")":Z(n);
+const nw=t=>`<span class="nw">${t}</span>`;
+const neg=t=>`<b class="cB">${t}</b>`, pos=t=>`<b class="cO">${t}</b>`, erg=t=>`<b class="cP">${t}</b>`;
+const F=n=>n<0?neg(Z(n)):pos(Z(n));                 /* Zahl in Themenfarbe */
+const FK=n=>n<0?neg("("+Z(n)+")"):pos(Z(n));
+const nn=(a,b)=>{let v;do v=rnd(a,b);while(!v);return v;};
+const vz2=()=>pick([1,-1]);
+const plus=n=>(n<0?" − ":" + ")+lang(n);              /* Term anhängen: + 5 bzw. − 5 */
+const ggT=(a,b)=>b?ggT(b,a%b):Math.abs(a);
+const BR=(z,n)=>nw((z*n<0?"−":"")+fr(Math.abs(z),Math.abs(n)));
+const BK=(z,n)=>z*n<0?nw("("+BR(z,n)+")"):BR(z,n);
+const geld=x=>(x<0?"−":"")+(Number.isInteger(rund(x))?lang(x):tsd(Math.abs(x).toFixed(2).replace(".",",")))+" €";
+const hz=(b,e)=>nw(`${b}<sup>${String(e).replace("-","−")}</sup>`);
+/* Eingabe mit mehreren Zahlenfeldern: teile = Text und {s:Lösung,w:Breite} */
+function mehr(q,teile,loes,ex,svg,o){const S_=teile.filter(t=>typeof t==="object");o=o||{};
+  return Object.assign({q,svg,form:`<span class="mform">${teile.map(t=>typeof t==="object"?`<input class="fx zf" style="width:${t.w||4.2}em" autocomplete="off" inputmode="${t.text?"text":"decimal"}" aria-label="Zahl">`:t).join("")}</span>`,
+   sol:S_.map(t=>Z(t.s)),check:v=>v.map((x,i)=>Math.abs(zahl(x)-S_[i].s)<1e-9),loes,ex,kat:loes},o);}
+/* Bruch als Antwort: Zähler und Nenner, jede gleichwertige Schreibweise zählt */
+function bruchA(q,z,n,ex,svg){const g=ggT(z,n)||1;z/=g;n/=g;if(n<0){z=-z;n=-n;}const lo=n===1?Z(z):BR(z,n);
+  return {q,svg,form:`<span class="mform" style="display:inline-flex;align-items:center;gap:8px"><input class="fx zf" style="width:5em" autocomplete="off" inputmode="text" aria-label="Ergebnis"></span><div class="mhilf">Bruch mit Schrägstrich eintippen, z. B. ${pick(["−3/4","−2/5"])} für ${BR(-3,4)} bzw. ${BR(-2,5)}. Eine ganze Zahl oder eine passende Kommazahl zählt auch.</div>`,
+   sol:[n===1?Z(z):Z(z)+"/"+n],check:v=>[Math.abs(zahl(v[0])-z/n)<1e-9],loes:lo,ex,kat:lo};}
+/* ---------- Zahlengerade ---------- */
+/* o: a,b (Rand), st (Strichabstand), lb (Beschriftung alle …), lab (eigene Liste), pts [[x,"A",farbe]], pf [[von,nach,farbe,text]] */
+function zg(o){const W=640,L=30,k=(W-60)/(o.b-o.a),X=x=>L+(x-o.a)*k,y=o.pf?92:58,H=y+34;let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" class="${o.cls||""}" data-a="${o.a}" data-k="${k}" data-st="${o.st}" data-y="${y}"><path d="M12 ${y}H${W-14}" stroke="#000" stroke-width="2.4"/><path d="M${W-14} ${y-6}l11 6-11 6z"/>`;
+  const n=Math.round((o.b-o.a)/o.st);for(let i=0;i<=n;i++){const x=rund(o.a+i*o.st),gr=o.lab?o.lab.includes(x):Math.abs(x/o.lb-Math.round(x/o.lb))<1e-6;
+    s+=`<path d="M${X(x).toFixed(1)} ${y-(gr?9:5)}v${gr?18:10}" stroke="#000" stroke-width="${gr?2:1.2}"/>`;if(gr)s+=`<text x="${X(x).toFixed(1)}" y="${y+27}" font-size="16" text-anchor="middle" fill="${x<0?"#1565C0":x>0?"#C2410C":"#000"}" font-weight="bold" font-family="Arial">${Z(x)}</text>`;}
+  (o.pts||[]).forEach(p=>{s+=`<circle cx="${X(p[0]).toFixed(1)}" cy="${y}" r="6.5" fill="${p[2]||"#6A1B9A"}"/><text x="${X(p[0]).toFixed(1)}" y="${y-14}" font-size="18" font-weight="bold" text-anchor="middle" fill="${p[2]||"#6A1B9A"}" font-family="Arial">${p[1]}</text>`;});
+  (o.pf||[]).forEach((p,i)=>{const x1=X(p[0]),x2=X(p[1]),yy=y-20-i*26,d=x2>x1?1:-1,c=p[2]||(d>0?"#C2410C":"#1565C0");s+=`<path d="M${x1.toFixed(1)} ${yy}H${(x2-d*8).toFixed(1)}" stroke="${c}" stroke-width="4"/><path d="M${x2.toFixed(1)} ${yy}l${-d*12} -7v14z" fill="${c}"/><circle cx="${x1.toFixed(1)}" cy="${yy}" r="4" fill="${c}"/><path d="M${x2.toFixed(1)} ${yy}V${y}" stroke="${c}" stroke-width="1.4" stroke-dasharray="4 4"/>`+(p[3]?`<text x="${((x1+x2)/2).toFixed(1)}" y="${yy-7}" font-size="15" font-weight="bold" text-anchor="middle" fill="${c}" font-family="Arial">${p[3]}</text>`:"");});
+  return s+"</svg>";}
+/* ---------- Koordinatensystem: 2 Kästchen = 1 LE ---------- */
+function ks(o){o=o||{};const u=15,E=5,W=(4*E+3)*u,m=W/2,X=x=>m+x*2*u,Y=y=>m-y*2*u;let s=`<svg viewBox="0 0 ${W} ${W}" width="${W}" class="${o.tap?"ktap":""}" data-m="${m}" data-u="${2*u}" data-r="${o.st||1}" ${o.tap?'style="cursor:pointer;touch-action:manipulation"':""}><g stroke="#c9d8e6" stroke-width="1">`;
+  for(let i=-2*E-1;i<=2*E+1;i++)s+=`<path d="M${m+i*u} ${u*.5}V${W-u*.5}M${u*.5} ${m+i*u}H${W-u*.5}"/>`;
+  s+=`</g><path d="M4 ${m}H${W-8}M${m} ${W-4}V8" stroke="#000" stroke-width="2"/><path d="M${W-10} ${m-5}l9 5-9 5zM${m-5} 10l5-9 5 9z"/><text x="${W-9}" y="${m-9}" font-size="15" font-style="italic" font-family="Arial">x</text><text x="${m+9}" y="14" font-size="15" font-style="italic" font-family="Arial">y</text>`;
+  if(o.poly)s+=`<polygon points="${o.poly.map(p=>X(p[0])+","+Y(p[1])).join(" ")}" fill="rgba(46,125,50,.14)" stroke="#2E7D32" stroke-width="2.4"/>`;
+  if(o.weg)s+=`<polyline points="${o.weg.map(p=>X(p[0])+","+Y(p[1])).join(" ")}" fill="none" stroke="#2E7D32" stroke-width="2.4"/>`;
+  for(let i=-E;i<=E;i++)if(i)s+=`<path d="M${X(i)} ${m-4}v8M${m-4} ${Y(i)}h8" stroke="#000" stroke-width="1.5"/><text x="${X(i)-(i<0?3:0)}" y="${m+17}" font-size="12" stroke="#fff" stroke-width="3" paint-order="stroke" text-anchor="middle" font-family="Arial">${Z(i)}</text><text x="${m-7}" y="${Y(i)+4}" font-size="12" stroke="#fff" stroke-width="3" paint-order="stroke" text-anchor="end" font-family="Arial">${Z(i)}</text>`;
+  /* Buchstaben so setzen, dass sie weder Zahlen, Achsen, Linien noch andere Punkte berühren */
+  const st=[],seg=L=>L.slice(1).forEach((q,k)=>{for(let t=0;t<=1;t+=.04)st.push([X(L[k][0]+(q[0]-L[k][0])*t),Y(L[k][1]+(q[1]-L[k][1])*t),2]);});if(o.poly)seg([...o.poly,o.poly[0]]);if(o.weg)seg(o.weg);
+  for(let i=-E;i<=E;i++)if(i){st.push([X(i)-3,m+13,7],[X(i)+4,m+13,7],[m-11,Y(i),7],[m-17,Y(i),7]);}for(let t=0;t<=W;t+=6)st.push([t,m,2],[m,t,2]);st.push([W-9,m-13,8],[m+13,9,8]);(o.pts||[]).forEach(p=>st.push([X(p[0]),Y(p[1]),6]));
+  (o.pts||[]).forEach(p=>{const c=p[3]||"#6A1B9A",x=X(p[0]),y=Y(p[1]);let b=null;for(const r of [15,19,24])for(const [dx,dy] of [[1,-1],[-1,-1],[1,1],[-1,1],[0,-1.1],[1.1,0],[-1.1,0],[0,1.1]]){const lx=x+dx*r*.85,ly=y+dy*r*.85;let s=r*.02;if(lx<9||ly<9||lx>W-9||ly>W-9)s+=50;for(const q of st){const ax=Math.abs(q[0]-lx)-q[2]-7,ay=Math.abs(q[1]-ly)-q[2]-7;if(ax<0&&ay<0)s+=q[2]>2?4:1;}if(!b||s<b[0]-1e-9)b=[s,lx,ly];}
+    st.push([b[1],b[2],8]);s+=`<path d="M${x-5} ${y-5}l10 10m0-10l-10 10" stroke="${c}" stroke-width="3"/><text x="${b[1].toFixed(1)}" y="${(b[2]+6).toFixed(1)}" text-anchor="middle" font-size="17" font-weight="bold" fill="${c}" stroke="#fff" stroke-width="3" paint-order="stroke" font-family="Arial">${p[2]}</text>`;});
+  return s+`<g class="mk"></g></svg>`;}
+const PT=(x,y,n)=>nw(`${n||""}(${Z(x)} | ${Z(y)})`);
+/* Punkt im Koordinatensystem antippen */
+function tippP(q,x,y,ex,o,name){o=o||{};name=name||"P";return{q,tp:[x,y],form:`<div class="fig">${ks(Object.assign({tap:true},o))}</div><span class="mform">Dein Punkt: <input class="fx lese" style="width:9em" readonly tabindex="-1" placeholder="antippen" aria-label="Dein Punkt"></span>`,
+  check:v=>[v[0].replace(/\s/g,"")===`(${Z(x)}|${Z(y)})`],loes:PT(x,y,name),ex,kat:Z(x)+"|"+Z(y),nach:()=>{const g=app.querySelector("svg.ktap"),f=app.querySelector(".lese"),m=+g.dataset.m,u=+g.dataset.u,r=+g.dataset.r,V=m*2;
+   g.addEventListener("click",e=>{if(f.disabled)return;const b=g.getBoundingClientRect(),k=V/b.width,R=t=>{const v=Math.max(-5,Math.min(5,Math.round(t/r)*r));return v===0?0:v;};const px=R(((e.clientX-b.left)*k-m)/u),py=R((m-(e.clientY-b.top)*k)/u);
+    f.value=`(${Z(px)} | ${Z(py)})`;f.classList.remove("gelb");const X=m+px*u,Y=m-py*u;g.querySelector(".mk").innerHTML=`<circle cx="${X}" cy="${Y}" r="10" fill="none" stroke="#C62828" stroke-width="3"/><path d="M${X-5} ${Y-5}l10 10m0-10l-10 10" stroke="#C62828" stroke-width="3"/>`;});}};}
+/* Zahl auf der Zahlengeraden antippen */
+function tippZ(q,x,o,ex){return{q,tz:x,form:`<div class="fig">${zg(Object.assign({cls:"ztap"},o))}</div><span class="mform">Deine Stelle: <input class="fx lese" style="width:7em" readonly tabindex="-1" placeholder="antippen" aria-label="Deine Stelle"></span>`,
+  check:()=>{const g=app.querySelector("svg.ztap");return[g.dataset.w!=null&&Math.abs(+g.dataset.w-x)<1e-9];},loes:Z(x),ex:ex+`<div class="fig">${zg(Object.assign({},o,{pts:[[x,Z(x),"#2E7D32"]]}))}</div>`,kat:Z(x),nach:()=>{const g=app.querySelector("svg.ztap"),f=app.querySelector(".lese"),a=+g.dataset.a,k=+g.dataset.k,st=+g.dataset.st,y=+g.dataset.y;g.style.cursor="pointer";
+   const mk=document.createElementNS("http://www.w3.org/2000/svg","g");g.appendChild(mk);
+   g.addEventListener("click",e=>{if(f.disabled)return;const b=g.getBoundingClientRect(),xx=((e.clientX-b.left)*640/b.width-30)/k,w=Math.max(a,Math.min(a+580/k,rund(a+Math.round(xx/st)*st)));g.dataset.w=w;f.value="✓ markiert";f.classList.remove("gelb");mk.innerHTML=`<circle cx="${30+(w-a)*k}" cy="${y}" r="9" fill="#C62828"/><path d="M${30+(w-a)*k} ${y-34}v20m-7-8l7 9 7-9" stroke="#C62828" stroke-width="3" fill="none"/>`;});}};}
+/* Zahlen der Reihe nach antippen: L = [[Wert,Anzeige]] */
+function ordne(q,L,auf,ex){const M=shuffle(L),S_=L.slice().sort((a,b)=>auf?a[0]-b[0]:b[0]-a[0]),zei=auf?" &lt; ":" > ";
+  return{q,ord:S_.map(s=>s[0]),form:`<div class="karten">${M.map(m=>`<button type="button" data-w="${m[0]}">${m[1]}</button>`).join("")}</div><div class="reihe" aria-live="polite"></div><input class="fx lese" style="position:absolute;opacity:0;width:1px;height:1px;padding:0;border:0" readonly tabindex="-1"><div class="mhilf">Tippe die Zahlen der Reihe nach an. Nochmal tippen nimmt eine Zahl wieder heraus.</div>`,
+   check:v=>[v[0]===S_.map(s=>s[0]).join(";")],loes:nw(S_.map(s=>s[1]).join(zei)),ex,kat:S_.map(s=>s[0]).join(),nach:()=>{const f=app.querySelector(".lese"),re=app.querySelector(".reihe"),B=[...app.querySelectorAll(".karten button")];let w=[];
+    const upd=()=>{B.forEach((b,i)=>{b.classList.toggle("an",w.includes(i));b.dataset.n=w.includes(i)?w.indexOf(i)+1:"";});re.innerHTML=w.map(i=>nw(M[i][1])).join(zei)||"&nbsp;";f.value=w.length===M.length?w.map(i=>M[i][0]).join(";"):"";};upd();
+    B.forEach((b,i)=>b.addEventListener("click",()=>{if(f.disabled)return;w.includes(i)?w=w.filter(x=>x!==i):w.push(i);upd();}));}};}
+
+/* ================= Level 1: Zahlen unter null ================= */
+const ZB={N:"ℕ (natürliche Zahlen)",Z:"ℤ (ganze Zahlen)",Q:"ℚ (rationale Zahlen)"};
+/* 1-1 Alltag · Zahlbereich · Gegenzahl · Betrag */
+function g1a(lv,i){const t=typ(i,4);
+  if(t===0){
+    if(lv===0){const n=rnd(2,40),k=pick([[`Das Tauchboot ist ${n*5} m unter dem Meeresspiegel.`,-n*5,"m"],[`Eine Möwe fliegt ${n} m über dem Meeresspiegel.`,n,"m"],[`Im Kühlraum der Station sind es ${n} Grad unter null.`,-n,"°C"],[`Tim hat ${n} € Schulden.`,-n,"€"],[`Lea hat ${n} € Guthaben.`,n,"€"],[`Das Wrack liegt ${n*10} m tief unter dem Meeresspiegel.`,-n*10,"m"]]);
+      return num(k[0]+" Schreibe als Zahl mit Vorzeichen.",k[1],k[2],k[1]<0?`Unter null oder Schulden → negativ: ${neg(Z(k[1]))}`:`Über null oder Guthaben → positiv: ${pos(Z(k[1]))}`);}
+    if(lv===1){const a=-rnd(20,90),b=rnd(5,40),T=pick([[`Ein Tauchboot ist auf ${Z(a)} m, eine Drohne fliegt genau darüber auf ${b} m. Wie viele Meter liegen dazwischen?`,"m"],[`Auf dem Konto sind ${Z(a)} €. Wie viel Geld muss eingezahlt werden, damit ${b} € darauf sind?`,"€"]]);
+      return num(T[0],b-a,T[1],`Bis zur Null sind es ${-a}, dann noch ${b}: ${-a} + ${b} = ${erg(b-a)}`);}
+    const a=-rnd(20,60)*10,b=-rnd(3,15)*10,c=rnd(2,5)*10,T=pick([[`Ein Tauchboot liegt auf ${Z(a)} m. Es steigt zuerst auf ${Z(b)} m und sinkt dann um ${c} m. Auf welcher Höhe ist es jetzt?`,b-c,`${Z(b)} − ${c} = ${erg(Z(b-c))}. Die Starthöhe brauchst du nicht.`],[`Ein Forscher taucht auf ${Z(b)} m. Seine Kollegin ist dreimal so tief. Auf welcher Höhe ist sie?`,3*b,`3 · ${ZK(b)} = ${erg(Z(3*b))}`],[`Das Wrack liegt auf ${Z(a)} m. Das Tauchboot ist genau auf halber Tiefe. Auf welcher Höhe ist es?`,a/2,`Die Hälfte von ${lang(a)} m sind ${lang(a/2)} m, also ${erg(Z(a/2)+" m")}`]]);
+    return num(T[0],T[1],"m",T[2]);}
+  if(t===1){
+    if(lv===0){const k=pick(["N","Z","Q","Z","Q"]),n=k==="N"?Z(rnd(2,60)):k==="Z"?Z(-rnd(1,60)):pick([Z(vz2()*(rnd(1,90)*2+1)/10+.01*0),BR(vz2()*pick([1,3]),pick([4,5,8]))]);
+      const kk=/,|fr/.test(n)?"Q":n.startsWith("−")?"Z":"N";
+      return mc(`Welcher Zahlbereich ist der <b>kleinste</b>, zu dem ${n} gehört?`,"",ZB[kk],Object.values(ZB),kk==="N"?"Eine Zahl zum Zählen: 0, 1, 2, 3 … → ℕ":kk==="Z"?"Negativ, aber ohne Komma und ohne Bruch → ℤ":"Eine Kommazahl oder ein Bruch → ℚ");}
+    if(lv===1){const g=-rnd(2,30),w=[Z(rnd(2,30)),Z(-(rnd(1,20)*2+1)/10-.02*0+.0),BR(-pick([1,3]),4)],m=pick([0,1]);
+      if(m)return mc("Welche Zahl gehört zu ℤ, aber <b>nicht</b> zu ℕ?","",Z(g),[w[0],Z(-(rnd(1,9)+.5)),w[2]],`${Z(g)} ist eine negative ganze Zahl. ℕ hat keine negativen Zahlen.`);
+      const q=pick([Z(-(rnd(1,20)+.5)),Z(rnd(1,20)+.4),BR(-3,5),BR(1,4)]);return mc("Welche Zahl gehört zu ℚ, aber <b>nicht</b> zu ℤ?","",q,[Z(g),Z(rnd(2,30)),"0"],"Ganze Zahlen haben kein Komma und keinen Rest im Bruch. Nur diese Zahl ist nicht ganz.");}
+    if(rnd(0,1)){const n=pick([2,3,4,5]),k=rnd(2,6),s=vz2(),z=n*k;return mc(`Welcher Zahlbereich ist der <b>kleinste</b>, zu dem ${BR(s*z,n)} gehört?`,"",ZB[s>0?"N":"Z"],Object.values(ZB),`${z} : ${n} = ${k}, also ist die Zahl ${erg(Z(s*k))}. Erst kürzen, dann entscheiden!`);}
+    const A=pick([["Jede ganze Zahl ist auch eine rationale Zahl.",["Jede rationale Zahl ist auch eine ganze Zahl.","Jede ganze Zahl ist auch eine natürliche Zahl.","Null ist eine negative Zahl."],"ℕ liegt in ℤ und ℤ liegt in ℚ. Umgekehrt gilt es nicht."],["−8 gehört zu ℤ und zu ℚ.",["−8 gehört nur zu ℤ.","−8 gehört zu ℕ.","−8 gehört nur zu ℚ."],"Jede ganze Zahl liegt auch in ℚ. Zu ℕ gehört keine negative Zahl."],["Zwischen −1 und 0 liegen rationale Zahlen.",["Zwischen −1 und 0 liegt eine ganze Zahl.","Zwischen −1 und 0 liegt keine Zahl.","Zwischen −1 und 0 liegt eine natürliche Zahl."],"Zum Beispiel −0,5 oder −0,1. Das sind rationale Zahlen."]]);
+    return Object.assign(mc("Welche Aussage stimmt?","",A[0],A[1],A[2]));}
+  if(t===2){
+    if(lv===0){const n=nn(-60,60);return num(`Wie heißt die Gegenzahl von ${Z(n)}?`,-n,"",`Gegenzahl: gleicher Abstand zur Null, andere Seite → ${erg(Z(-n))}`);}
+    if(lv===1){const n=vz2()*(rnd(10,99)/10);return num(pick([`Wie heißt die Gegenzahl von ${Z(n)}?`,`Von welcher Zahl ist ${Z(n)} die Gegenzahl?`]),-n,"",`Nur das Vorzeichen ändert sich → ${erg(Z(-n))}`);}
+    if(rnd(0,1)){const n=rnd(3,45);return num(`Eine Zahl und ihre Gegenzahl liegen auf der Zahlengeraden ${2*n} Einheiten auseinander. Wie heißt die <b>negative</b> der beiden Zahlen?`,-n,"",`Beide sind gleich weit von der Null weg: ${2*n} : 2 = ${n} → ${erg(Z(-n))}`);}
+    const n=vz2()*rnd(11,99)/10;return num(`Wie heißt die Gegenzahl von der Gegenzahl von ${Z(n)}?`,n,"",`${Z(n)} → ${Z(-n)} → ${erg(Z(n))}. Zweimal wechseln bringt dich zurück.`);}
+  if(lv===0){const n=nn(-80,80);return num(`Berechne den Betrag: |${Z(n)}| =`,Math.abs(n),"",`Der Betrag ist der Abstand zur Null. Er ist nie negativ → ${erg(Math.abs(n))}`);}
+  if(lv===1){const n=rnd(11,99)/10;return rnd(0,1)?num(`Berechne: |${Z(-n)}| =`,n,"",`Abstand von ${Z(-n)} zur Null: ${erg(Z(n))}`):num(`Welche <b>negative</b> Zahl hat den Betrag ${Z(n)}?`,-n,"",`Abstand ${Z(n)} auf der linken Seite der Null → ${erg(Z(-n))}`);}
+  const a=nn(-20,20),b=nn(-12,12),p=Math.abs(a)>Math.abs(b)?rnd(0,1):0;return num(`Berechne: |${Z(a)}| ${p?"−":"+"} |${Z(b)}| =`,p?Math.abs(a)-Math.abs(b):Math.abs(a)+Math.abs(b),"",`${Math.abs(a)} ${p?"−":"+"} ${Math.abs(b)} = ${erg(p?Math.abs(a)-Math.abs(b):Math.abs(a)+Math.abs(b))}`);}
+/* 1-2 Zahlengerade – ablesen · antippen · Mitte und Schritte */
+function gerade(lv){if(lv===0){const a=pick([-10,-8,-6]);return{a,b:a+16,st:1,lb:pick([2,4])};}
+  if(lv===1){if(rnd(0,1)){const a=pick([-4,-3,-5]);return{a,b:a+8,st:.5,lb:1};}const a=pick([-2,-1.5]);return{a,b:a+3,st:.1,lb:.5};}
+  return pick([{a:-2,b:2,st:.25,lb:1},{a:-1,b:1,st:.2,lb:1},{a:-6,b:2,st:.4,lb:2},{a:-3,b:-1,st:.1,lb:1},{a:-40,b:40,st:5,lb:20}]);}
+function g1b(lv,i){const t=typ(i,3);
+  if(t<2){const o=gerade(lv),n=Math.round((o.b-o.a)/o.st);let x;do x=rund(o.a+rnd(1,n-1)*o.st);while(Math.abs(x/o.lb-Math.round(x/o.lb))<1e-6||(x>0&&rnd(0,2)));
+    const sch=`Ein Strich weiter bedeutet ${Z(o.st)} weiter.`;
+    if(t===0)return num("Welche Zahl steht bei A?",x,"",`${sch} Von 0 aus nach ${x<0?"links":"rechts"} zählen → ${erg(Z(x))}`,zg(Object.assign({pts:[[x,"A"]]},o)));
+    const br=lv===2&&o.st===.25?BR(x*4/ggT(x*4,4),4/ggT(x*4,4)):Z(x);return tippZ(`Tippe die Stelle an, an der ${br} liegt.`,x,o,`${sch} Negative Zahlen liegen links von der Null.`);}
+  if(lv===0){if(rnd(0,1)){const a=nn(-7,5),k=rnd(3,8),r=pick([1,-1]);return num(`Du startest bei ${Z(a)} und gehst ${k} Einheiten nach ${r>0?"rechts":"links"}. Wo landest du?`,a+r*k,"",`${zg({a:Math.min(a,a+r*k)-3,b:Math.max(a,a+r*k)+3,st:1,lb:1,pf:[[a,a+r*k,null,(r>0?"+":"−")+k]]})}`);}
+    const m=rnd(-6,3),d=rnd(2,5);return num(`Welche Zahl liegt genau in der Mitte zwischen ${Z(m-d)} und ${Z(m+d)}?`,m,"",`Abstand ${2*d}, die Hälfte davon ist ${d}. Von ${Z(m-d)} aus ${d} nach rechts → ${erg(Z(m))}`);}
+  if(lv===1){const a=-rnd(2,9),b=a+rnd(2,6)*2+1;return num(`Welche Zahl liegt genau in der Mitte zwischen ${Z(a)} und ${Z(b)}?`,(a+b)/2,"",`Abstand ${b-a}, die Hälfte ist ${Z((b-a)/2)}. Von ${Z(a)} aus nach rechts → ${erg(Z((a+b)/2))}`);}
+  if(rnd(0,1)){const m=-rnd(3,29)/10,d=rnd(3,15)/10;return num(`Welche Zahl liegt genau in der Mitte zwischen ${Z(rund(m-d))} und ${Z(rund(m+d))}?`,m,"",`Abstand ${Z(2*d)}, die Hälfte ist ${Z(d)} → ${erg(Z(m))}`);}
+  const m=-rnd(1,9),d=rnd(2,8);return num(`${Z(m)} liegt genau in der Mitte zwischen ${Z(m-d)} und einer zweiten Zahl. Wie heißt sie?`,m+d,"",`Von ${Z(m-d)} bis ${Z(m)} sind es ${d}. Also noch einmal ${d} nach rechts → ${erg(Z(m+d))}`);}
+/* 1-3 Vergleichen und ordnen – Zeichen · kleinste/größte · Reihenfolge */
+const SPERR=["-1.25;-1.2;-0.9;0.5","-1.1;-0.8;-0.75;0.25"];
+function vier(lv){let L;do{
+  if(lv===0){const s=new Set();while(s.size<4)s.add(rnd(-20,8));L=[...s].map(x=>[x,Z(x)]);}
+  else if(lv===1){const g=-rnd(1,8),z=rnd(1,8);L=[rund(g-z/10),rund(g-z/100),rund(g-(z*11)/100),rund(g-(z+1)/10)].map(x=>[x,Z(x)]);if(rnd(0,1))L[pick([0,1])]=[rund(-g-.5),Z(rund(-g-.5))];}
+  else{const n=pick([[4,[1,3]],[5,[1,2,3,4]],[2,[1]]]),z=pick(n[1]),g=rnd(0,2),w=-(g+z/n[0]);const k=rund(w+pick([.05,.15,-.05,-.15])),d=rund(-(g+pick([.35,.65,.85])));L=[[rund(w),g?nw("−"+g+fr(z,n[0])):BR(-z,n[0])],[k,Z(k)],[d,Z(d)],(()=>{const m=pick([[1,2],[3,4],[1,4],[2,5]]),s=pick([1,-1]);return[rund(s*m[0]/m[1]),BR(s*m[0],m[1])];})()];}
+  }while(new Set(L.map(l=>l[0])).size<4||SPERR.includes(L.map(l=>l[0]).sort((a,b)=>a-b).join(";")));return L;}
+function g1c(lv,i){const t=typ(i,3),L=vier(lv),S_=L.slice().sort((a,b)=>a[0]-b[0]);
+  if(t===0){let [a,b]=shuffle(L);if(lv&&!rnd(0,4)){const v=-(rnd(1,7)*10+rnd(1,9))/10;[a,b]=lv===1?[[v,Z(v)],[v,Z(v)+"0"]]:shuffle([[-.75,BR(-3,4)],[-.75,"−0,75"]]);}
+    const z=a[0]<b[0]?"&lt;":a[0]>b[0]?">":"=";return Object.assign(mc(`Welches Zeichen passt? &ensp; ${a[1]} &ensp;<span style="border:2px dashed #888;border-radius:6px;padding:0 .5em">?</span>&ensp; ${b[1]}`,"",z,["&lt;",">","="],z==="="?"Beide Zahlen haben denselben Wert.":`Die größere Zahl liegt weiter rechts: ${nw(`${a[1]} ${z} ${b[1]}`)}`),{});}
+  if(t===1){const k=rnd(0,1),r=k?S_[3]:S_[0];return mc(`Welche Zahl ist die <b>${k?"größte":"kleinste"}</b>?`,"",r[1],L.map(l=>l[1]),`Von klein nach groß: ${nw(S_.map(s=>s[1]).join(" &lt; "))}`);}
+  const auf=lv===0||rnd(0,1);return ordne(`Ordne die Zahlen. Beginne mit der <b>${auf?"kleinsten":"größten"}</b>.`,L,auf,"Bei negativen Zahlen gilt: Je größer der Betrag, desto kleiner die Zahl.");}
+/* 1-4 Runden – runden · Welche Zahl gehört dazu? · sinnvoll runden */
+const ru=(x,s)=>{const k=1/s,v=Math.round(rund(Math.abs(x)*k)+1e-9)/k;return rund(Math.sign(x)*v);};
+const STN={10:"Zehner",100:"Hunderter",1:"Ganze",.1:"Zehntel",.01:"Hundertstel"};
+function g1d(lv,i){const t=typ(i,3);
+  if(t===0){let s,x;if(lv===0){s=pick([1,10,1]);x=s===1?-rnd(11,149)/10:-rnd(12,299);}else if(lv===1){s=pick([.1,.1,100]);x=s===.1?-rnd(101,1999)/100:-rnd(1050,9950);}else{s=pick([.1,.01,.1]);x=s===.1?-(rnd(1,20)+pick([.95,.96,.97,.98,.04,.45])):-(rnd(1,20)+pick([.996,.995,.604,.299,.897]));}
+    x=rund(x);if(Number.isInteger(rund(x/s)))x=rund(x-3*s/10);const v=ru(x,s),st=s<1?Z(v)+(Number.isInteger(v)?","+"0".repeat(s===.1?1:2):(s===.01&&Number.isInteger(rund(v*10))?"0":"")):Z(v);
+    return num(`Runde ${Z(x)} auf ${STN[s]}.`,v,"",`Den Betrag runden: ${lang(x)} ≈ ${st.replace("−","")}. Dann das Minus wieder davor → ${erg(st)}`);}
+  if(t===1){if(lv===2){const n=rnd(2,40),k=rnd(0,1);return k?num(`Gesucht ist die <b>größte</b> Zahl mit einer Nachkommastelle, die auf Ganze gerundet ${Z(-n)} ergibt.`,-(n-.5),"",`Der Betrag muss ab ${Z(n-.5)} aufgerundet werden. Am nächsten an der Null liegt ${erg(Z(-(n-.5)))}`):num(`Gesucht ist die <b>kleinste</b> Zahl mit einer Nachkommastelle, die auf Ganze gerundet ${Z(-n)} ergibt.`,-(n+.4),"",`Der Betrag darf höchstens ${Z(n+.4)} sein, sonst wird aufgerundet → ${erg(Z(-(n+.4)))}`);}
+    const s=lv?.1:1,n=-rnd(2,30)*(lv?.1:1),r=rund(n+pick([.4,.3,-.4,-.3,.2,-.2])*s),w=[rund(n+.6*s),rund(n-.6*s),rund(n-.9*s)];return mc(`Welche Zahl ergibt auf ${STN[s]} gerundet ${Z(rund(n))}?`,"",Z(r),w.map(Z),`${Z(r)} liegt am nächsten an ${Z(rund(n))}.`);}
+  if(lv===2){const s=rnd(4,12)*10+pick([1,2,3]),p=pick([4,6,8]),b=Math.ceil(s/p);return num(`${s} Gäste wollen die Station besuchen. In ein Tauchboot passen ${p} Gäste. Wie viele Fahrten sind nötig?`,b,"",`${s} : ${p} geht nicht auf. ${b-1} Fahrten reichen nicht, denn ${b-1} · ${p} = ${(b-1)*p}. Hier immer aufrunden → ${erg(b)}`);}
+  const T=[()=>{const x=-(rnd(200,990)/100+.001*rnd(1,9));return["Ein Thermometer misst "+Z(rund(x))+" °C. Welche Angabe passt in den Wetterbericht?",Z(ru(x,1))+" °C",[Z(ru(x,.01))+" °C",Z(ru(x,10)||-10)+" °C",Z(-ru(x,1))+" °C"],"Im Wetterbericht reichen ganze Grad."];},
+    ()=>{const x=-(rnd(1000,9800)/100+.003);return["Ein Rechner zeigt den Kontostand "+Z(rund(x))+" €. Wie rundest du sinnvoll?",geld(ru(x,.01)),[geld(ru(x,10)),Z(rund(x))+"0 €",geld(-ru(x,.01))],"Geldbeträge rundet man auf Cent, also auf zwei Nachkommastellen."];},
+    ()=>{const x=-(rnd(1201,9890)+.37);if(!lv)return T[0]();return["Ein Tiefseegraben ist bei "+Z(rund(x))+" m am tiefsten. Welche Angabe passt in ein Kinderbuch?","etwa "+Z(ru(x,100))+" m",["etwa "+Z(ru(x,.1))+" m","etwa "+Z(-ru(x,100))+" m","etwa "+Z(ru(x,1))+" m"],"Für einen Eindruck reicht die Angabe auf Hunderter."];}];
+  const a=pick(T)();return mc(a[0],"",a[1],a[2],a[3]);}
+
+/* ================= Level 2: Koordinatensystem ================= */
+const halb=()=>rnd(-9,9)/2;
+function pzuf(lv){let x,y;do{x=lv?halb():rnd(-5,5);y=lv?halb():rnd(-5,5);}while((x===0&&y===0)||(lv&&Number.isInteger(x)&&Number.isInteger(y)));return[x,y];}
+/* 2-1 ablesen · Quadrant · zuordnen */
+function g2a(lv,i){const t=typ(i,3);
+  if(t===0){const [x,y]=pzuf(lv);if(lv===2){let dx,dy;do{dx=nn(-4,4);dy=nn(-4,4);}while(Math.abs(x+dx)>8||Math.abs(y+dy)>8);return mehr(`Gehe von A aus ${Math.abs(dx)} nach ${dx<0?"links":"rechts"} und ${Math.abs(dy)} nach ${dy<0?"unten":"oben"}. Wie heißt der neue Punkt B?`,["B( ",{s:x+dx,w:3.6}," | ",{s:y+dy,w:3.6}," )"],PT(x+dx,y+dy,"B"),`A liegt bei ${PT(x,y)}. x: ${Z(x)}${plus(dx)} = ${Z(x+dx)}, y: ${Z(y)}${plus(dy)} = ${Z(y+dy)}`,ks({pts:[[x,y,"A"]]}));}
+    return mehr("Welche Koordinaten hat der Punkt A?",["A( ",{s:x,w:3.6}," | ",{s:y,w:3.6}," )"],PT(x,y,"A"),`Zuerst x: ${x===0?"weder links noch rechts":Z(Math.abs(x))+" nach "+(x<0?"links":"rechts")}. Dann y: ${y===0?"weder oben noch unten":Z(Math.abs(y))+" nach "+(y<0?"unten":"oben")}.`,ks({pts:[[x,y,"A"]]}));}
+  if(t===1){const QN=["I. Quadrant","II. Quadrant","III. Quadrant","IV. Quadrant"];
+    if(lv===2){const k=rnd(0,3),s=[["x > 0","y > 0"],["x &lt; 0","y > 0"],["x &lt; 0","y &lt; 0"],["x > 0","y &lt; 0"]][k],T=pick([0,1]);if(T)return mc(`Für einen Punkt P(x | y) gilt ${nw(s[0])} und ${nw(s[1])}. Wo liegt er?`,"",QN[k],QN,"Vorzeichen: I (+|+), II (−|+), III (−|−), IV (+|−)");
+      const m=pick([["Beide Koordinaten haben dasselbe Vorzeichen.","im I. oder III. Quadranten",["im II. oder IV. Quadranten","nur im I. Quadranten","nur auf den Achsen"]],["Die Koordinaten haben verschiedene Vorzeichen.","im II. oder IV. Quadranten",["im I. oder III. Quadranten","nur im II. Quadranten","nur auf den Achsen"]],["Die x-Koordinate ist 0.","auf der y-Achse",["auf der x-Achse","im I. Quadranten","im III. Quadranten"]],["Die y-Koordinate ist 0.","auf der x-Achse",["auf der y-Achse","im II. Quadranten","im IV. Quadranten"]]]);return mc(m[0]+" Wo liegt der Punkt?","",m[1],m[2],"Vorzeichen: I (+|+), II (−|+), III (−|−), IV (+|−). Ist x = 0, liegt der Punkt auf der y-Achse, ist y = 0, auf der x-Achse.");}
+    let x=nn(-9,9)*(lv?1.5:1),y=nn(-9,9)*(lv?.5:1);if(lv&&!rnd(0,2)){if(rnd(0,1))x=0;else y=0;const r=x===0?"auf der y-Achse":"auf der x-Achse";return mc(`Wo liegt der Punkt ${PT(x,y,"P")}?`,"",r,["auf der x-Achse","auf der y-Achse",pick(QN),pick(QN)],x===0?"x = 0: nicht nach links oder rechts → y-Achse":"y = 0: nicht nach oben oder unten → x-Achse");}
+    const k=x>0?(y>0?0:3):(y>0?1:2);return mc(`In welchem Quadranten liegt ${PT(x,y,"P")}?`,"",QN[k],QN,`x ist ${x<0?"negativ → links":"positiv → rechts"}, y ist ${y<0?"negativ → unten":"positiv → oben"}`);}
+  let x,y;do{x=lv?halb():nn(-4,4);y=lv?halb():nn(-4,4);}while(!x||!y||Math.abs(x)===Math.abs(y)||Math.abs(x)>4||Math.abs(y)>4);const P=shuffle([[x,y],[y,x],[-x,y],[x,-y]]),N="ABCD",k=P.findIndex(p=>p[0]===x&&p[1]===y);
+  return mc(`Welcher Punkt hat die Koordinaten ${PT(x,y)}?`,ks({pts:P.map((p,j)=>[p[0],p[1],N[j]])}),"Punkt "+N[k],[..."ABCD"].map(n=>"Punkt "+n),`Zuerst ${Z(Math.abs(x))} nach ${x<0?"links":"rechts"}, dann ${Z(Math.abs(y))} nach ${y<0?"unten":"oben"}.`);}
+/* 2-2 einzeichnen · Figur ergänzen · mit Koordinaten rechnen */
+function g2b(lv,i){const t=typ(i,3);
+  if(t===0){const [x,y]=pzuf(Math.min(lv,1));if(lv===2){const a=nn(-3,3),b=nn(-3,3);let dx,dy;do{dx=nn(-8,8)/2;dy=nn(-8,8)/2;}while(Math.abs(a+dx)>5||Math.abs(b+dy)>5);return tippP(`Punkt P liegt ${Z(Math.abs(dx))} ${dx<0?"links":"rechts"} und ${Z(Math.abs(dy))} ${dy<0?"unter":"über"} ${PT(a,b,"A")}. Tippe ihn an.`,a+dx,b+dy,`x: ${Z(a)}${plus(dx)} = ${Z(a+dx)}, y: ${Z(b)}${plus(dy)} = ${Z(b+dy)}`,{st:.5});}
+    return tippP(`Tippe den Punkt ${PT(x,y,"P")} an.`,x,y,`Vom Ursprung ${x===0?"nicht zur Seite":Z(Math.abs(x))+" nach "+(x<0?"links":"rechts")}, dann ${y===0?"nicht nach oben oder unten":Z(Math.abs(y))+" nach "+(y<0?"unten":"oben")}.`,{st:lv?.5:1});}
+  if(t===1){let P,n;do{const a=rnd(-5,1),b=rnd(-5,1);
+      if(lv===0){const w=rnd(3,6),h=rnd(2,5);n=w===h?"Quadrat":"Rechteck";P=[[a,b],[a+w,b],[a+w,b+h],[a,b+h]];}
+      else if(lv===1){const w=rnd(3,6),h=rnd(2,5),v=nn(-3,3);n="Parallelogramm";P=[[a,b],[a+w,b],[a+w+v,b+h],[a+v,b+h]];}
+      else{const u=rnd(1,4),v=nn(-3,3);if(rnd(0,1)){n="Quadrat";P=[[a,b],[a+u,b+v],[a+u-v,b+v+u],[a-v,b+u]];}else{const c=nn(-3,3),d=rnd(2,4);n="Parallelogramm";P=[[a,b],[a+u,b+v],[a+u+c,b+v+d],[a+c,b+d]];if(u*d-v*c<4)P=[[9,9]];}}
+    }while(P.some(p=>Math.abs(p[0])>5||Math.abs(p[1])>5)||P.length<4);
+    const k=lv?pick([2,3]):rnd(0,3),N="ABCD",weg=[1,2,3].map(j=>P[(k+j)%4]);
+    return tippP(`A, B, C und D sind die Ecken eines ${n}s. Ecke ${N[k]} fehlt. Tippe sie an.`.replace("Quadrats","Quadrats"),P[k][0],P[k][1],`Gegenüberliegende Seiten sind parallel und gleich lang. Zähle die Kästchen der gegenüberliegenden Seite ab.<div class="fig">${ks({poly:P,pts:P.map((p,j)=>[p[0],p[1],N[j],j===k?"#2E7D32":null])})}</div>`,{weg,pts:P.map((p,j)=>[p[0],p[1],N[j]]).filter((_,j)=>j!==k)},N[k]);}
+  const a=-rnd(1,9),b=rnd(1,8),c=nn(-7,7);
+  if(lv===0){const w=rnd(0,1);return num(`Wie lang ist die Strecke von ${w?PT(a,c,"A"):PT(c,a,"A")} bis ${w?PT(b,c,"B"):PT(c,b,"B")}?`,b-a,"LE",`${w?"Waagerecht":"Senkrecht"}: von ${Z(a)} bis 0 sind es ${-a}, von 0 bis ${b} noch ${b} → ${-a} + ${b} = ${erg(b-a)} Längeneinheiten (LE)`);}
+  if(lv===1){const h=rnd(2,7),x=a,y=c-h;return mehr(`Ein Rechteck hat die Ecken ${PT(x,y,"A")}, ${PT(b,y,"B")} und ${PT(b,y+h,"C")}. Wie heißt die Ecke D?`,["D( ",{s:x,w:3.6}," | ",{s:y+h,w:3.6}," )"],PT(x,y+h,"D"),"D liegt genau über A (gleiches x) und auf gleicher Höhe wie C (gleiches y).");}
+  const h=rnd(3,8),y=-rnd(1,h-1);return num(`Ein Rechteck hat die Ecken ${PT(a,y,"A")}, ${PT(b,y,"B")}, ${PT(b,y+h,"C")} und ${PT(a,y+h,"D")}. Wie groß ist sein Flächeninhalt?`,(b-a)*h,"FE",`Breite: von ${Z(a)} bis ${b} → ${b-a}. Höhe: von ${Z(y)} bis ${y+h} → ${h}. ${b-a} · ${h} = ${erg((b-a)*h)} Flächeneinheiten (FE)`);}
+/* 2-3 Spiegeln (LH 1 und LH 2) – Koordinaten · antippen · Welche Spiegelung? */
+const SPI={x:["an der x-Achse",(x,y)=>[x,-y],"x bleibt, y wird zur Gegenzahl."],y:["an der y-Achse",(x,y)=>[-x,y],"y bleibt, x wird zur Gegenzahl."],o:["am Ursprung",(x,y)=>[-x,-y],"Beide Koordinaten werden zur Gegenzahl."]};
+function g2c(lv,i){const t=typ(i,3),k=pick(lv===2?["x","y","o","o"]:["x","y"]),s=SPI[k];
+  if(t===0){const f=lv?.1:1,x=rund(nn(lv?-95:-5,lv?95:5)*f),y=rund(nn(lv?-95:-5,lv?95:5)*f);
+    if(lv===2&&rnd(0,1)){const k2=pick(["x","y"]),a=s[1](x,y),b=SPI[k2][1](...a);return mehr(`${PT(x,y,"P")} wird zuerst ${s[0]} und danach ${SPI[k2][0]} gespiegelt. Wo liegt der Punkt am Ende?`,["P′( ",{s:b[0],w:3.8}," | ",{s:b[1],w:3.8}," )"],PT(b[0],b[1],"P′"),`${PT(x,y)} → ${PT(...a)} → ${erg(PT(...b))}`);}
+    const p=s[1](x,y);return mehr(`Spiegele ${PT(x,y,"P")} ${s[0]}.`,["P′( ",{s:p[0],w:3.8}," | ",{s:p[1],w:3.8}," )"],PT(p[0],p[1],"P′"),`${s[0][0].toUpperCase()+s[0].slice(1)}: ${s[2]}`,lv?"":ks({pts:[[x,y,"P"]]}));}
+  if(t===1){let x,y;do{x=lv?halb():rnd(-5,5);y=lv?halb():rnd(-5,5);}while(!x||!y);const p=s[1](x,y);return tippP(`Spiegele P ${s[0]}. Tippe den Bildpunkt P′ an.`,p[0],p[1],s[2]+` ${PT(x,y,"P")} → ${PT(p[0],p[1],"P′")}`,{st:lv?.5:1,pts:[[x,y,"P"]]},"P′");}
+  const x=nn(-9,9),y=nn(-9,9),art=pick(lv===2?["x","y","o"]:lv?["x","y","o","v"]:["x","y","v"]);let p=art==="v"?[x+pick([2,3,-2]),y]:SPI[art][1](x,y);if(art==="v"&&Math.abs(p[0])===Math.abs(x))p=[x+5,y];const al=[SPI.x[0],SPI.y[0],SPI.o[0],"Das ist keine Spiegelung an Achse oder Ursprung."];
+  return mc(`${PT(x,y,"P")} → ${PT(p[0],p[1],"P′")}. Woran wurde gespiegelt?`,"",art==="v"?al[3]:SPI[art][0],al,art==="v"?"Beim Spiegeln ändern sich nur Vorzeichen, nie die Beträge.":SPI[art][2]);}
+
+/* ================= Level 3: Addition und Subtraktion ================= */
+/* beide Wege zeigen: Weg A Pfeile, Weg B umschreiben */
+const add2=(a,b,o)=>nw(`${ZK(a)} ${o} ${ZK(b)}`);
+function wege(a,b,o){const d=o==="+"?b:-b,e=rund(a+d);let s=`Umschreiben: ${add2(a,b,o)} = ${nw(Z(a)+plus(d))} = ${erg(Z(e))}`;
+  if(Number.isInteger(a)&&Number.isInteger(b)&&Math.abs(a)<=12&&Math.abs(e)<=14&&d)s+=`<div class="fig">${zg({a:Math.min(a,e,0)-1,b:Math.max(a,e,0)+1,st:1,lb:Math.max(a,e,0)-Math.min(a,e,0)>14?2:1,pf:[[a,e,null,(d>0?"+":"−")+lang(d)]]})}</div>`;return s;}
+/* 3-1 rechnen · umschreiben · Pfeilbild */
+function g3a(lv,i){const t=typ(i,3);
+  if(t===0){if(lv===2){const a=nn(-30,30),b=nn(-25,25),c=nn(-25,25),o1=pick(["+","−"]),o2=pick(["+","−"]),d=o1==="+"?b:-b,e=o2==="+"?c:-c,s=a+d+e;return num(`Berechne: ${nw(`${ZK(a)} ${o1} ${ZK(b)} ${o2} ${ZK(c)}`)}`,s,"",`Umschreiben: ${nw(Z(a)+plus(d)+plus(e))}<br>= ${nw(Z(a+d)+plus(e))} = ${erg(Z(s))}`);}
+    const m=lv?60:9,a=nn(-m,m),b=lv?nn(-m,m):-rnd(1,9)*(rnd(0,3)?1:-1),o=pick(["+","−"]);if(a>0&&b>0&&o==="+")return g3a(lv,1e9*0+i);return num(`Berechne: ${add2(a,b,o)}`,o==="+"?a+b:a-b,"",wege(a,b,o));}
+  if(t===1){const m=lv?30:9;if(lv===2){const a=nn(-20,20),b=-rnd(2,20),c=nn(-20,20),d=-b,e=-c;const r=nw(Z(a)+plus(d)+plus(e));return mc(`Welche Schreibweise ohne Klammern passt zu ${nw(`${ZK(a)} − ${ZK(b)} − ${ZK(c)}`)}?`,"",r,[nw(Z(a)+plus(-d)+plus(e)),nw(Z(a)+plus(d)+plus(-e)),nw(Z(-a)+plus(d)+plus(e))],"Aus − (− wird +. Aus − (+ wird −.");}
+    let a,b;do{a=nn(-m,m);b=-rnd(1,m);}while(Math.abs(a)===Math.abs(b));const o=pick(["+","−"]),d=o==="+"?b:-b;return mc(`Welche Rechnung ohne Klammern passt zu ${nw(`${lv?ZK(a):"("+(a<0?"":"+")+Z(a)+")"} ${o} (${Z(b)})`)}?`,"",nw(Z(a)+plus(d)),[nw(Z(a)+plus(-d)),nw(Z(-a)+plus(d)),nw(Z(-a)+plus(-d))],o==="+"?"Aus + (− wird −.":"Aus − (− wird +.");}
+  if(lv<2){const a=nn(-8,7),d=nn(-9,9);if(Math.abs(a+d)>10||Math.abs(d)<2)return g3a(lv,i);const e=a+d,o=lv?pick(["+","−"]):"+",b=o==="+"?d:-d,R=nw(`${ZK(a)} ${o} ${ZK(b)} = ${Z(e)}`);
+    return mc("Welche Rechnung zeigt der Pfeil?",zg({a:Math.min(a,e,0)-2,b:Math.max(a,e,0)+2,st:1,lb:1,pf:[[a,e]]}),R,[nw(`${ZK(e)} ${o} ${ZK(b)} = ${Z(a)}`),nw(`${ZK(a)} ${o} ${ZK(-b)} = ${Z(e)}`),nw(`${ZK(-a)} ${o} ${ZK(b)} = ${Z(e)}`)],`Start bei ${Z(a)}, dann ${Math.abs(d)} nach ${d<0?"links":"rechts"}, Ziel ${Z(e)}.`);}
+  let a,d,e;do{a=nn(-7,6);d=nn(-7,7);e=nn(-7,7);}while(d*e>0||Math.abs(d)<2||Math.abs(e)<2||Math.abs(a+d)>9||Math.abs(a+d+e)>9||a+d+e===a);const b=-d,s=a+d+e;return mc("Welche Rechnung zeigen die beiden Pfeile?",zg({a:Math.min(a,a+d,s,0)-1,b:Math.max(a,a+d,s,0)+1,st:1,lb:1,pf:[[a,a+d],[a+d,s]]}),nw(`${ZK(a)} − ${ZK(b)} + ${ZK(e)} = ${Z(s)}`),[nw(`${ZK(a)} + ${ZK(b)} + ${ZK(e)} = ${Z(s)}`),nw(`${ZK(a)} − ${ZK(b)} − ${ZK(e)} = ${Z(s)}`),nw(`${ZK(s)} − ${ZK(b)} + ${ZK(e)} = ${Z(a)}`)],`Start ${Z(a)}, unterer Pfeil ${d>0?"+":"−"}${Math.abs(d)}, oberer Pfeil ${e>0?"+":"−"}${Math.abs(e)}, Ziel ${Z(s)}. Achtung: − ${ZK(b)} bedeutet ${d>0?"+":"−"} ${Math.abs(d)}.`);}
+/* 3-2 Temperatur und Geld (5 Aufgaben) */
+function g3b(lv,i){const N1=pick(NAMEN);
+  if(lv===0){const a=-rnd(2,12),b=rnd(3,19),t=typ(i,6);return [
+    ()=>num(`Am Morgen sind es ${Z(a)} °C. Bis zum Mittag steigt die Temperatur um ${b} Grad. Wie warm ist es dann?`,a+b,"°C",`${Z(a)} + ${b} = ${erg(Z(a+b)+" °C")}`),
+    ()=>num(`Am Abend sind es ${b-4} °C. In der Nacht fällt die Temperatur um ${b+2} Grad. Wie kalt wird es?`,-6,"°C",`${b-4} − ${b+2} = ${erg("−6 °C")}`),
+    ()=>{const g=rnd(5,25),k=g+rnd(2,20);return num(`${N1} hat ${g} € und kauft ein Spiel für ${k} €. Den Rest leiht die Oma. Wie ist der Kontostand jetzt?`,g-k,"€",`${g} € − ${k} € = ${erg(geld(g-k))}`);},
+    ()=>num(`${N1} hat ${-a*2} € Schulden und bekommt ${b+5} € geschenkt. Wie ist der Kontostand?`,2*a+b+5,"€",`${Z(2*a)} € + ${b+5} € = ${erg(geld(2*a+b+5))}`),
+    ()=>num(`${N1} hat schon ${-a} € Schulden und leiht sich noch ${b} €. Wie ist der Kontostand?`,a-b,"€",`${Z(a)} € − ${b} € = ${erg(geld(a-b))}`),
+    ()=>{const c=rnd(2,9);return num(`Im Kühlfach sind es ${Z(-c)} °C. Es wird noch um ${b} Grad kälter. Welche Temperatur zeigt das Thermometer?`,-c-b,"°C",`${Z(-c)} − ${b} = ${erg(Z(-c-b)+" °C")}`);}][t]();}
+  if(lv===1){const a=-rnd(15,60),b=rnd(10,90),c=rnd(5,40),t=typ(i,5);return [
+    ()=>num(`Kontostand ${geld(a)}. Zuerst werden ${b} € eingezahlt, dann ${c} € abgebucht. Wie ist der neue Kontostand?`,a+b-c,"€",`${Z(a)} + ${b} − ${c} = ${erg(geld(a+b-c))}`),
+    ()=>num(`Das Tauchboot ist auf ${Z(a*10)} m. Es steigt um ${b} m und sinkt dann um ${c*2} m. Auf welcher Höhe ist es?`,a*10+b-2*c,"m",`${Z(a*10)} + ${b} − ${2*c} = ${erg(Z(a*10+b-2*c)+" m")}`),
+    ()=>{const x=rnd(3,12),y=rnd(5,14),z=rnd(3,9);return num(`Mittags sind es ${x} °C. Bis zum Abend fällt die Temperatur um ${y} Grad, in der Nacht um weitere ${z} Grad. Wie kalt ist es?`,x-y-z,"°C",`${x} − ${y} − ${z} = ${erg(Z(x-y-z)+" °C")}`);},
+    ()=>{const p=rnd(12,48)+.5;return num(`${N1} hat ${geld(rund(a+.5))} auf dem Konto. Oma überweist ${geld(p)}. Wie ist der Kontostand?`,a+.5+p,"€",`${Z(a+.5)} + ${Z(p)} = ${erg(geld(a+.5+p))}`);},
+    ()=>num(`Von ${N1}s ${-a} € Schulden werden ${Math.min(-a-3,c)} € erlassen. Wie ist der Kontostand?`,a+Math.min(-a-3,c),"€",`Schulden wegnehmen heißt: ${Z(a)} − (−${Math.min(-a-3,c)}) = ${Z(a)} + ${Math.min(-a-3,c)} = ${erg(geld(a+Math.min(-a-3,c)))}`)][t]();}
+  const t=typ(i,5);return [
+    ()=>{const e=-rnd(5,30),b=rnd(30,80),c=rnd(12,45);return num(`Nach einer Einzahlung von ${b} € und einer Abbuchung von ${c} € steht das Konto bei ${geld(e)}. Wie war der Kontostand vorher?`,e-b+c,"€",`Rückwärts: ${Z(e)} + ${c} − ${b} = ${erg(geld(e+c-b))}`);},
+    ()=>{const a=-rnd(8,25),b=rnd(3,15);return num(`Um 6 Uhr sind es ${Z(a)} °C. Jede Stunde wird es um 3 Grad wärmer. Wie warm ist es um ${6+b>18?18:6+b} Uhr?`,a+3*(6+b>18?12:b),"°C",`${6+b>18?12:b} Stunden · 3 Grad = ${3*(6+b>18?12:b)} Grad → ${Z(a)} + ${3*(6+b>18?12:b)} = ${erg(Z(a+3*(6+b>18?12:b))+" °C")}`);},
+    ()=>{const a=rnd(10,40),b=rnd(15,60),c=rnd(5,30);return num(`Mia hat ${a} € Guthaben, Ben hat ${b} € Schulden, Tom hat ${c} € Schulden. Sie legen alles zusammen. Wie ist der gemeinsame Kontostand?`,a-b-c,"€",`${a} + (−${b}) + (−${c}) = ${a} − ${b} − ${c} = ${erg(geld(a-b-c))}`);},
+    ()=>{const s=-rnd(20,60)*10,z=-rnd(3,12)*10,h=rnd(2,5)*10;return num(`Ein Tauchboot startet auf ${Z(s)} m, sinkt um ${h} m und soll dann auf ${Z(z)} m. Um wie viele Meter muss es steigen?`,z-(s-h),"m",`Tiefste Stelle: ${Z(s)} − ${h} = ${Z(s-h)} m. Bis ${Z(z)} m sind es ${erg(lang(z-s+h)+" m")}`);},
+    ()=>{const a=-rnd(11,49)/10*5,b=rnd(21,89)/2;return num(`Das Konto steht bei ${geld(rund(a))}. Nach dem Taschengeld sind ${geld(b)} darauf. Wie viel Taschengeld gab es?`,b-rund(a),"€",`Von ${Z(rund(a))} bis 0 und weiter bis ${Z(b)}: ${lang(rund(a))} + ${Z(b)} = ${erg(geld(b-rund(a)))}`);}][t]();}
+/* 3-3 Kommazahlen und Brüche (LH 1 und LH 2) */
+function g3c(lv,i){const t=typ(i,3);
+  if(t===0){const s=lv===2?100:10,m=lv?99:49;let a,b;do{a=nn(-m,m)/10;b=nn(-m*(s/10),m*(s/10))/s;}while(Number.isInteger(a)||Number.isInteger(b)||(a>0&&b>0));const o=pick(["+","−"]);const d=o==="+"?b:-b;return num(`Berechne: ${add2(rund(a),rund(b),o)}`,rund(a+d),"",wege(rund(a),rund(b),o));}
+  if(t===1){let n,m,a,b;if(lv<2){n=m=pick([5,7,8,9,10]);a=nn(-n+1,n-1);b=nn(-n+1,n-1);}else{[n,m]=pick([[2,4],[4,8],[3,6],[5,10],[2,6],[2,3],[3,4]]);a=nn(-n+1,n-1);b=nn(-m+1,m-1);}
+    if(lv===0&&a>0)a=-a;if(ggT(a,n)>1||ggT(b,m)>1)return g3c(lv,i);const o=lv?pick(["+","−"]):"+",d=o==="+"?b:-b,H=n*m/ggT(n,m),za=a*H/n,zb=d*H/m;if(za+zb===0)return g3c(lv,i);
+    const g=ggT(za+zb,H);return bruchA(`Berechne: ${nw(`${BK(a,n)} ${o} ${BK(b,m)}`)}`,za+zb,H,`${n===m?"Gleiche Nenner":"Gleichnamig machen, Nenner "+H}: Zähler ${Z(za)}${plus(zb)} = ${Z(za+zb)} → ${BR(za+zb,H)}${g>1?" = "+((za+zb)%H?BR((za+zb)/g,H/g):Z((za+zb)/H)):""}`);}
+  let a,b;do{a=nn(-89,89)/10;b=nn(-89,89)/10;}while(Math.abs(Math.abs(a)-Math.abs(b))<.3||(a>0&&b>0));const o=lv?pick(["+","−"]):"+",d=o==="+"?b:-b,e=rund(a+d),W=[-e,rund(a-d),rund(d-a)].filter(x=>x!==e);
+  if(lv===2){const c=nn(-59,59)/10;return num(`Rechne geschickt: ${nw(`${ZK(a)} ${o} ${ZK(b)} + ${ZK(rund(-a+c))}`)}`,rund(d+c),"",`Umschreiben: ${nw(Z(a)+plus(d)+plus(rund(-a+c)))}. Zuerst ${nw(Z(a)+plus(rund(c-a)))} = ${Z(c)}, dann ${nw(Z(c)+plus(d))} = ${erg(Z(rund(c+d)))}`);}
+  return mc(`Welches Ergebnis stimmt? &ensp; ${add2(rund(a),rund(b),o)}`,"",Z(e),W.map(x=>Z(rund(x))).concat([Z(rund(e+1))]),wege(rund(a),rund(b),o));}
+/* 3-4 Fehlende Zahl – Platzhalter vorn/hinten · Unterschied */
+const KA='<span class="ka">?</span>';
+function g3d(lv,i){const t=typ(i,3),m=lv?40:10,f=lv===2?.1:1,r=()=>rund(nn(-m*(lv===2?2:1),m*(lv===2?2:1))*f);
+  if(t===0){const a=r(),x=r(),o=lv===2?pick(["+","−"]):"+",e=rund(o==="+"?a+x:a-x);return num(`Welche Zahl fehlt? &ensp; ${nw(`${Z(a)} ${o} ${KA} = ${Z(e)}`)}`,x,"",o==="+"?`Von ${Z(a)} bis ${Z(e)} gehst du ${lang(x)} nach ${x<0?"links":"rechts"} → ${erg(Z(x))}. Probe: ${nw(`${Z(a)} + ${ZK(x)} = ${Z(e)}`)}`:`Von ${Z(a)} bis ${Z(e)} gehst du ${lang(x)} nach ${x<0?"rechts":"links"}. ${x<0?"Nach rechts beim Subtrahieren heißt: eine negative Zahl abziehen.":""} → ${erg(Z(x))}. Probe: ${nw(`${Z(a)} − ${ZK(x)} = ${Z(e)}`)}`);}
+  if(t===1){const b=lv?r():rnd(1,10),x=r(),o=lv?pick(["+","−"]):pick(["+","−"]),e=rund(o==="+"?x+b:x-b);return num(`Welche Zahl fehlt? &ensp; ${nw(`${KA} ${o} ${ZK(b)} = ${Z(e)}`)}`,x,"",`Denke rückwärts: ${nw(`${Z(e)} ${o==="+"?"−":"+"} ${ZK(b)}`)} = ${erg(Z(x))}. Probe: ${nw(`${ZK(x)} ${o} ${ZK(b)} = ${Z(e)}`)}`);}
+  if(lv===0){const a=-rnd(1,15),b=rnd(1,20);return num(`Wie groß ist der Unterschied zwischen ${Z(a)} °C und ${b} °C?`,b-a,"Grad",`Bis null sind es ${-a} Grad, dann noch ${b} Grad: ${erg(b-a)} Grad`);}
+  if(lv===1){const a=-rnd(12,40),b=-rnd(1,11);return num(`Wie groß ist der Unterschied zwischen ${Z(a)} °C und ${Z(b)} °C?`,b-a,"Grad",`Beide Zahlen sind negativ: ${-a} − ${-b} = ${erg(b-a)} Grad`);}
+  const a=-rnd(21,199)/10,d=rnd(15,250)/10,h=rnd(0,1);return num(`Zwei Temperaturen liegen ${Z(d)} Grad auseinander. Die ${h?"kältere":"wärmere"} ist ${Z(a)} °C. Wie heißt die andere?`,h?a+d:a-d,"°C",`${Z(a)} ${h?"+":"−"} ${Z(d)} = ${erg(Z(rund(h?a+d:a-d))+" °C")}`);}
+
+/* ================= Level 4: Multiplikation, Division, Potenzen ================= */
+const VZT="Gleiche Vorzeichen → plus. Verschiedene Vorzeichen → minus.";
+/* 4-1 Vorzeichen · 1 × 1 · Reihe und Rückwärtsrechnen */
+function g4a(lv,i){const t=typ(i,3);
+  if(t===0){const k=[2,3,rnd(4,6)][lv],o=lv===0&&rnd(0,1)?" : ":" · ";let A=Array.from({length:k},()=>nn(-9,9));if(o===" : ")A=[A[0]*A[1],A[1]];const nul=lv&&!rnd(0,5);if(nul)A[rnd(1,k-1)]=0;const n=A.filter(x=>x<0).length,r=nul?"null":n%2?"negativ":"positiv";
+    return mc(`Ist das Ergebnis positiv, negativ oder null? &ensp; ${nw(A.map(ZK).join(o))}`,"",r,["positiv","negativ","null"],nul?"Ein Faktor ist 0, also ist das Ergebnis 0.":lv?`${n} negative${n===1?"r Faktor":" Faktoren"}: ${n%2?"ungerade Anzahl → negativ":"gerade Anzahl → positiv"}`:VZT);}
+  if(t===1){if(lv===2){const a=nn(-6,6),b=nn(-5,5),c=-rnd(2,5);return num(`Berechne: ${nw([a,b,c].map(ZK).join(" · "))}`,a*b*c,"",`${nw(ZK(a)+" · "+ZK(b))} = ${Z(a*b)}, dann ${nw(ZK(a*b)+" · "+ZK(c))} = ${erg(Z(a*b*c))}`);}
+    let a=nn(-10,10),b=nn(-10,10);if(a>0&&b>0)a=-a;if(Math.abs(a)<2||Math.abs(b)<2)return g4a(lv,i);if(lv&&rnd(0,1))return num(`Berechne: ${nw(`${ZK(a*b)} : ${ZK(b)}`)}`,a,"",`${VZT} ${Math.abs(a*b)} : ${Math.abs(b)} = ${Math.abs(a)} → ${erg(Z(a))}`);return num(`Berechne: ${nw(`${ZK(a)} · ${ZK(b)}`)}`,a*b,"",`${VZT} ${Math.abs(a)} · ${Math.abs(b)} = ${Math.abs(a*b)} → ${erg(Z(a*b))}`);}
+  if(lv===0){const b=-rnd(2,9),L=[2,1,0].map(k=>nw(`${k} · (${Z(b)}) = ${Z(k*b)||0}`)),k=pick([-1,-2]);return num(`Setze die Reihe fort: ${L.join(", &ensp;")}${k===-2?", &ensp;"+nw(`(−1) · (${Z(b)}) = ${-b}`):""}, &ensp;${nw(`(${Z(k)}) · (${Z(b)}) =`)}`,k*b,"",`In jedem Schritt kommen ${-b} dazu → ${erg(k*b)}. Minus mal minus ergibt plus.`);}
+  let x=nn(-12,12),b=nn(-9,9);if(Math.abs(x)<2||Math.abs(b)<2||(x>0&&b>0))return g4a(lv,i);if(lv===2&&rnd(0,1))return num(`Welche Zahl fehlt? &ensp; ${nw(`${ZK(x*b)} : ${KA} = ${Z(b)}`)}`,x,"",`${nw(`${ZK(x*b)} : ${ZK(b)}`)} = ${erg(Z(x))}. Probe: ${nw(`${ZK(x)} · ${ZK(b)} = ${Z(x*b)}`)}`);
+  return num(`Welche Zahl fehlt? &ensp; ${nw(`${KA} · ${ZK(b)} = ${Z(x*b)}`)}`,x,"",`Rückwärts: ${nw(`${ZK(x*b)} : ${ZK(b)}`)} = ${erg(Z(x))}`);}
+/* 4-2 multiplizieren · dividieren · gemischt */
+function g4b(lv,i){const t=typ(i,3);
+  if(t===0){if(lv===2){const n=pick([2,3,4,5,7]),m=pick([3,4,5,8,9]),a=nn(-n+1,n-1),b=nn(-m+1,m-1);if(ggT(a,n)>1||ggT(b,m)>1||(a>0&&b>0))return g4b(lv,i);const g=ggT(a*b,n*m);return bruchA(`Berechne: ${nw(`${BK(a,n)} · ${BK(b,m)}`)}`,a*b,n*m,`${VZT} Zähler mal Zähler, Nenner mal Nenner: ${BR(a*b,n*m)}${g>1?" = "+BR(a*b/g,n*m/g):""}`);}
+    if(lv===1){const a=nn(-12,12)/10,b=nn(-9,9)*pick([1,1,.1]);if((a>0&&b>0)||Math.abs(a)===1||Number.isInteger(a)||Math.abs(b)<.11||Math.abs(b)===1)return g4b(lv,i);const e=rund(a*b);return num(`Berechne: ${nw(`${ZK(rund(a))} · ${ZK(rund(b))}`)}`,e,"",`${VZT} Erst ohne Komma, dann das Komma setzen → ${erg(Z(e))}`);}
+    const a=nn(-25,25),b=nn(-8,8);if((a>0&&b>0)||Math.abs(a)<11||Math.abs(b)<2)return g4b(lv,i);return num(`Berechne: ${nw(`${ZK(a)} · ${ZK(b)}`)}`,a*b,"",`${VZT} ${Math.abs(a)} · ${Math.abs(b)} = ${Math.abs(a*b)} → ${erg(Z(a*b))}`);}
+  if(t===1){if(lv===2){const n=pick([2,3,4,5]),m=pick([2,3,4,5,7]),a=nn(-n+1,n-1),b=nn(-m+1,m-1);if(ggT(a,n)>1||ggT(b,m)>1||(a>0&&b>0))return g4b(lv,i);const z=a*m*Math.sign(b),ne=n*Math.abs(b),g=ggT(z,ne);return bruchA(`Berechne: ${nw(`${BK(a,n)} : ${BK(b,m)}`)}`,z,ne,`Mit dem Kehrwert multiplizieren: ${nw(`${BK(a,n)} · ${BK(m*Math.sign(b),Math.abs(b))}`)} = ${BR(z,ne)}${g>1?" = "+(ne/g===1?Z(z/g):BR(z/g,ne/g)):""}`);}
+    if(lv===1){const e=nn(-12,12),b=nn(-9,9),f=pick([[.1,1],[.1,.1]]);if(Math.abs(e)<2||Math.abs(b)<2||(e>0&&b>0))return g4b(lv,i);const A=rund(e*b*f[0]),B=rund(b*f[1]),E=rund(A/B);return num(`Berechne: ${nw(`${ZK(A)} : ${ZK(B)}`)}`,E,"",`${VZT} ${f[1]<1?`Beide Zahlen mal 10: ${nw(`${ZK(rund(A*10))} : ${ZK(rund(B*10))}`)}`:`${lang(A)} : ${lang(B)} = ${lang(E)}`} → ${erg(Z(E))}`);}
+    const e=nn(-15,15),b=nn(-9,9);if((e>0&&b>0)||Math.abs(e)<3||Math.abs(b)<2)return g4b(lv,i);return num(`Berechne: ${nw(`${ZK(e*b)} : ${ZK(b)}`)}`,e,"",`${VZT} ${Math.abs(e*b)} : ${Math.abs(b)} = ${Math.abs(e)} → ${erg(Z(e))}`);}
+  if(lv===2){const n=pick([3,4,5,7,8]),a=nn(-n+1,n-1);if(ggT(a,n)>1||Math.abs(a)===1&&n<3)return g4b(lv,i);const e=pick([1,-1]);return bruchA(`Welche Zahl fehlt? &ensp; ${nw(`${BK(a,n)} · ${KA} = ${Z(e)}`)}`,e*n*Math.sign(a),Math.abs(a),`Kehrwert nehmen und auf das Vorzeichen achten → ${Math.abs(a)===1?erg(Z(e*n*Math.sign(a))):BR(e*n*Math.sign(a),Math.abs(a))}`);}
+  const a=nn(-9,9),b=nn(-9,9),f=lv?.1:1;if(Math.abs(a)<2||Math.abs(b)<2||Math.abs(a)===Math.abs(b)||(a>0&&b>0))return g4b(lv,i);const e=rund(a*f*b),W=[-e,rund(a*f+b),lv?rund(e*10):rund(a*(b+Math.sign(b)))];return mc(`Welches Ergebnis stimmt? &ensp; ${nw(`${ZK(rund(a*f))} · ${ZK(b)}`)}`,"",Z(e),W.map(Z),`${VZT} → ${erg(Z(e))}`);}
+/* 4-3 Potenzen – berechnen · Schreibweise · vergleichen */
+const PO=(a,k)=>hz(a<0?"("+Z(a)+")":Z(a),k);
+function g4c(lv,i){const t=typ(i,3);
+  if(t===0){if(lv===2){const n=pick([2,3,4,5]),a=-rnd(1,n-1),k=n===2?pick([2,3,4]):pick([2,2,3]);if(ggT(a,n)>1||n**k>130)return g4c(lv,i);return bruchA(`Berechne: ${nw(`(${BR(a,n)})<sup>${k}</sup>`)}`,a**k,n**k,`${k%2?"Ungerader":"Gerader"} Exponent → ${k%2?"negativ":"positiv"}. Zähler und Nenner potenzieren: ${BR(a**k,n**k)}`);}
+    if(lv===1&&rnd(0,1)){const a=rnd(2,9),ohne=rnd(0,1);return num(`Berechne: ${ohne?hz("−"+a,2):PO(-a,2)}`,ohne?-a*a:a*a,"",ohne?`Ohne Klammer wird nur ${a} quadriert: −(${a} · ${a}) = ${erg(Z(-a*a))}`:`Mit Klammer: (−${a}) · (−${a}) = ${erg(a*a)}`);}
+    if(lv===1){const a=-rnd(1,12)/10,k=2;if(a===-1)return g4c(lv,i);return num(`Berechne: ${PO(a,k)}`,rund(a*a),"",`(${Z(a)}) · (${Z(a)}) = ${erg(Z(rund(a*a)))}. Zwei Nachkommastellen!`);}
+    const [a,k]=pick([[-1,5],[-1,8],[-1,3],[-2,2],[-2,3],[-2,4],[-2,5],[-3,2],[-3,3],[-3,4],[-4,2],[-4,3],[-5,2],[-5,3],[-6,2],[-7,2],[-8,2],[-9,2],[-10,2],[-10,3],[-10,4]]);return num(`Berechne: ${PO(a,k)}`,a**k,"",`${k} negative Faktoren: ${k%2?"ungerade → minus":"gerade → plus"}. ${k<5?nw(Array(k).fill(ZK(a)).join(" · "))+" = ":""}${erg(Z(a**k))}`);}
+  if(t===1){const a=rnd(2,9),k=rnd(2,5);if(lv===2){const L=[[-2,3,-8],[-2,4,16],[-3,3,-27],[-2,5,-32],[-5,3,-125],[-3,4,81],[-4,3,-64],[-10,5,-100000],[-1,7,-1],[-2,6,64]],p=pick(L);return num(`Welcher Exponent fehlt? &ensp; ${nw(`(${Z(p[0])})<sup>${KA}</sup> = ${Z(p[2])}`)}`+(p[0]===-1?" (kleinste Zahl größer als 5)":""),p[1],"",`${p[1]} Faktoren: ${p[0]===-1?"ungerade Anzahl → −1, die erste ungerade Zahl über 5 ist 7":nw(PO(p[0],p[1])+" = "+Z(p[2]))}`);}
+    if(lv===1){const e=pick([[4,2],[9,2],[16,2],[25,2],[36,2],[49,2],[81,2]]),w=Math.sqrt(e[0]);return mc(`Welche Potenz hat den Wert ${Z(-e[0])}?`,"",hz("−"+w,2),[PO(-w,2),hz(w,2),nw(`(−1) · (−${w})<sup>3</sup>`)],`${hz("−"+w,2)}: Das Minus gehört nicht zur Basis. ${w} · ${w} = ${e[0]}, dann das Minus davor.`);}
+    return mc(`Wie schreibst du ${nw(Array(k).fill(`(−${a})`).join(" · "))} kurz?`,"",PO(-a,k),[hz("−"+k,a),nw(`(−${a}) · ${k}`),k%2?PO(-a,k+1):hz("−"+a,k)].concat([nw(`(−${k})<sup>${a}</sup>`)]).slice(0,4),`${k}-mal derselbe Faktor (−${a}) → Basis (−${a}) mit Klammer, Exponent ${k}`);}
+  if(lv===0){const a=-rnd(2,12),k=rnd(2,15);return mc(`Ist ${PO(a,k)} positiv oder negativ?`,"",k%2?"negativ":"positiv",["positiv","negativ","null"],`Exponent ${k} ist ${k%2?"ungerade → negativ":"gerade → positiv"}`);}
+  const a=rnd(2,9);let A,B;if(lv===1){[A,B]=pick([[[PO(-a,2),a*a],[hz("−"+a,2),-a*a]],[[PO(-a,2),a*a],[hz(a,2),a*a]],[[PO(-a,3),-(a**3)],[hz(a,3),a**3]],[[PO(-a,3),-(a**3)],[hz("−"+a,3),-(a**3)]]]);}
+  else [A,B]=pick([[[PO(-2,4),16],[PO(-4,2),16]],[[PO(-2,5),-32],[PO(-5,2),25]],[[PO(-3,3),-27],[PO(-2,5),-32]],[[PO(-.5,2),.25],[PO(-.5,3),-.125]],[[PO(-.1,2),.01],[PO(-.2,2),.04]],[[PO(-1,20),1],[PO(-1,21),-1]],[[PO(-10,3),-1000],[PO(-10,2),100]],[[hz("−3",4),-81],[PO(-3,4),81]],[[PO(-1,50),1],[PO(-1,100),1]],[[PO(-.5,3),-.125],[PO(-.5,1),-.5]]]);
+  if(rnd(0,1))[A,B]=[B,A];const z=A[1]<B[1]?"&lt;":A[1]>B[1]?">":"=";return mc(`Welches Zeichen passt? &ensp; ${A[0]} &ensp;${KA}&ensp; ${B[0]}`,"",z,["&lt;",">","="],`${nw(A[0]+" = "+Z(A[1]))} und ${nw(B[0]+" = "+Z(B[1]))} → ${erg(z)}`);}
+
+/* ================= Level 5: Rechenregeln ================= */
+/* Rechenbausteine: s = Aufgabe, e = erster Schritt, ev = Wert, z = nächste Zeile, f = falsche erste Schritte, v = Ergebnis, w = typisches falsches Ergebnis */
+function regel(lv){const a=nn(-15,15),b=nn(-9,9),c=-rnd(2,9),o=pick(["+","−"]);const op=(x,y)=>o==="+"?x+y:x-y;
+  if(Math.abs(b)<2)return regel(lv);
+  if(lv===0){if(rnd(0,2)){const e=b*c;return{s:nw(`${Z(a)} ${o} ${ZK(b)} · ${ZK(c)}`),e:nw(`${ZK(b)} · ${ZK(c)}`),ev:e,z:nw(`${Z(a)} ${o} ${ZK(e)}`),f:[nw(`${Z(a)} ${o} ${ZK(b)}`),nw(`${Z(a)} · ${ZK(c)}`)],v:op(a,e),w:op(a,b)*c};}
+    const q=nn(-9,9),e=q;return{s:nw(`${Z(a)} ${o} ${ZK(q*c)} : ${ZK(c)}`),e:nw(`${ZK(q*c)} : ${ZK(c)}`),ev:e,z:nw(`${Z(a)} ${o} ${ZK(e)}`),f:[nw(`${Z(a)} ${o} ${ZK(q*c)}`),nw(`${Z(a)} : ${ZK(c)}`)],v:op(a,e),w:op(a,q*c)};}
+  if(lv===1){const k=rnd(0,2);if(k===0){const p=nn(-9,9),r=nn(-9,9),e=p+r;if(!e)return regel(lv);return{s:nw(`${Z(a)} ${o} (${Z(p)}${plus(r)}) · ${ZK(c)}`),e:nw(`${Z(p)}${plus(r)}`),ev:e,z:nw(`${Z(a)} ${o} ${ZK(e)} · ${ZK(c)} = ${Z(a)} ${o} ${ZK(e*c)}`),f:[nw(`${Z(a)} ${o} ${ZK(p)}`),nw(`${Math.abs(r)} · ${ZK(c)}`)],v:op(a,e*c),w:op(a,p+r*c)};}
+    if(k===1){const m=-rnd(2,4),x=pick([2,3]),e=m**x;return{s:nw(`${Z(a)} ${o} ${PO(m,x)} · ${ZK(b)}`),e:PO(m,x),ev:e,z:nw(`${Z(a)} ${o} ${ZK(e)} · ${ZK(b)} = ${Z(a)} ${o} ${ZK(e*b)}`),f:[nw(`${ZK(m)} · ${ZK(b)}`),nw(`${Z(a)} ${o} ${ZK(m)}`)],v:op(a,e*b),w:op(a,m*x*b)};}
+    const d=nn(-9,9),g=nn(-6,6),e=b*c;return{s:nw(`${ZK(b)} · ${ZK(c)} ${o} ${ZK(d)} · ${ZK(g)}`),e:"beide Produkte: "+nw(`${ZK(b)} · ${ZK(c)}`)+" und "+nw(`${ZK(d)} · ${ZK(g)}`),ev:null,z:nw(`${Z(e)} ${o} ${ZK(d*g)}`),f:[nw(`${ZK(c)} ${o} ${ZK(d)}`),"einfach von links nach rechts"],v:op(e,d*g),w:op(e,d)*g};}
+  const k=rnd(0,2);if(k===0){const p=nn(-6,6),r=nn(-3,3),x=2,m=-rnd(2,3),e=p-r*c;if(!e||Math.abs(e)>30)return regel(lv);const v=op(m**x,e*b);return{s:nw(`${PO(m,x)} ${o} (${Z(p)} − ${ZK(r)} · ${ZK(c)}) · ${ZK(b)}`),e:nw(`${ZK(r)} · ${ZK(c)}`),ev:r*c,z:nw(`${m**x} ${o} ${ZK(e)} · ${ZK(b)} = ${m**x} ${o} ${ZK(e*b)}`),f:[nw(`${Z(p)} − ${ZK(r)}`),nw(`${ZK(c)} · ${ZK(b)}`)],v,w:op(m**x,p-r*c*b)};}
+  if(k===1){const u=nn(-9,9),t=nn(-9,9),e=u-t,q=nn(-7,7);if(!e||Math.abs(e)<2)return regel(lv);return{s:nw(`${ZK(q*e)} : (${Z(u)} − ${ZK(t)}) ${o} ${hz("−"+Math.min(6,-c),2)}`),e:nw(`${Z(u)} − ${ZK(t)}`),ev:e,z:nw(`${ZK(q*e)} : ${ZK(e)} ${o} (${Z(-(Math.min(6,-c)**2))}) = ${Z(q)} ${o} (${Z(-(Math.min(6,-c)**2))})`),f:[nw(`${ZK(q*e)} : ${ZK(u)}`),nw(`${ZK(t)} ${o} ${Math.min(6,-c)}`)],v:op(q,-(Math.min(6,-c)**2)),w:op(q,Math.min(6,-c)**2)};}
+  const x=nn(-9,9)/2,y=-rnd(1,4)*2,q=nn(-8,8);if(Number.isInteger(x))return regel(lv);const e=x*y;return{s:nw(`(${Z(x)} · ${ZK(y)} ${o} ${ZK(q)}) · ${ZK(c)}`),e:nw(`${Z(x)} · ${ZK(y)}`),ev:e,z:nw(`(${Z(e)} ${o} ${ZK(q)}) · ${ZK(c)} = ${ZK(op(e,q))} · ${ZK(c)}`),f:[nw(`${ZK(y)} ${o} ${ZK(q)}`),nw(`${ZK(q)} · ${ZK(c)}`)],v:op(e,q)*c,w:op(e,q*c)};}
+const REIH="Klammer → Potenz → Punktrechnung → Strichrechnung";
+function g5a(lv,i){const t=typ(i,3),r=regel(lv);
+  if(t===0)return mc(`Was rechnest du <b>zuerst</b>? &ensp; ${r.s}`,"",r.e,r.f,`${REIH}`);
+  if(t===1&&r.ev!=null)return mehr(`Rechne in zwei Schritten: ${r.s}`,[`${r.e} = `,{s:r.ev,w:4}," &ensp; Ergebnis: ",{s:r.v,w:4.4}],`${nw(r.e+" = "+Z(r.ev))}, Ergebnis ${nw(Z(r.v))}`,`${r.z} = ${erg(Z(r.v))}`,"",{kat:Z(r.v)});
+  return num(`Berechne: ${r.s}`,r.v,"",`Zuerst ${r.e}${r.ev!=null?" = "+Z(r.ev):""}, dann ${r.z} = ${erg(Z(r.v))}`);}
+/* 5-2 Vorteilhaft rechnen – Summe/Produkt umordnen · Weg wählen · Distributivgesetz */
+function g5b(lv,i){const t=typ(i,3);
+  if(t===0){if(lv===0&&rnd(0,1)){const a=-rnd(12,89),p=rnd(1,6)*10,q=nn(-40,40),b=-(p+a);const e=q-p;return num(`Rechne geschickt: ${nw(`${Z(a)}${plus(q)}${plus(-p-a)}`)}`,a+q-p-a,"",`Zuerst ${nw(`${Z(a)}${plus(-p-a)}`)} = ${Z(-p)}, dann ${nw(`${Z(-p)}${plus(q)}`)} = ${erg(Z(e))}`);}
+    const [x,y]=pick(lv===0?[[2,5],[4,25],[20,5]]:lv===1?[[8,125],[4,2.5],[.5,20],[4,25]]:[[.25,4],[1.25,8],[.2,50],[.125,80]]),s1=vz2(),s2=vz2(),m=nn(-19,19);if(Math.abs(m)<3)return g5b(lv,i);if(s1>0&&s2>0&&m>0)return g5b(lv,i);const e=rund(s1*s2*x*y*m);return num(`Rechne geschickt: ${nw(`${ZK(s1*x)} · ${ZK(m)} · ${ZK(s2*y)}`)}`,e,"",`Vertauschen: ${nw(`${ZK(s1*x)} · ${ZK(s2*y)}`)} = ${Z(rund(s1*s2*x*y))}, dann mal ${ZK(m)} = ${erg(Z(e))}`);}
+  if(t===1){if(lv===0){const m=rnd(3,19),p=pick([[25,4],[5,2],[50,2],[5,20]]),A=[-p[0],m,p[1]];return mc(`Welche zwei Zahlen multiplizierst du am besten zuerst? &ensp; ${nw(`(−${p[0]}) · ${m} · ${p[1]}`)}`,"",nw(`(−${p[0]}) und ${p[1]}`),[nw(`(−${p[0]}) und ${m}`),nw(`${m} und ${p[1]}`),"von links nach rechts"],`${nw(`(−${p[0]}) · ${p[1]} = ${Z(-p[0]*p[1])}`)} ist eine glatte Zahl. Danach mal ${m} = ${erg(Z(-p[0]*p[1]*m))}`);}
+    const a=-rnd(3,19),b=lv===1?pick([98,97,95,88,83]):pick([1.7,3.6,2.8,6.4]),S_=lv===1?100:10,c=rund(S_-b);return mc(`Welcher Weg ist am geschicktesten? &ensp; ${nw(`(${Z(a)}) · ${Z(b)} + (${Z(a)}) · ${Z(c)}`)}`,"",nw(`(${Z(a)}) · (${Z(b)} + ${Z(c)})`),[nw(`(${Z(a)}) · (${Z(b)} − ${Z(c)})`),nw(`(${Z(2*a)}) · (${Z(b)} + ${Z(c)})`),nw(`(${Z(a)}) + (${Z(b)} · ${Z(c)})`)],`${Z(a)} kommt in beiden Produkten vor → ausklammern: ${nw(`(${Z(a)}) · ${S_}`)} = ${erg(Z(a*S_))}`);}
+  if(lv===0){const a=-rnd(3,9),b=pick([99,101,98,102,21,19,31,29]),r=Math.round(b/10)*10,d=b-r;return num(`Rechne geschickt: ${nw(`(${Z(a)}) · ${b}`)}`,a*b,"",`${nw(`(${Z(a)}) · ${r}`)} = ${Z(a*r)}, dazu ${nw(`(${Z(a)}) · ${ZK(d)}`)} = ${Z(a*d)} → ${erg(Z(a*b))}`);}
+  if(lv===1){const a=-rnd(3,17),S_=pick([100,10,20]),b=rnd(1,S_-1),mi=rnd(0,1),B=mi?S_+rnd(1,9):b,C=rund(S_-B);return num(`Rechne geschickt: ${nw(`(${Z(a)}) · ${B} ${C<0?"−":"+"} (${Z(a)}) · ${Math.abs(C)}`)}`,a*S_,"",`Ausklammern: ${nw(`(${Z(a)}) · (${B} ${C<0?"−":"+"} ${Math.abs(C)}) = (${Z(a)}) · ${S_}`)} = ${erg(Z(a*S_))}`);}
+  const a=nn(-24,24)/2,S_=pick([10,100,-10]),B=rund(rnd(11,89)/10),C=rund(S_-B);if(Number.isInteger(a)||a>0&&rnd(0,1))return g5b(lv,i);return num(`Rechne geschickt: ${nw(`${ZK(a)} · ${Z(B)} + ${ZK(a)} · ${ZK(C)}`)}`,a*S_,"",`Ausklammern: ${nw(`${ZK(a)} · (${Z(B)}${plus(C)}) = ${ZK(a)} · ${ZK(S_)}`)} = ${erg(Z(a*S_))}`);}
+/* 5-3 Fehler-Detektiv – falsche Rechnung finden · Überschlag · Fehler benennen */
+function g5c(lv,i){const t=typ(i,3);
+  if(t===0){const G=()=>{const a=nn(-12,12),b=-rnd(2,9),k=rnd(0,lv+2);if(Math.abs(a)<2)return G();return [[nw(`${Z(a)} + (${Z(b)})`),a+b,a-b],[nw(`${Z(a)} − (${Z(b)})`),a-b,a+b],[nw(`${ZK(a)} · (${Z(b)})`),a*b,-a*b],[PO(b,2),b*b,-b*b],[hz("−"+(-b),2),-b*b,b*b]][k];};
+    if(lv===2){const R=[];while(R.length<4){const r=regel(1);if(!R.some(x=>x.s===r.s)&&r.w!==r.v)R.push(r);}const k=rnd(0,3),L=R.map((r,j)=>nw(`${r.s} = ${Z(j===k?r.w:r.v)}`));return Object.assign(mc("Eine Rechnung ist falsch. Welche?","",L[k],L,`${REIH}. Richtig ist ${nw(`${R[k].s} = ${Z(R[k].v)}`)}`),{kat:"d"+Math.random()});}
+    const R=[];while(R.length<4){const g=G();if(!R.some(x=>x[0]===g[0]))R.push(g);}const k=rnd(0,3),L=R.map((r,j)=>nw(`${r[0]} = ${Z(j===k?r[2]:r[1])}`));return Object.assign(mc("Eine Rechnung ist falsch. Welche?","",L[k],L,`Richtig ist ${nw(`${R[k][0]} = ${Z(R[k][1])}`)}`),{kat:"d"+Math.random()});}
+  if(t===1){let a=vz2()*(rnd(2,9)*10+pick([-1,1,-2,2])),b=vz2()*(rnd(2,9)*(lv?10:1)+(lv?pick([-1,1]):.1*vz2()));if(a>0&&b>0)a=-a;const f=lv===2?.1:1,A=rund(a*f),B=rund(b),ra=ru(A,lv===2?1:10),rb=ru(B,lv?10:1),e=rund(ra*rb);return mc(`Welcher Überschlag passt? &ensp; ${nw(`${ZK(A)} · ${ZK(B)}`)}`,"",nw("≈ "+Z(e)),[nw("≈ "+Z(-e)),nw("≈ "+Z(e*10)),nw("≈ "+Z(rund(-e/10)))],`${nw(`${ZK(ra)} · ${ZK(rb)}`)} = ${erg(Z(e))}. Zuerst das Vorzeichen, dann die Größe prüfen.`);}
+  const n=pick(["Der Fuchs","Nina","Ali","Paul"]),c=-rnd(2,9),b=rnd(2,9),a=rnd(2,15);
+  const T=[()=>[`${a} − (${Z(c)}) = ${a+c}`,"Aus − (− wird +.",["Aus − (− wird −.","Punktrechnung vor Strichrechnung.","Minus mal minus ist minus."],a-c],()=>[`(${Z(-a)}) · (${Z(c)}) = ${Z(a*c)}`,"Minus mal minus ist plus.",["Minus mal minus ist minus.","Aus + (− wird +.","Die Beträge wurden falsch multipliziert."],-a*c],()=>[`${Z(-a)} − ${b} = ${Z(-a+b)}`,"Schulden und noch mehr Schulden: Die Beträge werden addiert.",["Zwei Minuszeichen ergeben immer plus.","Das Ergebnis muss positiv sein.","Man muss multiplizieren."],-a-b]];
+  if(lv){T.push(()=>[`${a} + ${b} · (${Z(c)}) = ${Z((a+b)*c)}`,"Punktrechnung kommt vor Strichrechnung.",["Man rechnet immer von links nach rechts.","Minus mal plus ist plus.","Die Klammer wurde vergessen."],a+b*c],()=>[`−${b}² = ${b*b}`,"Ohne Klammer gehört das Minus nicht zur Basis.",["Der Exponent ist gerade, also ist es positiv.","Man muss mal 2 rechnen.","Ein Quadrat ist nie negativ."],-b*b]);T.splice(0,1);}
+  if(lv===2)T.push(()=>[`(${Z(c)})³ = ${-(c**3)}`,"Drei negative Faktoren ergeben ein negatives Ergebnis.",["Potenzen sind immer positiv.","Man muss mal 3 rechnen.","Das Minus gehört nicht zur Basis."],c**3],()=>[`${-c*b} : (${Z(c)}) + ${b} = ${Z(rund(-c*b/(c+b)))||"0"}`,"Erst dividieren, dann addieren.",["Erst addieren, dann dividieren.","Plus durch minus ist plus.","Man darf nicht dividieren."],0]);
+  let x=pick(T)();if(/NaN|Infinity|,\d{3,}/.test(x[0]))x=T[0]();const v=x[3];if(x[0].endsWith("= "+Z(v)))return g5c(lv,i);return Object.assign(mc(`${n} rechnet: ${nw(x[0])}. Das ist falsch. Welcher Tipp hilft?`,"",x[1],x[2],`Richtig ist ${erg(Z(v))}.`),{kat:x[0]});}
+
+/* ================= Level 6: Große und kleine Zahlen ================= */
+/* 6-1 Stellenwert – große Zahlen · kleine Zahlen · aus einer Rechnung ableiten */
+function g6a(lv,i){const t=typ(i,3),a=rnd(2,9),b=rnd(2,9),s=pick([-1,-1,1]),p=a*b;
+  if(t===0){const k=lv?rnd(2,3):rnd(1,2),l=lv===2?rnd(2,3):rnd(1,2),A=s*a*10**k,B=b*10**l;return num(`Berechne: ${nw(`${ZK(A)} · ${Z(B)}`)}`,A*B,"",`${a} · ${b} = ${p}, dazu ${k+l} Nullen → ${erg(Z(A*B))}`);}
+  if(t===1){const k=lv?rnd(1,2):1,l=lv===2?rnd(1,2):lv?1:0,A=rund(s*a/10**k),B=rund(-b/10**l),e=rund(A*B);return num(`Berechne: ${nw(`${ZK(A)} · ${ZK(B)}`)}`,e,"",`${a} · ${b} = ${p}, dazu ${k+l} Nachkommastelle${k+l>1?"n":""}. ${s<0?"Minus mal minus ist plus.":"Plus mal minus ist minus."} → ${erg(Z(e))}`);}
+  const c=rnd(12,29),d=rnd(3,9),q=c*d;if(lv===0){const k=pick([10,100]);return num(`Du weißt: ${nw(`${c} · ${d} = ${q}`)}. Berechne ${nw(`(${Z(-c)}) · ${d*k}`)}.`,-q*k,"",`${q} mit ${k===10?"einer Null":"zwei Nullen"} und Minus → ${erg(Z(-q*k))}`);}
+  if(lv===1)return num(`Du weißt: ${nw(`${c} · ${d} = ${q}`)}. Berechne ${nw(`${ZK(s*c/10)} · ${ZK(-d)}`)}.`,rund(-s*c*d/10),"",`Eine Nachkommastelle, Vorzeichen beachten → ${erg(Z(rund(-s*q/10)))}`);
+  const u=pick([[1/10,100],[100,1/100],[1/100,10],[1000,1/10]]);return num(`Du weißt: ${nw(`${c} · ${d} = ${q}`)}. Berechne ${nw(`(${Z(rund(-c*u[0]))}) · ${Z(rund(d*u[1]))}`)}.`,rund(-q*u[0]*u[1]),"",`Die eine Zahl ist ${u[0]<1?"kleiner":"größer"}, die andere ${u[1]<1?"kleiner":"größer"}. Zusammen: ${q} · ${Z(rund(u[0]*u[1]))}, mit Minus → ${erg(Z(rund(-q*u[0]*u[1])))}`);}
+/* 6-2 Zehnerpotenzen – abtrennen · ausschreiben · vergleichen und Wissen */
+const WISS=[["Der Mond ist etwa 384 000 km von der Erde entfernt.",3.84,5,"km"],["Die Sonne ist etwa 150 000 000 km von der Erde entfernt.",1.5,8,"km"],["Auf der Erde leben etwa 8 200 000 000 Menschen.",8.2,9,""],["Deutschland hat etwa 84 000 000 Einwohner.",8.4,7,""],["Der Äquator ist etwa 40 000 km lang.",4,4,"km"],["Licht legt in einer Sekunde etwa 300 000 km zurück.",3,5,"km"],["Ein Blauwal wiegt etwa 150 000 kg.",1.5,5,"kg"],["Thüringen hat etwa 2 100 000 Einwohner.",2.1,6,""],["Ein Tag hat 86 400 Sekunden.",8.64,4,""],["Die Dinosaurier starben vor etwa 66 000 000 Jahren aus.",6.6,7,""]];
+function g6b(lv,i){const t=typ(i,3),m=lv===0?rnd(2,9):rnd(11,99)/10,k=lv===0?rnd(3,7):lv===1?rnd(4,8):rnd(6,11);
+  if(lv&&Number.isInteger(m))return g6b(lv,i);const N=Math.round(m*10)*10**(k-1);
+  if(t===0)return mehr("Trenne die Zehnerpotenz ab. Vor dem Malpunkt steht genau eine Ziffer vor dem Komma.",[`<span class="nw">${Z(N)} =</span> `,{s:m,w:3.4}," · 10<sup>",{s:k,w:2.6},"</sup>"],nw(`${Z(m)} · ${hz(10,k)}`),`Das Komma wandert ${k} Stellen → ${nw(`${Z(m)} · ${hz(10,k)}`)}`);
+  if(t===1)return num(`Schreibe ohne Zehnerpotenz: ${nw(`${Z(m)} · ${hz(10,k)}`)}`,N,"",`Das Komma ${k} Stellen nach rechts → ${erg(Z(N))}`);
+  if(lv===0){const w=pick(WISS.filter(w=>w[2]<8)),r=nw(`${Z(w[1])} · ${hz(10,w[2])}`);return mc(`${w[0]} Welche Schreibweise passt?`,"",r,[w[2]+1,w[2]-1,w[2]+2].map(e=>nw(`${Z(w[1])} · ${hz(10,e)}`)),`Das Komma wandert ${w[2]} Stellen.`);}
+  if(lv===1){const e1=rnd(4,8),d=pick([0,1,-1]),a=rnd(2,9),b=rnd(2,9);if(a===b)return g6b(lv,i);const A=a*10**e1,B=b*10**(e1+d),z=A<B?"&lt;":">";return mc(`Welches Zeichen passt? &ensp; ${nw(`${a} · ${hz(10,e1)}`)} &ensp;${KA}&ensp; ${nw(`${b} · ${hz(10,e1+d)}`)}`,"",z,["&lt;",">","="],`Zuerst die Exponenten vergleichen${d?"":", bei gleichem Exponenten die Zahlen davor"} → ${erg(z)}`);}
+  const a=rnd(2,4),b=rnd(2,a===2?4:a===3?3:2),e1=rnd(3,6),e2=rnd(2,5);return mehr(`Berechne und schreibe mit Zehnerpotenz: ${nw(`(${a} · ${hz(10,e1)}) · (${b} · ${hz(10,e2)})`)}`,[{s:a*b,w:3.4}," · 10<sup>",{s:e1+e2,w:2.6},"</sup>"],nw(`${a*b} · ${hz(10,e1+e2)}`),`${a} · ${b} = ${a*b}. Insgesamt ${e1} + ${e2} = ${e1+e2} Nullen.`);}
+/* 6-3 Kleine Zahlen mit Zehnerpotenzen (nur LH 1) */
+const WKL=[["Ein Haar ist etwa 0,00007 m dick.",7,5],["Ein Sandkorn ist etwa 0,0005 m groß.",5,4],["Eine Bakterie ist etwa 0,000002 m lang.",2,6],["Ein Blatt Papier ist etwa 0,0001 m dick.",1,4],["Eine Spinnwebe ist etwa 0,000005 m dick.",5,6],["Ein Virus ist etwa 0,0000001 m groß.",1,7],["Plankton-Alge: etwa 0,00003 m groß.",3,5]];
+function g6c(lv,i){const t=typ(i,3),m=lv===0?rnd(2,9):rnd(11,99)/10,k=lv===0?rnd(2,4):lv===1?rnd(3,5):rnd(5,7);if(lv&&Number.isInteger(m))return g6c(lv,i);const N=rund2(m/10**k);
+  if(t===0)return mehr("Trenne die Zehnerpotenz ab. Vor dem Malpunkt steht genau eine Ziffer (nicht 0) vor dem Komma.",[`<span class="nw">${Z(N)} =</span> `,{s:m,w:3.4}," · 10<sup>",{s:-k,w:3},"</sup>"],nw(`${Z(m)} · ${hz(10,-k)}`),`Das Komma wandert ${k} Stellen nach rechts → Exponent ${erg("−"+k)}`);
+  if(t===1)return Object.assign(num(`Schreibe als Kommazahl: ${nw(`${Z(m)} · ${hz(10,-k)}`)}`,0,"",`Das Komma ${k} Stellen nach links → ${erg(Z(N))}`),{num:N,exakt:1,loesT:Z(N)});
+  if(lv===0){const w=pick(WKL);return mc(`${w[0]} Welche Schreibweise passt?`,"",nw(`${w[1]} · ${hz(10,-w[2])} m`),[nw(`${w[1]} · ${hz(10,-w[2]-1)} m`),nw(`${w[1]} · ${hz(10,w[2])} m`),nw(`${w[1]} · ${hz(10,-w[2]+1)} m`)],`Das Komma wandert ${w[2]} Stellen nach rechts → Exponent −${w[2]}`);}
+  const e=rnd(2,7),d=pick([0,1,-1]),a=rnd(2,9),b=rnd(2,9);if(a===b||e+d<1)return g6c(lv,i);if(lv===2&&rnd(0,1)){const f=rnd(3,6);return mc(`${nw(`${a} · ${hz(10,-e)}`)} wird mit ${hz(10,f)} multipliziert. Was kommt heraus?`,"",nw(`${a} · ${hz(10,f-e)}`),[nw(`${a} · ${hz(10,-f-e)}`),nw(`${a} · ${hz(10,f-e+1)}`),nw(`${a} · ${hz(10,f-e-1)}`)],`Das Komma wandert ${f} Stellen nach rechts: −${e} + ${f} = ${Z(f-e)}`);}
+  const z=a/10**e<b/10**(e+d)?"&lt;":">";return mc(`Welches Zeichen passt? &ensp; ${nw(`${a} · ${hz(10,-e)}`)} &ensp;${KA}&ensp; ${nw(`${b} · ${hz(10,-e-d)}`)}`,"",z,["&lt;",">","="],`${Z(rund2(a/10**e))} ${z} ${Z(rund2(b/10**(e+d)))}`);}
+const rund2=x=>+x.toFixed(12);
+/* 6-4 Sachaufgaben (5) */
+function g6d(lv,i){const N1=pick(NAMEN);
+  if(lv===0){const t=typ(i,5);return [
+    ()=>{const p=rnd(4,12),n=rnd(3,8);return num(`${N1} bezahlt ${n} Monate lang je ${p} € für ein Abo. Um wie viel ändert sich der Kontostand?`,-n*p,"€",`${n} · (−${p}) = ${erg(geld(-n*p))}`);},
+    ()=>{const s=rnd(4,9)*10,m=rnd(3,9);return num(`Ein Tauchboot sinkt in jeder Minute um ${s} m. Es startet an der Oberfläche. Auf welcher Höhe ist es nach ${m} Minuten?`,-s*m,"m",`${m} · (−${s}) = ${erg(Z(-s*m)+" m")}`);},
+    ()=>{const a=rnd(3,12),b=rnd(5,18);return num(`In der Station sind es ${a+10} °C, das Wasser draußen hat ${b-8} °C. Wie groß ist der Unterschied?`,Math.abs(a+18-b),"Grad",`Von ${Z(b-8)} bis ${a+10} sind es ${erg(Math.abs(a+18-b))} Grad`);},
+    ()=>{const n=rnd(3,6),p=rnd(4,15);return num(`${n} Freunde haben zusammen ${n*p} € Schulden und teilen sie gerecht auf. Welchen Kontostand hat jeder?`,-p,"€",`(−${n*p}) : ${n} = ${erg(geld(-p))}`);},
+    ()=>{const g=rnd(20,60),p=rnd(3,8),n=rnd(3,6);return num(`${N1} hat ${g} € und kauft ${n} Eis zu je ${p} €. Wie ist der Kontostand danach?`,g-n*p,"€",`${g} − ${n} · ${p} = ${g} − ${n*p} = ${erg(geld(g-n*p))}`);}][t]();}
+  if(lv===1){const t=typ(i,5);return [
+    ()=>{const g=-rnd(10,40),p=rnd(5,12),n=rnd(3,8),e=rnd(3,9)*10;return num(`Kontostand ${geld(g)}. Oma schenkt ${e} €, danach werden ${n}-mal ${p} € abgebucht. Wie ist der Kontostand?`,g+e-n*p,"€",`${Z(g)} + ${e} − ${n} · ${p} = ${Z(g+e)} − ${n*p} = ${erg(geld(g+e-n*p))}`);},
+    ()=>{const s=-rnd(5,20)*10,v=rnd(3,8)*5,m=rnd(4,9);return num(`Ein Tauchboot ist auf ${Z(s)} m und sinkt pro Minute um ${v} m. Auf welcher Höhe ist es nach ${m} Minuten?`,s-v*m,"m",`${Z(s)} − ${m} · ${v} = ${Z(s)} − ${m*v} = ${erg(Z(s-v*m)+" m")}`);},
+    ()=>{const m=-rnd(2,6),d=rnd(1,4),e=rnd(5,9),A=[m-d,m+d+e,m-e];return num(`An drei Tagen waren es ${A.map(x=>Z(x)+" °C").join(", ").replace(/, ([^,]*)$/," und $1")}. Wie hoch ist die Durchschnittstemperatur?`,m,"°C",`Summe: ${Z(3*m)}. ${nw(`(${Z(3*m)}) : 3`)} = ${erg(Z(m)+" °C")}`);},
+    ()=>{const r=rnd(8,16),f=rnd(4,9);return num(`Mathe-Quiz: Für jede richtige Antwort gibt es 4 Punkte, für jede falsche −3 Punkte. ${N1} hat ${r} richtige und ${f} falsche Antworten. Wie viele Punkte sind das?`,4*r-3*f,"",`${r} · 4 + ${f} · (−3) = ${4*r} − ${3*f} = ${erg(4*r-3*f)}`);},
+    ()=>{const h=rnd(2,6)*1000,b=rnd(12,22);return num(`Auf Meereshöhe sind es ${b} °C. Je 1 000 m Höhe wird es 6 Grad kälter. Wie kalt ist es auf ${Z(h)} m?`,b-6*h/1000,"°C",`${b} − ${h/1000} · 6 = ${erg(Z(b-6*h/1000)+" °C")}`);}][t]();}
+  const t=typ(i,5);return [
+    ()=>{const z=-rnd(20,50)*10,v=-rnd(2,5)*10,n=rnd(4,9),s=z-v*n;return num(`Ein Tauchboot sinkt ${n} Minuten lang um je ${-v} m und ist dann auf ${Z(z)} m. Auf welcher Höhe hat die Fahrt begonnen?`,s,"m",`Rückwärts: ${Z(z)} + ${n} · ${-v} = ${Z(z)} + ${-v*n} = ${erg(Z(s)+" m")}`);},
+    ()=>{const f=rnd(3,8),r=20-f;return num(`Mathe-Quiz mit 20 Fragen: richtig +5 Punkte, falsch −2 Punkte. ${N1} hat ${5*r-2*f} Punkte. Wie viele Antworten waren falsch?`,f,"",`Alles richtig wären 100 Punkte. Jede falsche kostet 5 + 2 = 7 Punkte. Es fehlen ${100-(5*r-2*f)}: ${7*f} : 7 = ${erg(f)}`);},
+    ()=>{const m=-rnd(2,5),A=[m-3,m+4,m-2],x=4*m-A.reduce((a,b)=>a+b,0);return num(`Die Durchschnittstemperatur von vier Tagen ist ${Z(m)} °C. An drei Tagen waren es ${A.map(x=>Z(x)+" °C").join(", ").replace(/, ([^,]*)$/," und $1")}. Wie warm war es am vierten Tag?`,x,"°C",`Summe aller vier Tage: 4 · (${Z(m)}) = ${Z(4*m)}. Bisher: ${Z(A[0]+A[1]+A[2])}. Es fehlt ${erg(Z(x)+" °C")}`);},
+    ()=>{const p=rnd(6,14),n=rnd(3,7),g=rnd(10,40),e=g-n*p;return num(`${N1} startet mit ${g} € und zahlt jeden Monat gleich viel. Nach ${n} Monaten steht das Konto bei ${geld(e)}. Wie viel wird jeden Monat abgebucht?`,p,"€",`Änderung: ${Z(e)} − ${g} = ${Z(e-g)}. ${lang(e-g)} : ${n} = ${erg(p+" €")}`);},
+    ()=>{const k=rnd(3,8),n=rnd(2,6);return num(`Ein Blatt Papier ist etwa 0,1 mm dick. Wie hoch ist ein Stapel aus ${Z(k*10000)} Blättern in Metern?`,k,"m",`${Z(k*10000)} · 0,1 mm = ${Z(k*1000)} mm = ${erg(k+" m")}`);}][t]();}
+const NAMEN=["Mia","Ben","Lea","Tom","Emma","Noah","Lina","Paul","Ella","Finn"];
+
+/* ================= Master-Level (nach dem Endgegner, leicht über AE III) ================= */
+function gm1(){/* Zahlenmauer: Summe der beiden Steine darunter */
+  const a=nn(-12,12),b=nn(-12,12),c=nn(-12,12),d=a+b,e=b+c,f=d+e,k=rnd(0,1);const V=k?{a,b:"",c,d:"",e:"",f}:{a,b:"?",c:"",d:"",e,f};if(k)V.b="?";
+  const st=(x,y,v)=>`<rect x="${x}" y="${y}" width="100" height="46" fill="${v==="?"?"#FFF3B0":"#fff"}" stroke="#000" stroke-width="2"/><text x="${x+50}" y="${y+31}" font-size="22" font-weight="bold" text-anchor="middle" font-family="Arial">${v===""?"":v==="?"?"?":Z(v)}</text>`;
+  const svg=`<svg viewBox="0 0 304 142" width="304">${st(102,2,V.f)}${st(52,48,V.d)}${st(152,48,V.e)}${st(2,94,V.a)}${st(102,94,V.b)}${st(202,94,V.c)}</svg>`;
+  return num("Zahlenmauer: Jeder Stein ist die Summe der beiden Steine darunter. Welche Zahl steht im gelben Feld?",b,"",k?`Oben steht a + 2 · ? + c: ${Z(f)} − ${ZK(a)} − ${ZK(c)} = ${Z(2*b)}, die Hälfte ist ${erg(Z(b))}`:`Stein links in der Mitte: ${Z(f)} − ${ZK(e)} = ${Z(d)}. Dann ${Z(d)} − ${ZK(a)} = ${erg(Z(b))}`,svg);}
+function gm2(){const p=nn(-9,9),q=nn(-9,9);if(p===q||p*q>0&&p>0||Math.abs(p)<2||Math.abs(q)<2)return gm2();const g=rnd(0,1),r=g?Math.max(p,q):Math.min(p,q);return num(`Zwei ganze Zahlen haben die Summe ${Z(p+q)} und das Produkt ${Z(p*q)}. Wie heißt die ${g?"größere":"kleinere"} Zahl?`,r,"",`Produktpaare von ${lang(p*q)} suchen und die Summe prüfen: ${nw(`${Z(p)} · ${ZK(q)}`)} = ${Z(p*q)} und ${nw(Z(p)+plus(q))} = ${Z(p+q)} → ${erg(Z(r))}`);}
+function gm3(){const n=rnd(10,60)*2,m=rnd(0,1);if(m)return num(`Berechne geschickt: ${nw(`1 − 2 + 3 − 4 + … + ${n-1} − ${n}`)}`,-n/2,"",`Immer zwei Zahlen zusammen ergeben −1. Es sind ${n/2} Paare → ${erg(Z(-n/2))}`);
+  const a=-rnd(5,30),b=rnd(-a+2,-a+9);let s=0;for(let i=a;i<=b;i++)s+=i;return num(`Addiere alle ganzen Zahlen von ${Z(a)} bis ${b}. Wie groß ist die Summe?`,s,"",`Zahl und Gegenzahl ergeben 0. Übrig bleiben ${b+a>3?`${-a+1} bis ${b}`:Array.from({length:b+a},(_,j)=>-a+1+j).join(" + ")} → ${erg(Z(s))}`);}
+function gm4(){const n=rnd(11,99),a=pick([[`(−1)<sup>${n}</sup> + (−1)<sup>${n+1}</sup> + (−1)<sup>${n+2}</sup>`,n%2?-1:1,"Gerader Exponent → 1, ungerader Exponent → −1. Zwei davon heben sich auf."],(()=>{const k=rnd(2,5);return[`(−2)<sup>${k+1}</sup> : (−2)<sup>${k}</sup> · ${rnd(3,9)}`,null,""];})(),(()=>{const k=rnd(2,9);return[`(−${k})² − ${k}² + (−${k})³ : ${k}²`,-k,`${k*k} − ${k*k} = 0. Dann ${Z(-(k**3))} : ${k*k} = ${Z(-k)}`];})()]);if(a[1]==null){const m=+a[0].match(/· (\d)$/)[1];a[1]=-2*m;a[2]=`Ein Faktor (−2) bleibt übrig: (−2) · ${m} = ${Z(-2*m)}`;}return num(`Berechne: ${nw(a[0])}`,a[1],"",a[2]+` → ${erg(Z(a[1]))}`);}
+function gm5(){const m=nn(-6,6),d=rnd(1,3),A=[[m+d,m-3*d+2*d*0,m+2*d],[m+d,m,m-d],[m-2*d,m+3*d,m-d]];/* magisches Quadrat 3×3 mit Mitte m */
+  const x=rnd(1,4)*vz2(),y=rnd(5,8)*vz2(),Q=[[m+x,m-x-y,m+y],[m-x+y,m,m+x-y],[m-y,m+x+y,m-x]],[r,c]=pick([[0,1],[1,0],[1,2],[2,1],[0,2],[2,0]]);const leer=shuffle([[0,0],[0,1],[0,2],[1,0],[1,2],[2,0],[2,1],[2,2]].filter(p=>(p[0]!==r||p[1]!==c)&&p[0]!==r)).slice(0,1);
+  let zl=[];for(const j of [0,1,2])if(j!==c&&rnd(0,1)&&!zl.length)zl.push([r,j]);const weg=[...leer,...zl],h=new Set(weg.map(String));
+  /* lösbar, weil die magische Summe dreimal die Mitte ist */
+  if(h.has([2-r,2-c].join()))return gm5();
+  let s=`<svg viewBox="0 0 186 186" width="186">`;Q.forEach((z,a)=>z.forEach((v,b)=>{const g=a===r&&b===c;s+=`<rect x="${3+b*60}" y="${3+a*60}" width="60" height="60" fill="${g?"#FFF3B0":"#fff"}" stroke="#000" stroke-width="2"/><text x="${33+b*60}" y="${41+a*60}" font-size="22" font-weight="bold" text-anchor="middle" font-family="Arial">${g?"?":h.has([a,b].join())?"":Z(v)}</text>`;}));
+  return num("Magisches Quadrat: Jede Zeile, jede Spalte und beide Diagonalen haben dieselbe Summe. Welche Zahl steht im gelben Feld?",Q[r][c],"",`Die Summe ist immer dreimal die Zahl in der Mitte: 3 · ${ZK(m)} = ${Z(3*m)}. Durch die Mitte: ${Z(3*m)} − ${ZK(m)} − ${ZK(Q[2-r][2-c])} = ${erg(Z(Q[r][c]))}`,s+"</svg>");}
+const MASTER=[
+  {id:"m1",nr:"M1",name:"Zahlenmauer",gen:gm1,runde:5},
+  {id:"m2",nr:"M2",name:"Zahlen gesucht",gen:gm2,runde:5},
+  {id:"m3",nr:"M3",name:"Lange Summen",gen:gm3,runde:5},
+  {id:"m4",nr:"M4",name:"Potenzen-Trick",gen:gm4,runde:5},
+  {id:"m5",nr:"M5",name:"Magisches Quadrat",gen:gm5,runde:5}];
+
+const masterSichtbar=()=>MASTER.length>0&&(S.lehrer||stars("m")>=3);
+const mfertig=id=>!!S.mcredit[id];
+function masterOffen(sp){if(S.lehrer)return true;if(stars("m")<3)return false;const i=MASTER.indexOf(sp);return MASTER.slice(0,i).every(t=>mfertig(t.id));}
+const CREDIT_KL=`<svg viewBox="0 0 300 300"><use href="#credit"/></svg>`;
+function masterHTML(){
+  if(!masterSichtbar())return `<section class="lv master zu"><div class="badge">🔒</div><div class="lvkopf"><div><div class="tag">VIP-LOUNGE</div><h2>Master-Level</h2></div><div class="klein">erscheint, wenn der Endgegner 3 Sterne hat</div></div></section>`;
+  const n=MASTER.length,hat=MASTER.filter(t=>mfertig(t.id)).length;let reihe0=0;for(const t of MASTER){if(mfertig(t.id))reihe0++;else break;}
+  const fill=Math.min(reihe0,n-1)/(n-1)*100;
+  let h=`<section class="lv master aktiv"><div class="badge">💎</div><div class="lvkopf"><div><div class="tag">VIP-LOUNGE</div><h2>Master-Level</h2><div class="klein">Knifflige Aufgaben · je Spiel eine Runde mit 5 Aufgaben · geschafft = 1 Credit</div></div>
+    <div class="zahl">${CREDIT_KL.replace("<svg","<svg style=\"width:24px;height:24px\"")} ${hat} von ${n} Credits</div></div><div class="bahn"><div class="linie"><i style="width:${fill}%"></i></div>`;
+  for(const s of MASTER){const o=masterOffen(s),f=mfertig(s.id),cls=!o?"zu":f?"fertig":"jetzt";
+    h+=`<div class="node ${cls}"><button class="kreis" data-play="${s.id}" ${o?"":"disabled"} aria-label="${s.name}${o?"":" (gesperrt)"}">${o?s.nr:"🔒"}</button><b>${s.name}</b>
+      ${cls==="jetzt"?`<button class="btn" data-play="${s.id}">▶ Spielen</button>`:f?`<div class="mcred" title="Credit verdient">${CREDIT_KL} ✓</div>`:""}</div>`;}
+  return h+`</div></section>`;
+}
+function masterEnde(){
+  const rot=R.res.filter(x=>x===false).length,gelb=R.res.filter(x=>x==="gelb").length,geschafft=rot===0&&gelb<=2;
+  const vorher=MASTER.filter(masterOffen).length,alleVorher=MASTER.every(t=>mfertig(t.id));
+  let neu=false;
+  if(geschafft&&!mfertig(R.id)){S.mcredit[R.id]=true;S.muenzen++;neu=true;save();}
+  const zt=gelb?` und ${gelb} ${gelb===1?"Zweitversuch":"Zweitversuchen"}`:"";
+  const txt=geschafft?(neu?`Master-Runde geschafft${gelb?" mit "+gelb+" "+(gelb===1?"Zweitversuch":"Zweitversuchen"):" – fehlerfrei"}! Du bekommst einen Credit.`:`Geschafft! Den Credit für dieses Master-Spiel hast du schon verdient.`):
+    `Diesmal nicht: ${rot} ${rot===1?"Fehler":"Fehler"}${zt}. Für den Credit brauchst du 0 Fehler und höchstens 2 Zweitversuche. Versuch es gleich noch einmal!`;
+  const neuSpiel=MASTER.filter(masterOffen).length>vorher,alle=!alleVorher&&MASTER.every(t=>mfertig(t.id));
+  const banner=alle?`<div class="banner">💎 Du hast alle Master-Spiele geschafft – echter Master!</div>`:neuSpiel?`<div class="banner">🔓 Ein neues Master-Spiel ist freigeschaltet!</div>`:"";
+  app.innerHTML=kopf()+`<section class="card ende"><div class="mgross" style="${mfertig(R.id)?"":"opacity:.25;filter:grayscale(1)"}">${CREDIT_KL}</div><p class="frage">${txt}</p>${banner}
+    <div class="row"><button class="btn" id="noch">Noch eine Runde ▶</button><button class="btn hell" id="heim" style="color:#1b2559;background:#eef0f7;box-shadow:0 5px 0 #b9c0dc">Zur Übersicht</button></div></section>`;
+  document.getElementById("abbr").addEventListener("click",home);
+  document.getElementById("noch").addEventListener("click",()=>start(R.id));
+  document.getElementById("heim").addEventListener("click",home);
+  mzahl.textContent=S.muenzen-(neu?1:0);
+  if(neu)muenzFlug(()=>{mzahl.textContent=S.muenzen;muenzer.classList.add("puls");setTimeout(()=>muenzer.classList.remove("puls"),450);});
+}
+
+const BOSS={id:"m",name:"Endgegner",gen:lv=>{const t=pick(ALLE.filter(t=>!t.nurLH1&&(lv>=1||!t.lh)));return t.gen(lv);}};
+
+/* ================= Ansichten ================= */
+const app=document.getElementById("app"), zahlEl=document.getElementById("zahl"), zaehler=document.getElementById("zaehler"), mzahl=document.getElementById("mzahl"), muenzer=document.getElementById("muenzer");
+const STERN=(voll,g=1.2)=>voll?`<svg><use href="#st" fill="url(#gold)" stroke="#b86e00" stroke-width="${g}"/></svg>`:`<svg><use href="#st" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.5)" stroke-width="${g}"/></svg>`;
+const STERN_KARTE=voll=>voll?`<svg><use href="#st" fill="url(#gold)" stroke="#b86e00" stroke-width="1"/></svg>`:`<svg><use href="#st" fill="#eef0f7" stroke="#b9c0dc" stroke-width="1"/></svg>`;
+const reihe=(n,f=STERN)=>[0,1,2].map(i=>f(i<n)).join("");
+const ruhig=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+(function himmel(){const h=document.getElementById("himmel");let x="",seed=11;const r=()=>(seed=(seed*9301+49297)%233280)/233280;
+  /* Tiefsee: Lichtstrahlen von oben, Luftblasen, Tauchboot, Quallen und die Lichter der Station – leise im Hintergrund */
+  x+=`<defs><linearGradient id="lst" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bff3ff" stop-opacity=".28"/><stop offset="1" stop-color="#bff3ff" stop-opacity="0"/></linearGradient></defs>`;
+  [[8,14],[27,9],[49,16],[70,8],[86,13]].forEach(([p,w],i)=>{x+=`<svg x="${p}%" y="0" width="${w}%" height="62%" viewBox="0 0 100 100" preserveAspectRatio="none"><path class="licht" style="animation-delay:-${i*2.3}s" d="M35 0H65L100 100H0z" fill="url(#lst)"/></svg>`;});
+  x+=`<svg x="0" y="30%" width="100%" height="120" overflow="visible"><g class="boot" opacity=".35"><g transform="scale(-.42 .42) translate(-270 0)"><rect x="135" y="38" width="44" height="36" rx="8" fill="#FFB300"/><path d="M157 38V18h-20" stroke="#FFB300" stroke-width="6" fill="none"/><path d="M232 92l24-22v66l-24-20z" fill="#E65100"/><ellipse cx="152" cy="104" rx="86" ry="38" fill="#FFD54F"/><circle cx="105" cy="102" r="15" fill="#06304d"/><circle cx="150" cy="102" r="15" fill="#06304d"/><circle cx="193" cy="102" r="11" fill="#06304d"/><path d="M66 104L-60 60V150z" fill="#FFF59D" opacity=".3"/></g></g></svg>`;
+  [[4,62,"#ff8ad8"],[92,48,"#9be7ff"],[88,80,"#c9a2ff"]].forEach(([a,b,c],i)=>{x+=`<svg x="${a}%" y="${b}%" width="70" height="110" viewBox="0 0 70 110" overflow="visible"><g class="qual" style="animation-delay:-${i*3}s" opacity=".3" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round"><path d="M8 40Q8 6 35 6T62 40Q48 48 35 40 22 48 8 40Z" fill="${c}" fill-opacity=".4"/><path d="M18 46q-8 20 0 34t-2 24M35 44q8 20 0 36t2 24M52 46q-6 18 2 32t-2 22"/></g></svg>`;});
+  for(let i=0;i<34;i++)x+=`<circle class="blase" cx="${(r()*100).toFixed(1)}%" cy="105%" r="${(1.5+r()*5).toFixed(1)}" fill="#dff8ff" fill-opacity=".12" stroke="#dff8ff" stroke-opacity=".35" style="animation-duration:${(16+r()*26).toFixed(1)}s;animation-delay:-${(r()*40).toFixed(1)}s"/>`;
+  h.innerHTML=x;})();
+
+let lehrerMsg="";
+function home(){
+  zahlEl.textContent=summe();mzahl.textContent=S.muenzen;
+  let h=`<p class="sub">Schaffe eine Runde mit ${RUNDE} Aufgaben, dann bekommst du einen Stern. Ist deine erste Antwort falsch, hast du noch einen zweiten Versuch. Jeder Stern macht das Spiel schwerer. Der erste Stern öffnet das nächste Spiel. Hast du schon drei Sterne, gibt es Bonussterne, und ${BONUS_PRO_MUENZE} Bonussterne werden zu einem Credit. Wer den Endgegner mit drei Sternen besiegt, kommt ins Master-Level: Jedes Master-Spiel bringt einmal einen Credit.</p><div class="levels">`;
+  for(const L of LEVELS){
+    if(!L.spiele){h+=`<section class="lv zu"><div class="badge">🔒</div><div class="lvkopf"><div><div class="tag">LEVEL ${L.nr}</div><h2>${L.name}</h2></div><div class="klein">${L.info||""}</div></div></section>`;continue;}
+    const n=L.spiele.length, max=n*3, hat=L.spiele.reduce((a,s)=>a+stars(s.id),0);
+    let fertig=0;for(const s of L.spiele){if(stars(s.id)>=1)fertig++;else break;}
+    const fill=n>1?Math.min(fertig,n-1)/(n-1)*100:0;
+    h+=`<section class="lv ${L.spiele.some(offen)?"aktiv":"zu"}"><div class="badge">${L.nr}</div><div class="lvkopf"><div><div class="tag">LEVEL ${L.nr}</div><h2>${L.name}</h2></div>${L.spiele.some(offen)?wahlFeld(L.nr,L.spiele):""}
+      <div class="zahl">${STERN(true)} ${hat} von ${max} Sternen</div></div><div class="bahn"><div class="linie" style="right:${(4-Math.min(4,n))*25+12.5}%"><i style="width:${fill}%"></i></div>`;
+    for(const s of L.spiele){const o=offen(s), st=stars(s.id), cls=!o?"zu":st>=1?"fertig":"jetzt";
+      h+=`<div class="node ${cls}"><button class="kreis" data-play="${s.id}" ${o?"":"disabled"} aria-label="${s.name}${o?"":" (gesperrt)"}">${o?s.nr:"🔒"}</button><b>${s.name}</b>${s.nurLH1?'<span class="lh1">Nur für LH1</span>':""}${s.lh?'<span class="lh1">'+s.lh+'</span>':""}
+        ${cls==="jetzt"?`<button class="btn" data-play="${s.id}">▶ Spielen</button>`:`<div class="sterne">${reihe(st)}</div>`}${(S.bonus[s.id]||0)?`<span class="bonus" title="Bonussterne">+${S.bonus[s.id]} Bonus</span>`:""}</div>`;}
+    h+=`</div></section>`;
+  }
+  const bo=bossOffen();
+  h+=`<section class="lv boss${bo?" aktiv":" zu"}"><div class="badge">${bo?"⚔":"🔒"}</div><div class="lvkopf"><div><div class="tag">FINALE</div><h2>Endgegner</h2><div class="klein">Aufgaben aus allen Leveln</div></div>${bo?wahlFeld("m"):""}
+    ${bo?`<div class="zahl">${STERN(true)} ${stars("m")} von 3 Sternen</div>`:`<div class="klein">erscheint, wenn jedes Spiel in allen Leveln mindestens einen Stern hat</div>`}</div>
+    ${bo?`<div class="bossrow"><div class="sterne">${reihe(stars("m"))}</div>${(S.bonus.m||0)?`<span class="bonus">+${S.bonus.m} Bonus</span>`:""}<button class="btn gold" data-play="m">⚔ Kämpfen</button></div>`:""}</section>`+masterHTML()+`</div>`;
+  h+=`<details${lehrerMsg?" open":""}><summary>Für die Lehrkraft</summary><div class="lehrer">
+    <input type="text" id="code" placeholder="Lehrer-Code" autocomplete="off" aria-label="Lehrer-Code">
+    <button class="btn hell" id="codeBtn">Alle Spiele freischalten</button>
+    ${S.lehrer?`<button class="btn hell" id="sperr">Wieder sperren</button>`:""}
+    <span id="resetBox"><button class="btn hell" id="reset">Fortschritt löschen</button></span>
+    <span class="msg">${lehrerMsg}</span></div></details>`;
+  app.innerHTML=h;
+  app.querySelectorAll("[data-play]").forEach(b=>b.addEventListener("click",()=>start(b.dataset.play)));
+  app.querySelectorAll(".fwahl button").forEach(b=>b.addEventListener("click",()=>{
+    const box=b.closest(".fwahl"), f=+b.dataset.f;S.fehler[box.dataset.fw]=f;save();
+    box.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+    const sm=box.querySelector("small");if(sm)sm.classList.toggle("weg",f!==2);}));
+  document.getElementById("codeBtn").addEventListener("click",()=>{
+    const v=document.getElementById("code").value.trim().toUpperCase();
+    if(codeHash(v)===CODE_H){S.lehrer=true;save();lehrerMsg="Alle Spiele sind freigeschaltet.";}else lehrerMsg="Der Code stimmt nicht.";home();});
+  const sp=document.getElementById("sperr");if(sp)sp.addEventListener("click",()=>{S.lehrer=false;save();lehrerMsg="Die Spiele sind wieder gesperrt. Die Sterne bleiben erhalten.";home();});
+  document.getElementById("reset").addEventListener("click",()=>{
+    document.getElementById("resetBox").innerHTML=`<span class="msg">Wirklich alles löschen?</span> <button class="btn hell" id="resJa">Ja</button> <button class="btn hell" id="resNein">Nein</button>`;
+    document.getElementById("resJa").addEventListener("click",()=>{S={stars:{},bonus:{},fehler:S.fehler,topf:0,muenzen:0,mcredit:{},lehrer:false};save();lehrerMsg="Der Fortschritt wurde gelöscht.";home();});
+    document.getElementById("resNein").addEventListener("click",home);});
+  window.scrollTo({top:0});
+}
+
+let R=null, letzte="";
+const schluessel=a=>a.q+"|"+(a.svg||"")+"|"+(a.opts?a.opts.slice().sort().join("/"):a.form?a.loes:a.num);
+function start(id){
+  zahlEl.textContent=summe();
+  const ma=MASTER.find(t=>t.id===id);
+  const spiel=id==="m"?BOSS:ma||ALLE.find(t=>t.id===id);
+  const lv=ma?0:Math.min(2,stars(id));
+  R={spiel,id,lv,n:spiel.runde||RUNDE,i:0,res:[],aufgaben:[],master:!!ma};
+  const seen=new Set();let versuche=0,grenz=0;
+  const kat=a=>a.kat||(a.opts?a.opts[a.ans]:a.q);
+  while(R.aufgaben.length<R.n){
+    const a=spiel.gen(lv,R.aufgaben.length), k=schluessel(a), n=R.aufgaben.length, vorher=n?schluessel(R.aufgaben[n-1]):letzte;
+    versuche++;
+    if(k===vorher)continue;                                   /* nie zweimal dieselbe Aufgabe hintereinander */
+    if(versuche<2000){
+      if(seen.has(k))continue;                                /* keine Wiederholung in der Runde */
+      if(n>=2&&kat(R.aufgaben[n-1])===kat(a)&&kat(R.aufgaben[n-2])===kat(a))continue; /* höchstens 2x dieselbe Lösung hintereinander */
+      if(a.grenz&&grenz>=2)continue;                          /* Grenzwerte (89°, 181° …) höchstens zweimal */
+    }
+    if(a.grenz)grenz++;
+    seen.add(k);R.aufgaben.push(a);
+  }
+  letzte=schluessel(R.aufgaben[R.n-1]);
+  show();
+}
+const punkte=()=>`<div class="dots" aria-label="Fortschritt">${R.aufgaben.map((_,i)=>`<span class="dot ${R.res[i]===true?"ok":R.res[i]==="gelb"?"gelb":R.res[i]===false?"err":i===R.i?"now":""}"></span>`).join("")}</div>`;
+const fehlerAnzeige=()=>{const f=R.res.filter(x=>x===false).length;if(R.master){const z=R.res.filter(x=>x==="gelb").length;return `<span id="fehlz" class="fehlz${f>0||z>2?" zuviel":""}">Fehler: ${f} (erlaubt: 0) · Zweitversuche: ${z} (erlaubt: 2)</span>`;}return `<span id="fehlz" class="fehlz${f>erlaubt()?" zuviel":""}">Fehler: ${f} (erlaubt: ${erlaubt()})</span>`;};
+function kopf(){
+  const name=R.id==="m"?"Endgegner":R.master?`Master ${R.spiel.nr}: ${R.spiel.name}`:`Spiel ${R.spiel.nr}: ${R.spiel.name}`;
+  return `<div class="bar"><span class="titel">${name}<small>${R.master?"💎 Master-Level":"Schwierigkeit "+"★".repeat(R.lv+1)}</small></span>${fehlerAnzeige()}<button class="btn hell" id="abbr">Zur Übersicht</button></div>${punkte()}`;
+}
+function show(){
+  const a=R.aufgaben[R.i];R.versuch=0;
+  const T=x=>HTML?x:esc(x), EINH=a.unit!=null?a.unit:STD_EINHEIT;
+  let h=kopf()+`<section class="card"><p class="frage">${T(a.q)}</p>${a.svg||a.live?`<div class="fig" id="fig">${a.live?a.live(null):a.svg}</div>`:""}`;
+  if(a.opts)h+=`<div class="opts">${a.opts.map((o,i)=>`<button data-o="${i}">${T(o)}</button>`).join("")}</div>`;
+  else if(a.form)h+=`<div class="form">${a.form}<div><button class="btn" type="button" id="pruefBtn">Prüfen</button></div></div>`;
+  else h+=`<div class="num" id="numForm"><label for="ein">${a.label||"Antwort:"}</label><input type="text" id="ein" inputmode="decimal" autocomplete="off"> <span class="einheit">${EINH}</span><button class="btn" type="button" id="pruefBtn">Prüfen</button></div>`;
+  h+=`<div id="fb"></div></section>`;
+  app.innerHTML=h;
+  document.getElementById("abbr").addEventListener("click",home);
+  if(a.nach)a.nach();
+  /* Tasten für −, Komma und Bruchstrich: Nicht jede Bildschirmtastatur hat ein Minus */
+  const EF=[...app.querySelectorAll(".zf,#ein")];
+  if(EF.length){let ak=EF[0];EF.forEach(f=>f.addEventListener("focus",()=>ak=f));const m=document.createElement("span");m.className="mtast";m.innerHTML=["−",",",...(a.form&&/Schrägstrich/.test(a.form)?["/"]:[])].map(k=>`<button type="button" tabindex="-1" aria-label="${k==="−"?"Minus":k===","?"Komma":"Bruchstrich"} einfügen">${k}</button>`).join("");
+    m.querySelectorAll("button").forEach(b=>{b.addEventListener("pointerdown",e=>e.preventDefault());b.addEventListener("click",()=>{if(ak.disabled)return;const s=ak.selectionStart??ak.value.length,en=ak.selectionEnd??s,k=b.textContent;ak.value=ak.value.slice(0,s)+k+ak.value.slice(en);ak.focus();try{ak.setSelectionRange(s+1,s+1);}catch(e){}ak.dispatchEvent(new Event("input",{bubbles:true}));});});
+    document.getElementById("pruefBtn").after(m);}
+  const hinweis=(extra)=>{document.getElementById("fb").innerHTML=`<div class="fb hinweis">Prüfe noch einmal! <span>Du hast noch einen zweiten Versuch.${extra?" "+extra:""}</span></div>`;};
+  if(a.opts)app.querySelectorAll("[data-o]").forEach(b=>b.addEventListener("click",()=>{
+    const k=+b.dataset.o;
+    if(k!==a.ans&&R.versuch===0){R.versuch=1;b.classList.add("gelb");b.disabled=true;hinweis();return;}
+    app.querySelectorAll("[data-o]").forEach(x=>{x.disabled=true;x.classList.remove("gelb");if(+x.dataset.o===a.ans)x.classList.add("richtig");});
+    if(k!==a.ans)b.classList.add("falsch");feedback(k===a.ans,a);}));
+  else if(a.form){const ins=[...app.querySelectorAll(".fx")], btnP=document.getElementById("pruefBtn");const f1=ins.find(x=>!x.readOnly);if(f1)f1.focus({preventScroll:true});
+    ins.forEach(x=>x.addEventListener("input",()=>x.classList.remove("gelb")));
+    const pruef=()=>{const v=ins.map(x=>x.value);
+      if(v.some(x=>!x.trim())){document.getElementById("fb").innerHTML=`<div class="fb hinweis">${ins.some(x=>x.readOnly)?(app.querySelector(".karten")?"Tippe zuerst alle Zahlen an.":"Tippe zuerst eine Stelle an."):"Fülle zuerst alle Felder aus."}</div>`;return;}
+      const r=a.check(v), ok=r.every(Boolean);
+      if(!ok&&R.versuch===0){R.versuch=1;ins.forEach((x,k)=>x.classList.toggle("gelb",!r[k]));hinweis(a.tipp?a.tipp(v,r):"");return;}
+      ins.forEach((x,k)=>{x.disabled=true;x.classList.remove("gelb");x.classList.add(r[k]?"gut":"schlecht");});btnP.disabled=true;feedback(ok,a);};
+    btnP.addEventListener("click",pruef);ins.forEach(x=>x.addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();pruef();}}));}
+  else{const inp=document.getElementById("ein");inp.focus();
+    inp.addEventListener("input",()=>{inp.classList.remove("gelb");if(a.live)document.getElementById("fig").innerHTML=a.live(zahl(inp.value));});
+    const btnP=document.getElementById("pruefBtn");const pruef=()=>{
+      const v=zahl(inp.value);if(isNaN(v)){if(inp.value.trim())document.getElementById("fb").innerHTML=`<div class="fb hinweis">Das ist keine Zahl. Schreibe zum Beispiel −3,5.</div>`;return;}
+      const ok=Math.abs(v-a.num)<(a.tol||Math.min(1e-9,Math.abs(a.num||1)*1e-6));
+      if(!ok&&R.versuch===0){R.versuch=1;inp.classList.add("gelb");hinweis(a.tipp?a.tipp(v):"");inp.select();return;}
+      inp.classList.remove("gelb");inp.disabled=true;btnP.disabled=true;feedback(ok,a);};
+    btnP.addEventListener("click",pruef);inp.addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();pruef();}});}
+}
+function feedback(ok,a){
+  R.res[R.i]=ok?(R.versuch?"gelb":true):false;const EINH=a.unit!=null?a.unit:STD_EINHEIT;
+  document.getElementById("fb").innerHTML=`<div class="fb ${ok?"ok":"err"}">${ok?(R.versuch?"Richtig – im zweiten Versuch!":"Richtig!"):"Leider falsch."+(a.loes?` Richtig ist: ${a.loes}`:a.num!=null?` Richtig ist ${dez(a.num)}${EINH?(EINH==="°"?"":" ")+EINH:""}.`:"")}<span class="ex">${HTML?a.ex:esc(a.ex)}</span></div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="weiter">${R.i<R.n-1?"Weiter ▶":"Zum Ergebnis ▶"}</button></div>`;
+  app.querySelector(".dots").outerHTML=punkte();
+  const fz=document.getElementById("fehlz");if(fz)fz.outerHTML=fehlerAnzeige();
+  const w=document.getElementById("weiter");w.focus();
+  w.addEventListener("click",()=>{R.i++;R.i<R.n?show():ende();});
+}
+function geschafftText(){const f=R.res.filter(x=>x===false).length,z=R.res.filter(x=>x==="gelb").length;
+  const zt=z?`${z} ${z===1?"Zweitversuch":"Zweitversuchen"}`:"";
+  if(!f&&!z)return "Fehlerfrei!";
+  if(!f)return `Geschafft ohne Fehler mit ${zt}!`;
+  return `Geschafft mit ${f} ${f===1?"Fehler":"Fehlern"}${z?" und "+zt:""}!`;}
+function ende(){
+  if(R.master)return masterEnde();
+  const richtig=R.res.filter(x=>x).length, fehler=R.n-richtig, geschafft=fehler<=erlaubt();
+  const vorherOffen=ALLE.filter(offen).length, bossVorher=bossOffen(), masterVorher=masterSichtbar(), alt=summe();
+  let neuStern=false,bonus=false,neueMuenze=false;
+  if(geschafft&&stars(R.id)<3){S.stars[R.id]=stars(R.id)+1;neuStern=true;save();}
+  else if(geschafft){S.bonus[R.id]=(S.bonus[R.id]||0)+1;S.topf++;bonus=true;
+    if(S.topf>=BONUS_PRO_MUENZE){S.topf-=BONUS_PRO_MUENZE;S.muenzen++;neueMuenze=true;}save();}
+  const neuSpiel=ALLE.filter(offen).length>vorherOffen, neuBoss=!bossVorher&&bossOffen();
+  let txt;
+  if(geschafft)txt=neuStern?(geschafftText()+" Du bekommst einen Stern."):(neueMuenze?"Bonusstern! Fünf Bonussterne sind voll: Du bekommst einen Credit!":"Bonusstern! Sammle weiter für den nächsten Credit.");
+  else txt=`${richtig} von ${R.n} richtig. ${["Ohne Fehler","Mit höchstens einem Fehler","Mit höchstens 2 Fehlern"][erlaubt()]} bekommst du einen Stern. Versuch es gleich noch einmal!`;
+  const neuMaster=!masterVorher&&masterSichtbar();
+  const banner=neuMaster?`<div class="banner">💎 Das Master-Level ist freigeschaltet!</div>`:neuBoss?`<div class="banner">⚔ Der Endgegner ist erschienen!</div>`:neuSpiel?`<div class="banner">🔓 Ein neues Spiel ist freigeschaltet!</div>`:"";
+  const s=stars(R.id), zeigt=neuStern?s-1:s;
+  app.innerHTML=kopf()+`<section class="card ende"><div class="gross" id="gross">${reihe(zeigt,STERN_KARTE)}</div><p class="frage">${txt}</p>${bonus?`<div class="topf" aria-label="Bonussterne bis zum nächsten Credit">${neueMuenze?"":Array.from({length:BONUS_PRO_MUENZE},(_,i)=>`<i class="${i<S.topf?"voll":""}"></i>`).join("")} <svg viewBox="0 0 300 300"><use href="#credit"/></svg></div>`:""}${banner}
+    <div class="row"><button class="btn" id="noch">${neuStern&&s<3?"Nächste Runde (schwerer) ▶":"Noch eine Runde ▶"}</button><button class="btn hell" id="heim" style="color:#1b2559;background:#eef0f7;box-shadow:0 5px 0 #b9c0dc">Zur Übersicht</button></div></section>`;
+  document.getElementById("abbr").addEventListener("click",home);
+  document.getElementById("noch").addEventListener("click",()=>start(R.id));
+  document.getElementById("heim").addEventListener("click",home);
+  zahlEl.textContent=alt;mzahl.textContent=S.muenzen-(neueMuenze?1:0);
+  if(neueMuenze)muenzFlug(()=>{mzahl.textContent=S.muenzen;muenzer.classList.add("puls");setTimeout(()=>muenzer.classList.remove("puls"),450);});
+  if(neuStern)sternFlug(()=>{const gr=document.getElementById("gross");if(gr)gr.innerHTML=reihe(s,STERN_KARTE);zahlEl.textContent=summe();
+    zaehler.classList.add("puls");setTimeout(()=>zaehler.classList.remove("puls"),450);});
+}
+function muenzFlug(fertig){
+  if(ruhig||!document.body.animate){fertig();return;}
+  const box=document.createElement("div");box.className="mflug";box.innerHTML=`<svg viewBox="0 0 300 300"><use href="#credit"/></svg>`;document.body.appendChild(box);
+  const coin=box.firstChild;
+  for(let i=0;i<22;i++){const g=document.createElement("div");g.className="glitzer";g.style.left="50%";g.style.top="45%";document.body.appendChild(g);
+    const w=i/22*Math.PI*2, d=130+Math.random()*110;
+    g.animate([{transform:"translate(-50%,-50%) scale(1)",opacity:1},{transform:`translate(calc(-50% + ${Math.cos(w)*d}px),calc(-50% + ${Math.sin(w)*d}px)) scale(.2)`,opacity:0}],{duration:1000,delay:300,easing:"cubic-bezier(.2,.7,.3,1)"}).onfinish=()=>g.remove();}
+  box.animate([{transform:"translateY(-60vh) scale(.4)"},{transform:"translateY(0) scale(1.15)",offset:.75},{transform:"translateY(0) scale(1)"}],{duration:700,easing:"cubic-bezier(.3,1.4,.5,1)",fill:"forwards"});
+  coin.animate([{transform:"rotateY(0deg)"},{transform:"rotateY(1080deg)"}],{duration:1700,easing:"cubic-bezier(.2,.6,.3,1)",fill:"forwards"}).onfinish=()=>setTimeout(()=>{
+    const z=muenzer.getBoundingClientRect(), b=box.getBoundingClientRect();
+    const dx=z.left+z.width*0.2-(b.left+b.width/2), dy=z.top+z.height/2-(b.top+b.height/2);
+    box.animate([{transform:"translate(0,0) scale(1)"},{transform:`translate(${dx}px,${dy}px) scale(.15)`}],{duration:850,easing:"cubic-bezier(.5,0,.2,1)",fill:"forwards"}).onfinish=()=>{box.remove();fertig();};
+  },250);
+}
+function sternFlug(fertig){
+  if(ruhig||!document.body.animate){fertig();return;}
+  const st=document.createElementNS("http://www.w3.org/2000/svg","svg");st.setAttribute("class","flug");st.setAttribute("viewBox","0 0 24 24");
+  st.innerHTML=`<use href="#st" fill="url(#gold)" stroke="#fff6c8" stroke-width=".6"/>`;document.body.appendChild(st);
+  for(let i=0;i<18;i++){const g=document.createElement("div");g.className="glitzer";g.style.left="50%";g.style.top="45%";document.body.appendChild(g);
+    const w=i/18*Math.PI*2, d=120+Math.random()*90;
+    g.animate([{transform:"translate(-50%,-50%) scale(1)",opacity:1},{transform:`translate(calc(-50% + ${Math.cos(w)*d}px),calc(-50% + ${Math.sin(w)*d}px)) scale(.2)`,opacity:0}],{duration:900,delay:250,easing:"cubic-bezier(.2,.7,.3,1)"}).onfinish=()=>g.remove();}
+  const a1=st.animate([{transform:"scale(0) rotate(-180deg)",opacity:0},{transform:"scale(1.35) rotate(20deg)",opacity:1,offset:.6},{transform:"scale(1) rotate(0deg)",opacity:1}],{duration:800,easing:"ease-out",fill:"forwards"});
+  a1.onfinish=()=>setTimeout(()=>{
+    const z=zaehler.getBoundingClientRect(), s=st.getBoundingClientRect();
+    const dx=z.left+z.width*0.18-(s.left+s.width/2), dy=z.top+z.height/2-(s.top+s.height/2);
+    st.animate([{transform:"translate(0,0) scale(1) rotate(0deg)"},{transform:`translate(${dx}px,${dy}px) scale(.18) rotate(360deg)`}],{duration:850,easing:"cubic-bezier(.5,0,.2,1)",fill:"forwards"}).onfinish=()=>{st.remove();fertig();};
+  },350);
+}
+home();
+})();
+</script>
+
+</body></html>
