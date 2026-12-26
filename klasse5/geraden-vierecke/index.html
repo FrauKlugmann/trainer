@@ -1,0 +1,845 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<title>Trainer Geraden und Vierecke – Klasse 5</title><meta name="claude:search" content="Mathe-Trainer als Levelspiel „Das Baumhausdorf“: Strecke, Strahl, Gerade, senkrecht, parallel, Abstand, Vierecke und Koordinaten für Klasse 5">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: Levelspiel im Tierpark. Startseite = Level-Pfad, Spielfeld = weiße Aufgabenkarte, Sterne fliegen zum Zähler oben */
+:root{
+  color-scheme:dark;
+  --nacht1:#1f1036; --nacht2:#341544; --nacht3:#4e1f33;
+  --text:#ffffff; --leise:#e2c6ee; --glas:rgba(255,255,255,.08); --glasrand:rgba(255,255,255,.2);
+  --gold:#ffd54a; --goldd:#f29a00; --gruen:#00a97e; --gruend:#00694e;
+  --karte:#ffffff; --tinte:#111111; --ok:#1b7a3e; --okbg:#e3f5e9; --err:#b3261e; --errbg:#fdecea;
+  --font:Arial,"Liberation Sans",Helvetica,sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--nacht1)}
+body{margin:0;min-height:100vh;color:var(--text);font-family:var(--font);font-size:18px;line-height:1.45;
+  background:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/34px 34px,linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/34px 34px,radial-gradient(700px 380px at 85% -5%,rgba(255,150,60,.38) 0%,transparent 60%),radial-gradient(600px 360px at 5% 105%,rgba(255,80,140,.25) 0%,transparent 60%),linear-gradient(180deg,var(--nacht1) 0%,var(--nacht2) 55%,var(--nacht3) 100%);background-attachment:fixed;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 28px}
+#himmel{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.schule{font-size:.75rem;letter-spacing:.14em;color:var(--leise)}
+.zurueck{display:inline-block;margin:0 0 8px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;font-weight:700;font-size:.9rem;text-decoration:none;backdrop-filter:blur(6px)}
+.zurueck:hover{background:rgba(255,255,255,.26)}
+h1{margin:2px 0 0;font-size:clamp(1.7rem,4.5vw,2.5rem);line-height:1.1}
+h1 span{color:var(--gold)}
+.zaehler{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.25);border-radius:999px;padding:7px 16px;font-weight:700;font-size:1.2rem;font-variant-numeric:tabular-nums;transition:transform .25s}
+.zaehler svg{width:28px;height:28px}
+.zaehlwerk{display:flex;gap:10px;flex-wrap:wrap}
+.bonus{display:inline-flex;align-items:center;gap:3px;font-size:.85rem;font-weight:700;color:#1b2559;background:#ffe98a;border-radius:999px;padding:2px 9px}
+.topf{display:flex;align-items:center;gap:6px;justify-content:center;color:#1b2559;font-size:.95rem}
+.topf i{width:16px;height:16px;border-radius:50%;border:2px solid #f2a900;display:inline-block}
+.topf i.voll{background:#ffd23f}
+.topf svg{width:30px;height:30px}
+.mflug{position:fixed;left:50%;top:45%;width:200px;height:200px;margin:-100px 0 0 -100px;z-index:50;pointer-events:none;perspective:600px}
+.mflug svg{width:100%;height:100%;filter:drop-shadow(0 0 22px rgba(255,213,74,.9))}
+.zaehler.puls{transform:scale(1.25);box-shadow:0 0 30px rgba(255,213,74,.7)}
+.sub{color:#f1e2f6;margin:0}
+#app{display:flex;flex-direction:column;gap:18px}
+/* Level-Pfad */
+.levels{position:relative;display:flex;flex-direction:column;gap:20px;padding-left:66px}
+.levels:before{content:"";position:absolute;left:28px;top:36px;bottom:36px;border-left:4px dashed rgba(255,255,255,.25)}
+.lv{position:relative;border-radius:20px;padding:16px 20px;background:var(--glas);border:1.5px solid var(--glasrand)}
+.lv .badge{position:absolute;left:-66px;top:14px;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1.5rem;background:#0b4f74;border:3px solid rgba(255,255,255,.35)}
+.lv.aktiv{background:linear-gradient(135deg,rgba(255,213,74,.16),rgba(0,169,126,.14));border:2px solid var(--gold);box-shadow:0 0 40px rgba(255,213,74,.22)}
+.lv.aktiv .badge{background:var(--gold);color:#1b2559;border-color:#fff}
+.lv.zu{opacity:.62}
+.lvkopf{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.tag{font-size:.8rem;letter-spacing:.18em;color:var(--gold);font-weight:700}
+.lvkopf h2{margin:2px 0 0;font-size:1.45rem;text-wrap:balance}
+.lv.zu h2{color:#e6d3ef}
+.klein{font-size:.85rem;color:var(--leise)}
+.zahl{display:flex;align-items:center;gap:6px;color:#f5eafa;font-size:.95rem}
+.zahl svg{width:20px;height:20px}
+.lvkopf>div:first-child{flex:1 1 200px;min-width:0}
+.fwahl{display:flex;flex-direction:column;align-items:center;gap:3px;margin:0 14px 0 auto}
+.lvkopf .zahl{min-width:148px;justify-content:flex-end}
+.fwz{display:flex;align-items:center;gap:10px;font-size:.95rem;font-weight:700;color:#fff}
+.fwk{display:inline-flex;gap:6px}
+.fwk button{font:inherit;font-size:1.1rem;font-weight:800;cursor:pointer;width:44px;height:44px;border-radius:50%;border:2.5px solid rgba(255,255,255,.45);background:rgba(0,0,0,.25);color:#fff;padding:0;touch-action:manipulation}
+.fwk button[aria-pressed=true]{background:var(--gold);border-color:#fff;color:#1b2559}
+.fwahl small{font-size:.8rem;color:#fff;opacity:.85}.fwahl small.weg{visibility:hidden}
+.bahn{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
+.bahn .linie{position:absolute;left:12.5%;right:12.5%;top:41px;height:6px;border-radius:3px;background:rgba(255,255,255,.2)}
+.bahn .linie i{display:block;height:100%;border-radius:3px;background:var(--gold)}
+.node{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;min-width:0}
+.kreis{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;font-size:1.6rem;font-weight:800;background:#0b4f74;border:4px solid rgba(255,255,255,.3);color:#fff;padding:0;cursor:pointer}
+.node.fertig .kreis{background:radial-gradient(circle at 35% 30%,#ffe98a,#f5b400);color:#5a3b00;border-color:#fff3c4}
+.node.jetzt .kreis{background:#fff;color:#1b2559;border-color:var(--gold);box-shadow:0 0 0 8px rgba(255,213,74,.25),0 0 30px rgba(255,213,74,.7);animation:puls 2s ease-in-out infinite}
+.node.zu .kreis{background:#0a3049;color:#8fb6c9;cursor:not-allowed}
+@keyframes puls{50%{box-shadow:0 0 0 14px rgba(255,213,74,.12),0 0 40px rgba(255,213,74,.9)}}
+.node b{font-size:1rem}
+.lh1{display:inline-block;margin:2px 0 4px;padding:1px 8px;border-radius:999px;background:#C62828;color:#fff;font-size:.75rem;font-weight:800}
+.sterne{display:flex;gap:3px}
+.sterne svg{width:28px;height:28px}
+.btn{font:inherit;cursor:pointer;border:0;background:var(--gruen);color:#fff;font-weight:800;font-size:1rem;border-radius:999px;padding:9px 22px;box-shadow:0 5px 0 var(--gruend);touch-action:manipulation}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--gruend)}
+.btn.hell{background:rgba(255,255,255,.14);box-shadow:0 5px 0 rgba(0,0,0,.35)}
+.btn.gold{background:var(--gold);color:#1b2559;box-shadow:0 5px 0 #b88a00}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.boss{background:linear-gradient(135deg,rgba(220,60,60,.22),rgba(255,213,74,.10));border:1.5px dashed rgba(255,120,120,.7)}
+.boss .badge{background:#7a1f2b}
+.boss.aktiv{border:2px solid #ff7a7a;box-shadow:0 0 40px rgba(255,90,90,.3)}
+.boss.aktiv .badge{background:#d23a3a;color:#fff}
+.bossrow{display:flex;align-items:center;gap:16px;margin-top:12px;flex-wrap:wrap}
+details{border:1.5px dashed var(--glasrand);border-radius:12px;padding:8px 14px;color:var(--leise)}
+summary{cursor:pointer}
+.lehrer{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+input[type=text]{font:inherit;border:2px solid var(--glasrand);background:rgba(0,0,0,.25);color:#fff;border-radius:10px;padding:8px 12px;width:12em;max-width:100%}
+.msg{font-size:.9rem}
+/* Spielfeld */
+.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.bar .titel{font-weight:700}
+.bar .titel small{display:block;font-weight:400;color:var(--leise);font-size:.85rem}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dot{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.35)}
+.dot.ok{background:#3fd08a;border-color:#3fd08a} .dot.err{background:#ff6b6b;border-color:#ff6b6b} .dot.now{border-color:var(--gold);box-shadow:0 0 10px var(--gold)}
+.card{position:relative;background:var(--karte);color:var(--tinte);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.frage{font-size:1.3rem;font-weight:700;margin:0}
+.fig{display:flex;justify-content:center}
+.fig svg{max-width:100%;height:auto}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.opts button{font:inherit;cursor:pointer;padding:14px 10px;font-size:1.1rem;font-weight:700;border:2.5px solid #1b2559;border-radius:14px;background:#fff;color:#1b2559;box-shadow:0 4px 0 #1b2559;touch-action:manipulation}
+.opts button:disabled{cursor:default}
+.opts button.richtig{background:var(--okbg);border-color:var(--ok);color:var(--ok);box-shadow:0 4px 0 var(--ok)}
+.opts button.falsch{background:var(--errbg);border-color:var(--err);color:var(--err);box-shadow:0 4px 0 var(--err)}
+.num{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:1.2rem}
+.num input{font:inherit;font-size:1.3rem;width:6em;text-align:center;border:2.5px solid #1b2559;border-radius:12px;padding:8px;color:#111;background:#fff}
+.fb{padding:12px 16px;font-weight:700;border-radius:12px}
+.fb.ok{background:var(--okbg);color:var(--ok)} .fb.err{background:var(--errbg);color:var(--err)}
+
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.ende{align-items:center;text-align:center}
+.ende .gross{display:flex;gap:10px}
+.ende .gross svg{width:64px;height:64px}
+.ende .frage{color:#1b2559}
+/* Sternflug */
+.flug{position:fixed;left:50%;top:45%;width:170px;height:170px;margin:-85px 0 0 -85px;z-index:50;pointer-events:none;filter:drop-shadow(0 0 25px rgba(255,213,74,.9))}
+.glitzer{position:fixed;z-index:49;width:10px;height:10px;border-radius:50%;background:#fff3b0;pointer-events:none;box-shadow:0 0 12px #ffd54a}
+.banner{background:linear-gradient(90deg,var(--gold),#ffe98a);color:#1b2559;font-weight:800;border-radius:14px;padding:10px 16px;text-align:center}
+.fuss{text-align:right;color:var(--leise);font-size:.82rem;font-style:italic;margin:6px 0 0}
+@media (max-width:640px){
+  .bahn{grid-template-columns:repeat(2,minmax(0,1fr))}.bahn .linie{display:none}
+  .lvkopf>div:first-child{flex-basis:100%}.fwahl{margin:0;align-items:flex-start}.lvkopf .zahl{justify-content:flex-start}.levels{padding-left:0}.levels:before{display:none}.lv .badge{position:static;width:44px;height:44px;font-size:1.1rem;margin-bottom:8px}
+  .kreis{width:72px;height:72px;font-size:1.3rem}
+  .lv.master .bahn{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 .12em;font-size:.95em}
+.fr span:first-child{border-bottom:2px solid currentColor;padding:0 .15em}
+.frage .fr{font-size:1em}
+.cG{color:#1565C0}.cW{color:#C2410C}.cP{color:#2e7d32}
+.num .einheit{font-weight:700}
+.opts button.gelb{background:#FFF3B0;border-color:#C99700;color:#7a5a00;box-shadow:0 4px 0 #C99700}
+.num input.gelb{background:#FFF3B0;border-color:#C99700}
+.fb.hinweis{background:#FFF3B0;color:#7a5a00}
+.fb > span{display:block;font-weight:400;color:var(--tinte);margin-top:4px}
+.fb span.fr{display:inline-flex;margin:0 .12em}.fb .fr span{display:block;margin:0}
+.form{display:flex;flex-direction:column;gap:16px;font-size:1.25rem}
+.glw,.glx{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.glb{display:inline-flex;flex-direction:column;align-items:center;gap:6px;font-weight:700}
+.glb .oben{border-bottom:3px solid #111;padding:0 6px 8px}
+.glb > span:last-child{min-height:52px;display:flex;align-items:center;gap:6px}
+.gleich{font-size:1.6rem;font-weight:700}
+.form input.fx{font:inherit;font-size:1.25rem;width:5em;text-align:center;border:2.5px solid #1b2559;border-radius:12px;padding:6px;color:#111;background:#fff}
+.form input.fx.satz{display:block;width:100%;box-sizing:border-box;text-align:left;margin-top:6px;font-weight:400}
+.form input.fx.gelb{background:#FFF3B0;border-color:#C99700}
+.form input.fx.gut{background:var(--okbg);border-color:var(--ok)}
+.form input.fx.schlecht{background:var(--errbg);border-color:var(--err)}
+.form .einheit,.satzlab{font-weight:700}
+.dot.gelb{background:#ffd54a;border-color:#ffd54a}
+.fehlz{font-weight:700;font-size:.95rem;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.3);border-radius:999px;padding:5px 14px}
+.lv.master,.lv.master.aktiv{background:#141014;border:2px solid #d4af37;box-shadow:0 0 40px rgba(212,175,55,.22)}
+.lv.master .badge{background:#d4af37;color:#2a1e00;border-color:#f5d77a}
+.master .tag{color:#d4af37;letter-spacing:.22em}
+.master h2,.master.zu h2{color:#f5d77a}
+.master .klein{color:#cbb98a}
+.master .zahl{color:#f5d77a}
+.master .bahn{grid-template-columns:repeat(5,minmax(0,1fr))}
+.master .bahn .linie{left:10%;right:10%;background:#4a3d2a}
+.master .bahn .linie i{background:#d4af37}
+.master .node.fertig .kreis{background:radial-gradient(circle at 35% 30%,#fff3c4,#d4af37);color:#2a1e00;border-color:#fff3c4}
+.master .node.jetzt .kreis{background:#fff;color:#141014;border-color:#d4af37;box-shadow:0 0 0 8px rgba(212,175,55,.25),0 0 30px rgba(212,175,55,.7)}
+.master .node.zu .kreis{background:#2a2228;color:#8a7a6a;border-color:#5a4a3a}
+.master .btn{background:#d4af37;color:#2a1e00;box-shadow:0 5px 0 #8a6d14}
+.mcred{display:flex;align-items:center;gap:4px;color:#f5d77a;font-weight:700}
+.mcred svg{width:32px;height:32px}
+.ende .mgross svg{width:90px;height:90px}
+.fehlz.zuviel{background:#ff6b6b;border-color:#ff6b6b;color:#fff}
+
+/* Szene Das Baumhausdorf */
+:root{--nacht1:#16321f;--nacht2:#0f2417;--nacht3:#08150d;--leise:#dcebcf}
+html{background:#08150d}
+body{background:linear-gradient(180deg,#26375f 0%,#8a5a6a 30%,#e29a5c 48%,#3c5a34 66%,#0d1f13 100%) fixed!important}
+.sub{background:rgba(14,34,20,.82);border-radius:16px;padding:12px 18px;color:#fff!important}h1,.schule{text-shadow:0 2px 8px #0009}.schule{color:#fff}.lv{background:rgba(14,34,20,.84)}.lv.aktiv{background:linear-gradient(135deg,rgba(38,84,46,.9),rgba(16,42,26,.94))}.lv .badge,.kreis{background:#7a4b12}.node.zu .kreis{background:#2b4030;color:#c4d6c4}.lv.zu{opacity:.85}.lv.zu h2{color:#efe6d0}.zahl{color:#fdf6e3}.boss{background:rgba(84,20,28,.82)}
+.rom{font-family:Georgia,"Times New Roman",serif;letter-spacing:.05em}.wo{hyphens:auto;overflow-wrap:anywhere}.cO{color:#C2410C}
+#ein{width:min(12em,60vw)!important}h1,.schule,.bar .titel{text-shadow:0 0 6px #08150d,0 2px 8px #000}
+.funkel{animation:lsch 3.4s ease-in-out infinite}
+.frage .stri,.fig .stri,.dtn .stri{height:1.6em}.form .dtt{font-size:1.05rem}.card .dtt{font-size:1.1rem}.fig>.dtw,.fig>.dtn{max-width:100%}.fb .stri{display:inline-block}.form .dtn{justify-content:flex-start}.fig>.stri{height:2.6em!important;width:auto!important}
+.stri{vertical-align:middle;overflow:visible;display:inline-block;max-width:none!important}.stri line{stroke:#111;stroke-width:2;stroke-linecap:round}
+.ta{display:inline-flex;align-items:center;gap:6px;height:2.1em;min-width:9.4em;border-bottom:2px solid #222;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;background:#EAF6FA;border-radius:8px 8px 0 0;padding:0 6px}
+.ta input,.dtw input{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;padding:0!important;border:0!important;pointer-events:none}
+.ta .stri{height:1.5em;width:7.9em}.ta .stri line{stroke:#1565C0}.ta .wen{font:700 1em Arial;width:1.9em;height:1.9em;border-radius:50%;border:1.5px solid #999;background:#fff;color:#444;cursor:pointer;padding:0;line-height:1;margin-left:auto}
+.dtw{position:relative;display:inline-block;max-width:100%}.dia{display:block;max-width:100%;height:auto;background:#fff}.gi{stroke:#b9c4c4;stroke-width:.5}.ax{fill:none;stroke:#000;stroke-width:1.3}
+.hit{fill:transparent;cursor:pointer;touch-action:none}.saeule{fill:#1565C0;fill-opacity:.78;pointer-events:none}
+.saeule.gu{fill:#2E7D32}.saeule.fa{fill:#C62828}.saeule.ge{fill:#E0A100}.ta.gu .stri line{stroke:#2E7D32}.ta.fa .stri line{stroke:#C62828}.ta.ge .stri line{stroke:#B07C00}.ta.fa{background:#FFEBEE}.ta.gu{background:#E8F5E9}.ta.ge{background:#FFF3B0}
+.dtt{border-collapse:collapse;color:#111;background:#fff}.dtt td,.dtt th{border:1.4px solid #000;padding:.2em .7em;text-align:center}.dtt th{background:#e6e6e6}
+.dtn{display:flex;gap:22px;flex-wrap:wrap;align-items:center;justify-content:center}.urli{background:#f4f6f6;border:1.4px solid #bbb;border-radius:8px;padding:.4em .8em;line-height:1.7;color:#111}
+.cV{color:#6A1B9A}.cO{color:#C2410C}.cGr{color:#555}.cB{color:#1565C0}
+.mform{font-size:1.2rem;font-weight:700;line-height:2.3}.mform .fx{font:inherit;font-weight:700;line-height:1.2;height:1.95em;border:2px solid #333;border-radius:8px;padding:0 .3em}.mform sup .fx{font-size:1.15rem;height:1.8em;vertical-align:.35em}
+.mhilf{font-size:.9rem;color:#444;margin-top:4px;font-weight:400}
+.nw{white-space:nowrap}.form .lese{background:#EAF6FA!important;border-style:dashed!important}.form .lese.gelb{background:#FFF3B0!important}
+.form .lese.gut{background:var(--okbg)!important}.form .lese.schlecht{background:var(--errbg)!important}
+.ka{display:inline-block;min-width:1.5em;text-align:center;border:2px dashed #555;border-radius:6px;background:#FFF8D6;line-height:1.35}
+.karten{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.karten button{position:relative;font:inherit;font-weight:700;font-size:1.2rem;min-width:92px;min-height:58px;padding:8px 16px;border:2.5px solid #1b2559;border-radius:12px;background:#fff;color:#111;cursor:pointer;touch-action:manipulation}
+.karten button.an{background:#E3F6F4;border-color:#0E9C94}.karten button.an:after{content:attr(data-n);position:absolute;top:-12px;right:-10px;width:26px;height:26px;border-radius:50%;background:#0A6F69;color:#fff;font-size:.95rem;display:grid;place-items:center}
+.reihe{min-height:2em;text-align:center;font-weight:700}
+.mtast{display:inline-flex;gap:8px;margin-left:14px;vertical-align:middle}.mtast button{font:700 22px Arial;width:52px;height:46px;border:2px solid #0A6F69;border-radius:10px;background:#E3F6F4;color:#000;cursor:pointer;touch-action:manipulation}
+.frage sup,.opts sup,.fb sup,.mform sup{font-size:.7em;line-height:0}.fb .fig{margin-top:8px}.ex .fig svg{background:#fff;border-radius:10px}
+.fb span.nw{display:inline;margin:0}.fb span.ka{display:inline-block;margin:0}
+.blase{animation:auf linear infinite}@keyframes auf{from{transform:translateY(0)}to{transform:translateY(-112vh)}}
+.boot{animation:treib 70s linear infinite}@keyframes treib{from{transform:translateX(-12vw)}to{transform:translateX(112vw)}}
+.qual{animation:schweb 9s ease-in-out infinite}@keyframes schweb{50%{transform:translateY(-26px)}}
+.licht{animation:lsch 11s ease-in-out infinite}@keyframes lsch{50%{opacity:.35}}
+.rkw{overflow-x:auto;padding:4px 2px}.rkt{width:max-content;align-self:flex-start;border-collapse:collapse;background:#fff}.rkt td{width:42px;height:42px;min-width:42px;border:1px solid #b9c9da;text-align:center;padding:0;font-weight:700;font-size:1.3rem;color:#111;line-height:1}.rkt tr.kl td{height:30px}.rkt td.us{border-bottom:3px solid #111}.rkt small{color:#C2410C;font-size:.72em}
+.rkt input{display:block;width:100%;height:100%;min-height:28px;border:0;border-radius:0;background:transparent;text-align:center;font:700 1.3rem var(--font);color:#1b2559;padding:0;box-sizing:border-box}.rkt .kl input{font-size:.95rem;color:#C2410C}.rkt .ze,.rkt .zr,.rkt .zk2{background:#FFF6CF}.rkt input.gelb,.rkt .zk2.gelb{background:#FFD98A!important}.rkt input.gut{background:var(--okbg)!important}.rkt input:focus{outline:3px solid #1b2559;outline-offset:-3px}.rkt .zk2{width:42px!important;height:40px!important;border:0!important;border-radius:0!important}
+.rkt .zk2.schlecht{background:var(--errbg)!important}.hid{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;padding:0!important;border:0!important;pointer-events:none}.fb .rkt{margin-top:8px;font-weight:700}.fb .rkt td{width:32px;height:32px;min-width:32px;font-size:1.05rem}.fb .rkt small{display:inline;margin:0}.fb .rkt b{display:inline}
+.gz{position:relative;display:inline-block;max-width:100%}.gz svg{max-width:100%}.rgl{display:flex;flex-wrap:wrap;gap:10px 26px;justify-content:center;margin-bottom:8px}.rgl label{display:inline-flex;align-items:center;gap:8px;font-weight:700}.rgl input{width:min(230px,42vw);height:34px;accent-color:#0A6F69}.rm{font:700 18px Arial;width:46px;height:42px;border:2px solid #0A6F69;border-radius:10px;background:#E3F6F4;color:#000;cursor:pointer;touch-action:manipulation}.karten.wk button.an:after{content:"✓"}.wk button{min-width:64px;font-size:1.05rem}.opts button svg{max-width:100%;height:auto}.fb svg{color:#000}.fb .fig{justify-content:flex-start}.lf{animation:lfl 7s ease-in-out infinite}@keyframes lfl{0%,100%{opacity:0;transform:translate(0,0)}30%{opacity:1}60%{opacity:.9;transform:translate(26px,-30px)}}.sch{animation:schk 7s ease-in-out infinite;transform-origin:0 0}@keyframes schk{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}.mtast{flex-wrap:wrap;margin:12px 0 0}.band{animation:lauf 26s linear infinite}@keyframes lauf{from{transform:translateX(-120px)}to{transform:translateX(0)}}.dampf{animation:dmp 6s ease-out infinite}@keyframes dmp{0%{transform:translateY(0) scale(.5);opacity:0}25%{opacity:.5}100%{transform:translateY(-190px) scale(2.1);opacity:0}}.rad{animation:dre 14s linear infinite;transform-box:fill-box;transform-origin:center}@keyframes dre{to{transform:rotate(360deg)}}
+</style>
+</head><body>
+<svg id="himmel" aria-hidden="true"></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2a8"/><stop offset=".45" stop-color="#ffd23f"/><stop offset="1" stop-color="#f29a00"/></linearGradient>
+<radialGradient id="mg" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#FFF3B0"/><stop offset=".45" stop-color="#FFC83D"/><stop offset="1" stop-color="#C77B0A"/></radialGradient><radialGradient id="mw" cx=".5" cy=".35" r=".75"><stop offset="0" stop-color="#2FC1D6"/><stop offset="1" stop-color="#05466B"/></radialGradient>
+<linearGradient id="mg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE68A"/><stop offset=".5" stop-color="#F5B72E"/><stop offset="1" stop-color="#D98A12"/></linearGradient><radialGradient id="mg2" cx=".4" cy=".35"><stop offset="0" stop-color="#FFF3BF"/><stop offset="1" stop-color="#F7C94B"/></radialGradient><symbol id="credit" viewBox="6 6 288 294"><circle cx="150" cy="158" r="138" fill="#A8650A"/><circle cx="150" cy="150" r="138" fill="url(#mg1)" stroke="#5B3200" stroke-width="6"/><line x1="272.0" y1="150.0" x2="281.0" y2="150.0" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="270.5" y1="169.1" x2="279.4" y2="170.5" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="266.0" y1="187.7" x2="274.6" y2="190.5" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="258.7" y1="205.4" x2="266.7" y2="209.5" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="248.7" y1="221.7" x2="256.0" y2="227.0" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="236.3" y1="236.3" x2="242.6" y2="242.6" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="221.7" y1="248.7" x2="227.0" y2="256.0" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="205.4" y1="258.7" x2="209.5" y2="266.7" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="187.7" y1="266.0" x2="190.5" y2="274.6" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="169.1" y1="270.5" x2="170.5" y2="279.4" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="150.0" y1="272.0" x2="150.0" y2="281.0" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="130.9" y1="270.5" x2="129.5" y2="279.4" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="112.3" y1="266.0" x2="109.5" y2="274.6" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="94.6" y1="258.7" x2="90.5" y2="266.7" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="78.3" y1="248.7" x2="73.0" y2="256.0" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="63.7" y1="236.3" x2="57.4" y2="242.6" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="51.3" y1="221.7" x2="44.0" y2="227.0" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="41.3" y1="205.4" x2="33.3" y2="209.5" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="34.0" y1="187.7" x2="25.4" y2="190.5" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="29.5" y1="169.1" x2="20.6" y2="170.5" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="28.0" y1="150.0" x2="19.0" y2="150.0" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="29.5" y1="130.9" x2="20.6" y2="129.5" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="34.0" y1="112.3" x2="25.4" y2="109.5" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="41.3" y1="94.6" x2="33.3" y2="90.5" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="51.3" y1="78.3" x2="44.0" y2="73.0" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="63.7" y1="63.7" x2="57.4" y2="57.4" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="78.3" y1="51.3" x2="73.0" y2="44.0" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="94.6" y1="41.3" x2="90.5" y2="33.3" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="112.3" y1="34.0" x2="109.5" y2="25.4" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="130.9" y1="29.5" x2="129.5" y2="20.6" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="150.0" y1="28.0" x2="150.0" y2="19.0" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="169.1" y1="29.5" x2="170.5" y2="20.6" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="187.7" y1="34.0" x2="190.5" y2="25.4" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="205.4" y1="41.3" x2="209.5" y2="33.3" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="221.7" y1="51.3" x2="227.0" y2="44.0" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="236.3" y1="63.7" x2="242.6" y2="57.4" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="248.7" y1="78.3" x2="256.0" y2="73.0" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="258.7" y1="94.6" x2="266.7" y2="90.5" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="266.0" y1="112.3" x2="274.6" y2="109.5" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><line x1="270.5" y1="130.9" x2="279.4" y2="129.5" stroke="#B8740A" stroke-width="5" stroke-linecap="round"/><circle cx="150" cy="150" r="112" fill="url(#mg2)" stroke="#5B3200" stroke-width="5"/><g stroke="#4A2600" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M134 246 Q142 210 136 176 H166 Q160 212 170 246 Z" fill="#9A5B2A"/><path d="M138 214 Q112 204 100 184" fill="none" stroke-width="13"/><path d="M138 214 Q112 204 100 184" fill="none" stroke="#9A5B2A" stroke-width="5"/>
+<circle cx="84" cy="140" r="32" fill="#3FAE5A"/><circle cx="216" cy="140" r="32" fill="#3FAE5A"/><circle cx="112" cy="94" r="36" fill="#57C46F"/><circle cx="188" cy="94" r="36" fill="#57C46F"/>
+<path d="M90 182 H210" stroke-width="13"/><path d="M90 182 H210" stroke="#C98545" stroke-width="5"/>
+<rect x="110" y="122" width="80" height="58" fill="#F0A85A"/><path d="M98 126 L150 76 L202 126 Z" fill="#E2543E"/><rect x="138" y="142" width="26" height="38" rx="12" fill="#7A431C"/><rect x="170" y="138" width="14" height="16" fill="#FFF3A8" stroke-width="4"/><rect x="116" y="138" width="14" height="16" fill="#FFF3A8" stroke-width="4"/>
+<path d="M190 184 V240 M208 184 V240 M190 198 H208 M190 214 H208 M190 230 H208" fill="none" stroke-width="5"/></g><path d="M62 92 Q84 54 124 42" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".7"/></symbol>
+  <symbol id="st" viewBox="0 0 24 24"><path d="M12 2.6l2.75 5.9 6.45.75-4.8 4.4 1.3 6.35L12 16.8 6.3 20l1.3-6.35-4.8-4.4 6.45-.75z" stroke-linejoin="round"/></symbol>
+</defs></svg>
+<div class="wrap">
+  <div class="top">
+    <div><a class="zurueck" href="https://frauklugmann.github.io/trainer/klasse5/">← Trainer-Übersicht</a><div class="schule">EMIL-PETRI-SCHULE ARNSTADT – MATHEMATIK KLASSE 5</div><h1>Trainer <span>Geraden und Vierecke</span></h1></div>
+    <div class="zaehlwerk"><div class="zaehler" id="zaehler" aria-label="Gesammelte Sterne"><svg><use href="#st" fill="url(#gold)" stroke="#b86e00" stroke-width="1.2"/></svg><span id="zahl">0</span></div>
+    <div class="zaehler" id="muenzer" aria-label="Credits"><svg viewBox="0 0 300 300"><use href="#credit"/></svg><span id="mzahl">0</span></div></div>
+  </div>
+  <main id="app"></main>
+  <p class="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p>
+</div>
+
+<script>
+(function(){
+/* ================= Daten ================= */
+const KEY="trainer-k5-geraden-v1", CODE_H=1428710757, RUNDE=10, FEHLER_ERLAUBT=2;
+/* Fehlerwahl der Schüler: pro Level 0, 1 oder 2 (S.fehler, Schlüssel = Levelnummer, "m" = Endgegner); ohne Wahl gilt 2. Master-Level: eigene Regel */
+const fehlerWahl=k=>{const w=S.fehler[k];return w===0||w===1||w===2?w:FEHLER_ERLAUBT;};
+const erlaubt=()=>{const w=fehlerWahl(R.id[0]);return R.n<=5?Math.min(1,w):w;}; /* kurze Runden (5 Aufgaben): höchstens 1 Fehler */
+const kurzTextAlt=sp=>{const k=(sp||[]).filter(s=>s.runde&&s.runde<=5);return !k.length?"":k.every(s=>s.name==="Sachaufgaben")?"bei Sachaufgaben nur 1":"bei "+k.map(s=>s.nr).join(", ").replace(/, ([^,]*)$/," und $1")+" nur 1";};
+const kurzText=sp=>{const k=(sp||[]).filter(s=>s.runde&&s.runde<=5);if(k.length>3)return "hier höchstens 1";return k.length?"bei "+k.map(s=>s.nr).join(" und ")+" nur 1":"";};
+const wahlFeld=(k,sp)=>{const kt=kurzText(sp);return `<div class="fwahl" data-fw="${k}"><div class="fwz"><span>Erlaubte Fehler:</span><span class="fwk" role="group" aria-label="Erlaubte Fehler wählen">${[0,1,2].map(i=>`<button type="button" data-f="${i}" aria-pressed="${fehlerWahl(k)===i}">${i}</button>`).join("")}</span></div>${kt?`<small${fehlerWahl(k)===2?"":' class="weg"'}>${kt}</small>`:""}</div>`;};
+const codeHash=t=>{let h=5381;for(const c of t)h=(h*33^c.charCodeAt(0))>>>0;return h;};
+const LEVELS=[{nr:1,name:"Strecke, Strahl, Gerade",spiele:[{id:"1a",nr:"1-1",name:"Linien erkennen",gen:g1a},{id:"1b",nr:"1-2",name:"Richtig bezeichnen",gen:g1b},{id:"1c",nr:"1-3",name:"Messen und umwandeln",gen:g1c},{id:"1d",nr:"1-4",name:"Schnittpunkte und Strecken",gen:g1d}]},
+{nr:2,name:"Senkrecht, parallel, Abstand",spiele:[{id:"2a",nr:"2-1",name:"Senkrecht oder parallel?",gen:g2a},{id:"2b",nr:"2-2",name:"Senkrechte zeichnen",gen:g2b},{id:"2c",nr:"2-3",name:"Abstand messen",gen:g2c},{id:"2d",nr:"2-4",name:"Parallele zeichnen",gen:g2d}]},
+{nr:3,name:"Vierecke und Eigenschaften",spiele:[{id:"3a",nr:"3-1",name:"Vierecke erkennen",gen:g3a},{id:"3b",nr:"3-2",name:"Ecken, Seiten, Diagonalen",gen:g3b},{id:"3c",nr:"3-3",name:"Eigenschaften",gen:g3c},{id:"3d",nr:"3-4",name:"Vierecke ordnen",gen:g3d}]},
+{nr:4,name:"Vierecke zeichnen",spiele:[{id:"4a",nr:"4-1",name:"Rechteck und Quadrat",gen:g4a},{id:"4b",nr:"4-2",name:"Vierecke auf Karopapier",gen:g4b},{id:"4c",nr:"4-3",name:"Punkte im Koordinatensystem",gen:g4c},{id:"4d",nr:"4-4",name:"Fehlender Eckpunkt",gen:g4d}]}];
+const ALLE_LEVEL_DA=true; /* auf true setzen, wenn alle Level gebaut sind */
+const ALLE=LEVELS.flatMap(l=>l.spiele||[]);
+const BONUS_PRO_MUENZE=5, HTML=true, STD_EINHEIT="";
+let S={stars:{},bonus:{},fehler:{},topf:0,muenzen:0,mcredit:{},lehrer:false};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r));}catch(e){}
+S.fehler=S.fehler||{};S.bonus=S.bonus||{};S.mcredit=S.mcredit||{};S.topf=S.topf||0;S.muenzen=S.muenzen||0;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+const stars=id=>S.stars[id]||0;
+function offen(sp){if(S.lehrer)return true;const i=ALLE.findIndex(t=>t.id===sp.id);return ALLE.slice(0,i).filter(t=>!t.nurLH1&&!t.lh).every(t=>stars(t.id)>=1);} /* offen erst, wenn ALLE Spiele davor einen Stern haben */
+const bossOffen=()=>ALLE_LEVEL_DA&&(S.lehrer||ALLE.filter(t=>!t.nurLH1&&!t.lh).every(t=>stars(t.id)>=1));
+const summe=()=>Object.values(S.stars).reduce((a,b)=>a+b,0);
+
+/* ================= Hilfen ================= */
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const rund=x=>Math.round(x*1e6)/1e6;
+const dez=x=>Z(x);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const fr=(z,n)=>`<span class="fr"><span>${z}</span><span>${n}</span></span>`;
+const G_=t=>`<b class="cG">${t}</b>`, W_=t=>`<b class="cW">${t}</b>`, P_=t=>`<b class="cP">${t}</b>`;
+function mc(q,svg,correct,wrongs,ex){const w=[...new Set(wrongs.filter(x=>x!==correct&&x!=null))].slice(0,3);const opts=shuffle([correct,...w]);return{q,svg,opts,ans:opts.indexOf(correct),ex};}
+const num=(q,n,unit,ex,svg)=>({q,svg,num:rund(n),unit,ex});
+function feld(n){let s='<svg viewBox="0 0 204 204" style="max-width:220px">';for(let k=0;k<100;k++){const r=Math.floor(k/10),c=k%10;
+  s+=`<rect x="${2+c*20}" y="${2+r*20}" width="20" height="20" fill="${k<n?"#7fb89a":"#fff"}" stroke="#555" stroke-width="1"/>`;}return s+'<rect x="2" y="2" width="200" height="200" fill="none" stroke="#000" stroke-width="2.5"/></svg>';}
+
+/* ================= Aufgaben ================= */
+/* Sterne-Regel (Marion, 08.12.2026): Runde 1 (0★ vorher) = ★-Aufgaben (AE I), Runde 2 = ★★ (AE II), Runde 3 = ★★★ (AE III).
+   In jeder Runde kommen alle Aufgabentypen des Spiels vor (reihum), nur die Schwierigkeit steigt. Kein Taschenrechner im ganzen Stoffgebiet. */
+const zahl=s=>{let t=String(s).replace(/[\s\u00a0\u202f]/g,"").replace(/[−–]/g,"-");if(/^[+-]?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t))t=t.replace(/\./g,"");t=t.replace(",",".");
+  const b=t.match(/^([+-]?\d+(?:\.\d+)?)[\/:]([+-]?\d+(?:\.\d+)?)$/);if(b)return parseFloat(b[1])/parseFloat(b[2]);return /^[+-]?(\d+\.?\d*|\.\d+)(°C|°|m|€|km)?$/i.test(t)?parseFloat(t):NaN;};
+let TYP_START=0;
+function typ(i,k){if(i==null)return rnd(0,k-1);if(i===0)TYP_START=rnd(0,k-1);return (i+TYP_START)%k;}
+const tsd=t=>{const [a,b]=t.split(",");return a.replace(/\B(?=(\d{3})+(?!\d))/g,".")+(b!=null?","+b:"");};
+const lang=x=>{x=Math.abs(x);let t=x.toFixed(12).replace(/0+$/,"").replace(/\.$/,"");return tsd(t.replace(".",","));};
+const Z=n=>(n<0?"−":"")+lang(n);
+const ZK=n=>n<0?"("+Z(n)+")":Z(n);
+const nw=t=>`<span class="nw">${t}</span>`;
+const neg=t=>`<b class="cB">${t}</b>`, pos=t=>`<b class="cO">${t}</b>`, erg=t=>`<b class="cP">${t}</b>`;
+const F=n=>n<0?neg(Z(n)):pos(Z(n));                 /* Zahl in Themenfarbe */
+const FK=n=>n<0?neg("("+Z(n)+")"):pos(Z(n));
+const nn=(a,b)=>{let v;do v=rnd(a,b);while(!v);return v;};
+const vz2=()=>pick([1,-1]);
+const plus=n=>(n<0?" − ":" + ")+lang(n);              /* Term anhängen: + 5 bzw. − 5 */
+const ggT=(a,b)=>b?ggT(b,a%b):Math.abs(a);
+const BR=(z,n)=>nw((z*n<0?"−":"")+fr(Math.abs(z),Math.abs(n)));
+const BK=(z,n)=>z*n<0?nw("("+BR(z,n)+")"):BR(z,n);
+const geld=x=>(x<0?"−":"")+(Number.isInteger(rund(x))?lang(x):tsd(Math.abs(x).toFixed(2).replace(".",",")))+" €";
+const hz=(b,e)=>nw(`${b}<sup>${String(e).replace("-","−")}</sup>`);
+/* Eingabe mit mehreren Zahlenfeldern: teile = Text und {s:Lösung,w:Breite} */
+function mehr(q,teile,loes,ex,svg,o){const S_=teile.filter(t=>typeof t==="object");o=o||{};
+  return Object.assign({q,svg,form:`<span class="mform">${teile.map(t=>typeof t==="object"?`<input class="fx zf" style="width:${t.w||4.2}em" autocomplete="off" inputmode="${t.text?"text":"decimal"}" aria-label="Zahl">`:t).join("")}</span>`,
+   sol:S_.map(t=>Z(t.s)),check:v=>v.map((x,i)=>Math.abs(zahl(x)-S_[i].s)<1e-9),loes,ex,kat:loes},o);}
+/* Bruch als Antwort: Zähler und Nenner, jede gleichwertige Schreibweise zählt */
+function bruchA(q,z,n,ex,svg){const g=ggT(z,n)||1;z/=g;n/=g;if(n<0){z=-z;n=-n;}const lo=n===1?Z(z):BR(z,n);
+  return {q,svg,form:`<span class="mform" style="display:inline-flex;align-items:center;gap:8px"><input class="fx zf" style="width:5em" autocomplete="off" inputmode="text" aria-label="Ergebnis"></span><div class="mhilf">Bruch mit Schrägstrich eintippen, z. B. ${pick(["−3/4","−2/5"])} für ${BR(-3,4)} bzw. ${BR(-2,5)}. Eine ganze Zahl oder eine passende Kommazahl zählt auch.</div>`,
+   sol:[n===1?Z(z):Z(z)+"/"+n],check:v=>[Math.abs(zahl(v[0])-z/n)<1e-9],loes:lo,ex,kat:lo};}
+/* ---------- Zahlengerade ---------- */
+/* o: a,b (Rand), st (Strichabstand), lb (Beschriftung alle …), lab (eigene Liste), pts [[x,"A",farbe]], pf [[von,nach,farbe,text]] */
+function zg(o){const W=640,L=30,k=(W-60)/(o.b-o.a),X=x=>L+(x-o.a)*k,y=o.pf?92:58,H=y+34;let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" class="${o.cls||""}" data-a="${o.a}" data-k="${k}" data-st="${o.st}" data-y="${y}"><path d="M12 ${y}H${W-14}" stroke="#000" stroke-width="2.4"/><path d="M${W-14} ${y-6}l11 6-11 6z"/>`;
+  const n=Math.round((o.b-o.a)/o.st);for(let i=0;i<=n;i++){const x=rund(o.a+i*o.st),gr=o.lab?o.lab.includes(x):Math.abs(x/o.lb-Math.round(x/o.lb))<1e-6;
+    s+=`<path d="M${X(x).toFixed(1)} ${y-(gr?9:5)}v${gr?18:10}" stroke="#000" stroke-width="${gr?2:1.2}"/>`;if(gr)s+=`<text x="${X(x).toFixed(1)}" y="${y+27}" font-size="16" text-anchor="middle" fill="${"#000"}" font-weight="bold" font-family="Arial">${Z(x)}</text>`;}
+  (o.pts||[]).forEach(p=>{s+=`<circle cx="${X(p[0]).toFixed(1)}" cy="${y}" r="6.5" fill="${p[2]||"#6A1B9A"}"/><text x="${X(p[0]).toFixed(1)}" y="${y-14}" font-size="18" font-weight="bold" text-anchor="middle" fill="${p[2]||"#6A1B9A"}" font-family="Arial">${p[1]}</text>`;});
+  (o.pf||[]).forEach((p,i)=>{const x1=X(p[0]),x2=X(p[1]),yy=y-20-i*26,d=x2>x1?1:-1,c=p[2]||(d>0?"#C2410C":"#1565C0");s+=`<path d="M${x1.toFixed(1)} ${yy}H${(x2-d*8).toFixed(1)}" stroke="${c}" stroke-width="4"/><path d="M${x2.toFixed(1)} ${yy}l${-d*12} -7v14z" fill="${c}"/><circle cx="${x1.toFixed(1)}" cy="${yy}" r="4" fill="${c}"/><path d="M${x2.toFixed(1)} ${yy}V${y}" stroke="${c}" stroke-width="1.4" stroke-dasharray="4 4"/>`+(p[3]?`<text x="${((x1+x2)/2).toFixed(1)}" y="${yy-7}" font-size="15" font-weight="bold" text-anchor="middle" fill="${c}" font-family="Arial">${p[3]}</text>`:"");});
+  return s+"</svg>";}
+/* ---------- Koordinatensystem: 2 Kästchen = 1 LE ---------- */
+function ks(o){o=o||{};const u=15,E=5,W=(4*E+3)*u,m=W/2,X=x=>m+x*2*u,Y=y=>m-y*2*u;let s=`<svg viewBox="0 0 ${W} ${W}" width="${W}" class="${o.tap?"ktap":""}" data-m="${m}" data-u="${2*u}" data-r="${o.st||1}" ${o.tap?'style="cursor:pointer;touch-action:manipulation"':""}><g stroke="#c9d8e6" stroke-width="1">`;
+  for(let i=-2*E-1;i<=2*E+1;i++)s+=`<path d="M${m+i*u} ${u*.5}V${W-u*.5}M${u*.5} ${m+i*u}H${W-u*.5}"/>`;
+  s+=`</g><path d="M4 ${m}H${W-8}M${m} ${W-4}V8" stroke="#000" stroke-width="2"/><path d="M${W-10} ${m-5}l9 5-9 5zM${m-5} 10l5-9 5 9z"/><text x="${W-9}" y="${m-9}" font-size="15" font-style="italic" font-family="Arial">x</text><text x="${m+9}" y="14" font-size="15" font-style="italic" font-family="Arial">y</text>`;
+  if(o.poly)s+=`<polygon points="${o.poly.map(p=>X(p[0])+","+Y(p[1])).join(" ")}" fill="rgba(46,125,50,.14)" stroke="#2E7D32" stroke-width="2.4"/>`;
+  if(o.weg)s+=`<polyline points="${o.weg.map(p=>X(p[0])+","+Y(p[1])).join(" ")}" fill="none" stroke="#2E7D32" stroke-width="2.4"/>`;
+  for(let i=-E;i<=E;i++)if(i)s+=`<path d="M${X(i)} ${m-4}v8M${m-4} ${Y(i)}h8" stroke="#000" stroke-width="1.5"/><text x="${X(i)-(i<0?3:0)}" y="${m+17}" font-size="12" stroke="#fff" stroke-width="3" paint-order="stroke" text-anchor="middle" font-family="Arial">${Z(i)}</text><text x="${m-7}" y="${Y(i)+4}" font-size="12" stroke="#fff" stroke-width="3" paint-order="stroke" text-anchor="end" font-family="Arial">${Z(i)}</text>`;
+  /* Buchstaben so setzen, dass sie weder Zahlen, Achsen, Linien noch andere Punkte berühren */
+  const st=[],seg=L=>L.slice(1).forEach((q,k)=>{for(let t=0;t<=1;t+=.04)st.push([X(L[k][0]+(q[0]-L[k][0])*t),Y(L[k][1]+(q[1]-L[k][1])*t),2]);});if(o.poly)seg([...o.poly,o.poly[0]]);if(o.weg)seg(o.weg);
+  for(let i=-E;i<=E;i++)if(i){st.push([X(i)-3,m+13,7],[X(i)+4,m+13,7],[m-11,Y(i),7],[m-17,Y(i),7]);}for(let t=0;t<=W;t+=6)st.push([t,m,2],[m,t,2]);st.push([W-9,m-13,8],[m+13,9,8]);(o.pts||[]).forEach(p=>st.push([X(p[0]),Y(p[1]),6]));
+  (o.pts||[]).forEach(p=>{const c=p[3]||"#6A1B9A",x=X(p[0]),y=Y(p[1]);let b=null;for(const r of [15,19,24])for(const [dx,dy] of [[1,-1],[-1,-1],[1,1],[-1,1],[0,-1.1],[1.1,0],[-1.1,0],[0,1.1]]){const lx=x+dx*r*.85,ly=y+dy*r*.85;let s=r*.02;if(lx<9||ly<9||lx>W-9||ly>W-9)s+=50;for(const q of st){const ax=Math.abs(q[0]-lx)-q[2]-7,ay=Math.abs(q[1]-ly)-q[2]-7;if(ax<0&&ay<0)s+=q[2]>2?4:1;}if(!b||s<b[0]-1e-9)b=[s,lx,ly];}
+    st.push([b[1],b[2],8]);s+=`<path d="M${x-5} ${y-5}l10 10m0-10l-10 10" stroke="${c}" stroke-width="3"/><text x="${b[1].toFixed(1)}" y="${(b[2]+6).toFixed(1)}" text-anchor="middle" font-size="17" font-weight="bold" fill="${c}" stroke="#fff" stroke-width="3" paint-order="stroke" font-family="Arial">${p[2]}</text>`;});
+  return s+`<g class="mk"></g></svg>`;}
+const PT=(x,y,n)=>nw(`${n||""}(${Z(x)} | ${Z(y)})`);
+/* Punkt im Koordinatensystem antippen */
+function tippP(q,x,y,ex,o,name){o=o||{};name=name||"P";return{q,tp:[x,y],form:`<div class="fig">${ks(Object.assign({tap:true},o))}</div><span class="mform">Dein Punkt: <input class="fx lese" style="width:9em" readonly tabindex="-1" placeholder="antippen" aria-label="Dein Punkt"></span>`,
+  check:v=>[v[0].replace(/\s/g,"")===`(${Z(x)}|${Z(y)})`],loes:PT(x,y,name),ex,kat:Z(x)+"|"+Z(y),nach:()=>{const g=app.querySelector("svg.ktap"),f=app.querySelector(".lese"),m=+g.dataset.m,u=+g.dataset.u,r=+g.dataset.r,V=m*2;
+   g.addEventListener("click",e=>{if(f.disabled)return;const b=g.getBoundingClientRect(),k=V/b.width,R=t=>{const v=Math.max(-5,Math.min(5,Math.round(t/r)*r));return v===0?0:v;};const px=R(((e.clientX-b.left)*k-m)/u),py=R((m-(e.clientY-b.top)*k)/u);
+    f.value=`(${Z(px)} | ${Z(py)})`;f.classList.remove("gelb");const X=m+px*u,Y=m-py*u;g.querySelector(".mk").innerHTML=`<circle cx="${X}" cy="${Y}" r="10" fill="none" stroke="#C62828" stroke-width="3"/><path d="M${X-5} ${Y-5}l10 10m0-10l-10 10" stroke="#C62828" stroke-width="3"/>`;});}};}
+/* Zahl auf der Zahlengeraden antippen */
+function tippZ(q,x,o,ex){return{q,tz:x,form:`<div class="fig">${zg(Object.assign({cls:"ztap"},o))}</div><span class="mform">Deine Stelle: <input class="fx lese" style="width:7em" readonly tabindex="-1" placeholder="antippen" aria-label="Deine Stelle"></span>`,
+  check:()=>{const g=app.querySelector("svg.ztap");return[g.dataset.w!=null&&Math.abs(+g.dataset.w-x)<1e-9];},loes:Z(x),ex:ex+`<div class="fig">${zg(Object.assign({},o,{pts:[[x,Z(x),"#2E7D32"]]}))}</div>`,kat:Z(x),nach:()=>{const g=app.querySelector("svg.ztap"),f=app.querySelector(".lese"),a=+g.dataset.a,k=+g.dataset.k,st=+g.dataset.st,y=+g.dataset.y;g.style.cursor="pointer";
+   const mk=document.createElementNS("http://www.w3.org/2000/svg","g");g.appendChild(mk);
+   g.addEventListener("click",e=>{if(f.disabled)return;const b=g.getBoundingClientRect(),xx=((e.clientX-b.left)*640/b.width-30)/k,w=Math.max(a,Math.min(a+580/k,rund(a+Math.round(xx/st)*st)));g.dataset.w=w;f.value="✓ markiert";f.classList.remove("gelb");mk.innerHTML=`<circle cx="${30+(w-a)*k}" cy="${y}" r="9" fill="#C62828"/><path d="M${30+(w-a)*k} ${y-34}v20m-7-8l7 9 7-9" stroke="#C62828" stroke-width="3" fill="none"/>`;});}};}
+/* Zahlen der Reihe nach antippen: L = [[Wert,Anzeige]] */
+function ordne(q,L,auf,ex,zz){const M=shuffle(L),S_=L.slice().sort((a,b)=>auf?a[0]-b[0]:b[0]-a[0]),zei=zz||(auf?" &lt; ":" > ");
+  return{q,ord:S_.map(s=>s[0]),form:`<div class="karten">${M.map(m=>`<button type="button" data-w="${m[0]}">${m[1]}</button>`).join("")}</div><div class="reihe" aria-live="polite"></div><input class="fx lese" style="position:absolute;opacity:0;width:1px;height:1px;padding:0;border:0" readonly tabindex="-1"><div class="mhilf">Tippe die Karten der Reihe nach an. Nochmal tippen nimmt eine Karte wieder heraus.</div>`,
+   check:v=>[v[0]===S_.map(s=>s[0]).join(";")],loes:zz?S_.map(s=>s[1]).join(zei):nw(S_.map(s=>s[1]).join(zei)),ex,kat:S_.map(s=>s[0]).join(),nach:()=>{const f=app.querySelector(".lese"),re=app.querySelector(".reihe"),B=[...app.querySelectorAll(".karten button")];let w=[];
+    const upd=()=>{B.forEach((b,i)=>{b.classList.toggle("an",w.includes(i));b.dataset.n=w.includes(i)?w.indexOf(i)+1:"";});re.innerHTML=w.map(i=>zz?M[i][1]:nw(M[i][1])).join(zei)||"&nbsp;";f.value=w.length===M.length?w.map(i=>M[i][0]).join(";"):"";};upd();
+    B.forEach((b,i)=>b.addEventListener("click",()=>{if(f.disabled)return;w.includes(i)?w=w.filter(x=>x!==i):w.push(i);upd();}));}};}
+
+/* ─── Geometrie-Werkzeuge Klasse 5: Karopapier zum Antippen (GZ) und Entdecker-Regler (EX) ─── */
+const GZC={};
+const GZ=(()=>{const U=20,cr=(a,b)=>a[0]*b[1]-a[1]*b[0],su=(a,b)=>[a[0]-b[0],a[1]-b[1]],dt=(a,b)=>a[0]*b[0]+a[1]*b[1],l2=a=>dt(a,a);
+const rund=P=>{const c=[0,1].map(k=>P.reduce((s,p)=>s+p[k],0)/P.length);return P.slice().sort((p,q)=>Math.atan2(p[1]-c[1],p[0]-c[0])-Math.atan2(q[1]-c[1],q[0]-c[0]))};
+const kanten=V=>V.map((p,i)=>su(V[(i+1)%4],p)),vier=(P,n)=>P.length===4&&Math.abs(cr(su(P[1],P[0]),su(P[2],P[0])))+Math.abs(cr(su(P[2],P[0]),su(P[3],P[0])))>0;
+const re=V=>{const e=kanten(V);return e.every((k,i)=>dt(k,e[(i+1)%4])===0&&l2(k)>0)};
+const CHK={menge:(t,c)=>t.length===c.soll.length&&c.soll.every(s=>t.some(p=>p[0]===s[0]&&p[1]===s[1])),
+ senk:(t,c)=>t.length===1&&l2(su(t[0],c.P))>0&&dt(su(t[0],c.P),c.v)===0,
+ par:(t,c)=>t.length===1&&l2(su(t[0],c.P))>0&&cr(su(t[0],c.P),c.v)===0,
+ abst2:(t,c)=>t.length===2&&t.every(p=>Math.abs(p[1]-c.y)===c.d)&&(t[0][1]-c.y)*(t[1][1]-c.y)<0,
+ abstp:(t,c)=>t.length===2&&t.every(p=>p[1]-c.y===c.d)&&t[0][0]!==t[1][0],
+ recht:(t,c)=>{if(t.length!==4)return false;const V=rund(t);if(!re(V))return false;const l=kanten(V).map(l2).slice(0,2).sort((a,b)=>a-b);return l[0]===c.b*c.b&&l[1]===c.a*c.a},
+ quads:(t,c)=>{if(t.length!==2)return false;const V=rund([...c.g.map(p=>p.slice(0,2)),...t]);const e=kanten(V);return re(V)&&e.every(k=>l2(k)===l2(e[0]))&&l2(e[0])===l2(su(c.g[1],c.g[0]))},
+ drach:(t,c)=>{if(t.length!==1)return false;const p=t[0];return p[0]===c.x&&c.ys(p[1])},
+ diag:(t,c)=>{if(t.length!==4)return false;const V=rund(t),e=su(V[2],V[0]),f=su(V[3],V[1]);return dt(e,f)===0&&V[0][0]+V[2][0]===V[1][0]+V[3][0]&&V[0][1]+V[2][1]===V[1][1]+V[3][1]&&[l2(e),l2(f)].sort((a,b)=>a-b).join()===[c.e*c.e,c.f*c.f].sort((a,b)=>a-b).join()},
+ trap:(t,c)=>{if(t.length!==4)return false;for(const k of[0,1]){const m=1-k,w=[...new Set(t.map(p=>p[k]))];if(w.length===2&&Math.abs(w[0]-w[1])===c.hh){const L=w.map(x=>{const q=t.filter(p=>p[k]===x);return q.length===2?Math.abs(q[0][m]-q[1][m]):0}).sort((a,b)=>a-b);if(L[0]===c.c&&L[1]===c.a)return true}}return false}};
+CHK.drachen=(t,c)=>{if(t.length!==1)return false;const p=t[0],A=c.g.find(q=>q[2]==="A")||c.g[0],lo=c.yu;return p[0]===A[0]&&p[1]!==lo&&(p[1]-lo)*(A[1]-lo)<0};
+const wert=i=>i.value?i.value.split(";").map(s=>s.split("/").map(Number)):[];
+const html=id=>`<span class="gz dtw" data-gz="${id}"><input class="fx hid gzi" readonly tabindex="-1" aria-label="Zeichnung auf Karopapier"><svg></svg></span>`;
+const T=(x,y,t,c,s,it)=>`<text x="${x}" y="${y}" font-family="Arial" font-size="${s||16}" font-weight="bold"${it?' font-style="italic"':""} text-anchor="middle" fill="${c||"#000"}" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${t}</text>`;
+function mal(G,i){const c=GZC[G.dataset.gz],o=c.ko?[30,26]:[2,2],W=o[0]+c.w*U+(c.ko?26:2),H=o[1]+c.h*U+(c.ko?22:2),X=x=>o[0]+x*U,Y=y=>H-o[1]-y*U,t=wert(i),f=c.ko?2:1;let s=`<rect width="${W}" height="${H}" fill="#fff"/>`;
+ for(let x=0;x<=c.w;x++)s+=`<path d="M${X(x)} ${Y(0)}V${Y(c.h)}" stroke="#bccbd8" stroke-width="1"/>`;for(let y=0;y<=c.h;y++)s+=`<path d="M${X(0)} ${Y(y)}H${X(c.w)}" stroke="#bccbd8" stroke-width="1"/>`;
+ if(c.ko){s+=`<path d="M${X(0)} ${Y(0)}H${X(c.w)+14}M${X(0)} ${Y(0)}V${Y(c.h)-10}" stroke="#000" stroke-width="2"/><path d="M${X(c.w)+22} ${Y(0)}l-9-4v8zM${X(0)} ${Y(c.h)-18}l-4 9h8z"/>`;for(let x=2;x<=c.w;x+=2)s+=`<path d="M${X(x)} ${Y(0)-4}v8" stroke="#000" stroke-width="1.6"/>`+T(X(x),Y(0)+18,x/2,"#000",13);for(let y=2;y<=c.h;y+=2)s+=`<path d="M${X(0)-4} ${Y(y)}h8" stroke="#000" stroke-width="1.6"/>`+T(X(0)-14,Y(y)+5,y/2,"#000",13);s+=T(X(0)-13,Y(0)+17,0,"#000",13)+T(X(c.w)+16,Y(0)+18,"x","#000",14,1)+T(X(0)+13,Y(c.h)-8,"y","#000",14,1)}
+ const g=(c.g||[]);(c.l||[]).forEach(L=>{s+=`<path d="M${X(L[0])} ${Y(L[1])}L${X(L[2])} ${Y(L[3])}" stroke="${L[5]||"#2E7D32"}" stroke-width="2.6"${L[6]?' stroke-dasharray="6 5"':""}/>`;if(L[4])s+=T(X(L[2])+(L[7]||[-12,16])[0],Y(L[3])+(L[7]||[-12,16])[1],L[4],L[5]||"#2E7D32",17,1)});
+ const farb=i.classList.contains("gut")||i.classList.contains("ok")?"#2E7D32":i.classList.contains("schlecht")?"#C62828":i.classList.contains("gelb")?"#B07C00":"#1565C0",A=[...g.map(p=>p.slice(0,2)),...t],V=c.v&&A.length>2?(A.length===4?rund(A):A):null;
+ if(V&&!c.off)s+=`<path d="M${V.map(p=>X(p[0])+" "+Y(p[1])).join("L")}${A.length===4?"Z":""}" fill="${A.length===4?farb:"none"}" fill-opacity=".14" stroke="${farb}" stroke-width="2.6" stroke-linejoin="round"/>`;
+ if(c.pq&&t.length)s+=`<path d="M${X(c.P[0])} ${Y(c.P[1])}L${X(t[0][0])} ${Y(t[0][1])}" stroke="${farb}" stroke-width="2.6"/>`;if(c.pq2&&t.length===2)s+=`<path d="M${X(t[0][0])} ${Y(t[0][1])}L${X(t[1][0])} ${Y(t[1][1])}" stroke="${farb}" stroke-width="2.6"/>`;
+ const lin=V&&!c.off&&A.length===3?A:c.pq&&t.length?[c.P,t[0]]:c.pq2&&t.length===2?t:null,strich=(p,d,k)=>{const n=Math.hypot(d[0],d[1])||1,a=-d[1]/n*7,b=d[0]/n*7;return`<path d="M${X(p[0])-a} ${Y(p[1])+b}L${X(p[0])+a} ${Y(p[1])-b}" stroke="${k}" stroke-width="2.4" stroke-linecap="round"/>`},
+ kr=(p,k)=>{if(lin){const j=lin.findIndex(q=>q[0]===p[0]&&q[1]===p[1]),m=lin.length-1;if(j>0&&j<m)return"";if(j===0)return strich(p,su(lin[1],p),k);if(j===m)return strich(p,su(lin[m-1],p),k)}if(c.ko&&(p[0]===0||p[1]===0))return p[0]===p[1]?"":strich(p,p[1]===0?[1,0]:[0,1],k);return`<path d="M${X(p[0])-5} ${Y(p[1])-5}l10 10m0-10l-10 10" stroke="${k}" stroke-width="2.4"/>`},ecke=V&&A.length===4&&!c.off;
+ g.forEach(p=>{if(!ecke)s+=kr(p,"#000");if(p[2])s+=T(X(p[0])+(p[3]?p[3][0]:12),Y(p[1])+(p[3]?p[3][1]:-9),p[2])});
+ t.forEach((p,j)=>{if(!ecke)s+=kr(p,farb);if(c.n&&c.n[j]&&t.length===c.max)s+=T(X(p[0])+12,Y(p[1])-9,c.n[j],farb)});
+ const S=G.querySelector("svg");S.setAttribute("viewBox",`0 0 ${W} ${H}`);S.style.cssText=`width:${W}px;max-width:100%;height:auto;display:block;cursor:pointer;touch-action:manipulation`;S.innerHTML=s;S._k={o,H,U}}
+function lauf(){document.querySelectorAll(".gz").forEach(G=>{const i=G.querySelector("input"),c=GZC[G.dataset.gz];if(!c)return;if(!i._pruef)i._pruef=()=>CHK[c.chk](wert(i),c);const z=i.value+"|"+i.className;if(G._z===z)return;G._z=z;mal(G,i)})}
+setInterval(lauf,90);
+document.addEventListener("click",e=>{const S=e.target.closest&&e.target.closest(".gz svg");if(!S||!S._k)return;const G=S.parentNode,i=G.querySelector("input"),c=GZC[G.dataset.gz];if(i.disabled)return;const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(S.getScreenCTM().inverse()),f=c.ko&&!c.halb?2:1,k=S._k,x=Math.round((p.x-k.o[0])/k.U/f)*f,y=Math.round((k.H-k.o[1]-p.y)/k.U/f)*f;
+ if(x<0||y<0||x>c.w||y>c.h)return;let t=wert(i);if((c.g||[]).some(q=>q[0]===x&&q[1]===y))return;const j=t.findIndex(q=>q[0]===x&&q[1]===y);if(j>=0)t.splice(j,1);else{if(t.length>=c.max){if(c.max===1)t=[];else return}t.push([x,y])}
+ i.value=t.map(q=>q.join("/")).join(";");i.classList.remove("ok","falsch");i.dispatchEvent(new Event("input",{bubbles:true}));lauf()});
+const lies=t=>t?t.split(";").map(s=>s.split("/").map(Number)):[],bild=id=>html(id).replace('class="fx hid gzi"','class="hid gzi ok" disabled value="'+GZC[id].lsg.map(q=>q.join("/")).join(";")+'"');
+return{html,CHK,wert,lauf,lies,bild}})();
+/* ================= Aufgaben: Geraden und Vierecke ================= */
+const NAMEN=["Mia","Ben","Lea","Tom","Emma","Noah","Lina","Paul","Ella","Finn","Jule","Max"];
+const ri=rnd,rand=n=>rnd(0,n-1),mix=shuffle;
+/* ===== Helfer „Das Baumhausdorf“: Geometrie ===== */
+const rad_=d=>d*Math.PI/180,po=(p,a,r)=>[p[0]+r*Math.cos(rad_(a)),p[1]+r*Math.sin(rad_(a))],dist=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+const SK=t=>`<span style="text-decoration:overline">${t}</span>`,cmm=x=>(x>=10?Math.floor(x/10)+"\u00a0cm":"")+(x%10?(x>=10?" ":"")+x%10+"\u00a0mm":"");
+const LI_="#7B1FA2",GR_="#2E7D32",BL_="#1565C0",OR_="#C2410C",RT_="#D32F2F";
+function Ze(w,h){let s="";const Y=y=>h-y,f=x=>(+x).toFixed(1);const Z={w,h,
+ raw(t){s+=t;return Z},
+ L(p,q,c,b,d){s+=`<line x1="${f(p[0])}" y1="${f(Y(p[1]))}" x2="${f(q[0])}" y2="${f(Y(q[1]))}" stroke="${c||"#111"}" stroke-width="${b||2.4}" stroke-linecap="round"${d?` stroke-dasharray="${d}"`:""}/>`;return Z},
+ T(p,t,c,g,it){s+=`<text x="${f(p[0])}" y="${f(Y(p[1])+(g||17)*.35)}" font-family="Arial" font-size="${g||17}" font-weight="bold"${it?' font-style="italic"':""} text-anchor="middle" fill="${c||"#111"}" stroke="#fff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">${t}</text>`;return Z},
+ /* Gerade (beid) oder Strahl in Richtung a, bis zum Rand */
+ E(p,a,beid,r){r=r||5;const dx=Math.cos(rad_(a)),dy=Math.sin(rad_(a));let t0=beid?-1e9:0,t1=1e9;[[p[0],dx,w],[p[1],dy,h]].forEach(([o,d,m])=>{if(Math.abs(d)<1e-9)return;const u=(r-o)/d,v=(m-r-o)/d;t0=Math.max(t0,Math.min(u,v));t1=Math.min(t1,Math.max(u,v))});return[[p[0]+t0*dx,p[1]+t0*dy],[p[0]+t1*dx,p[1]+t1*dy]]},
+ G(p,a,n,c,o){o=o||{};const[u,v]=Z.E(p,a,o.beid!==false);Z.L(u,v,c||"#111",o.b);if(n){const e=o.an?u:v;let q=po(e,a,o.an?14:-14);q=po(q,a+90,o.off||13);Z.T(q,n,c||"#111",18,true)}return Z},
+ /* Punkt: a = Richtung der Linie (kleiner Strich senkrecht dazu), null = frei (Kreuz), "x" = Schnittpunkt oder Ecke ohne Zeichen */
+ P(p,n,a,d){if(a===null){Z.L([p[0]-4.5,p[1]-4.5],[p[0]+4.5,p[1]+4.5],"#111",2).L([p[0]-4.5,p[1]+4.5],[p[0]+4.5,p[1]-4.5],"#111",2)}else if(a!=="x")Z.L(po(p,a+90,6.5),po(p,a-90,6.5),"#111",2.2);if(n)Z.T([p[0]+(d?d[0]:0),p[1]+(d?d[1]:17)],n);return Z},
+ R(p,a,c){const u=po(p,a,15),v=po(p,a+90,15),m=po(p,a+45,8);s+=`<path d="M${f(u[0])},${f(Y(u[1]))} A15,15 0 0 0 ${f(v[0])},${f(Y(v[1]))}" fill="none" stroke="${c||"#111"}" stroke-width="1.7"/><circle cx="${f(m[0])}" cy="${f(Y(m[1]))}" r="1.9" fill="${c||"#111"}"/>`;return Z},
+ V(ps,o){o=o||{};s+=`<polygon points="${ps.map(p=>f(p[0])+","+f(Y(p[1]))).join(" ")}" fill="${o.f||"none"}" stroke="${o.c||"#111"}" stroke-width="${o.b||2.4}" stroke-linejoin="round"/>`;return Z},
+ /* Geodreieck: Mitte der langen Kante in p, lange Kante in Richtung a, Spitze in Richtung a+90 */
+ D(p,a,k){const X=(x,y)=>po(po(p,a,x),a+90,y);Z.V([X(-k,0),X(k,0),X(0,k)],{c:"#0D47A1",b:1.4,f:"rgba(170,215,255,.5)"});Z.L(X(0,0),X(0,k),"#0D47A1",1.4);for(let i=-5;i<=5;i++)if(i)Z.L(X(i*k/6.2,0),X(i*k/6.2,5),"#0D47A1",1);return Z},
+ K(u,nx,ny){for(let i=0;i<=nx;i++)Z.L([i*u,0],[i*u,h],"#c3d0dc",.8);for(let i=0;i<=ny;i++)Z.L([0,i*u],[w,i*u],"#c3d0dc",.8);return Z},
+ svg(l){return`<svg viewBox="0 0 ${w} ${h}" width="${w}" style="max-width:100%;height:auto;display:block;margin:0 auto;background:#fff" role="img" aria-label="${l||"Zeichnung"}">${s}</svg>`}};return Z}
+/* Koordinatensystem: 2 Kästchen = 1 LE */
+function KO(nx,ny,u){u=u||36;const ox=26,oy=26,Z=Ze(ox+nx*u+24,oy+ny*u+24),k=(x,y)=>[ox+x*u,oy+y*u];
+ for(let i=0;i<=2*nx;i++)Z.L([ox+i*u/2,oy],[ox+i*u/2,oy+ny*u],"#c3d0dc",.8);for(let i=0;i<=2*ny;i++)Z.L([ox,oy+i*u/2],[ox+nx*u,oy+i*u/2],"#c3d0dc",.8);
+ const ex=[ox+nx*u+14,oy],ey=[ox,oy+ny*u+14];Z.L(k(0,0),ex,"#111",1.8).L(k(0,0),ey,"#111",1.8).V([[ex[0]+6,oy],[ex[0]-3,oy+4],[ex[0]-3,oy-4]],{f:"#111",b:.5}).V([[ox,ey[1]+6],[ox-4,ey[1]-3],[ox+4,ey[1]-3]],{f:"#111",b:.5});
+ for(let i=1;i<=nx;i++)Z.L([k(i,0)[0],oy-3],[k(i,0)[0],oy+3],"#111",1.4).T([k(i,0)[0],oy-14],i,"#111",12);for(let i=1;i<=ny;i++)Z.L([ox-3,k(0,i)[1]],[ox+3,k(0,i)[1]],"#111",1.4).T([ox-13,k(0,i)[1]],i,"#111",12);
+ Z.T([ox-12,oy-13],"0","#111",12).T([ex[0]+1,oy+13],"x","#111",14,true).T([ox+13,ey[1]],"y","#111",14,true);Z.k=k;return Z}
+const PK=(x,y)=>`(${x}\u00a0|\u00a0${y})`;
+/* Vierecke auf Gitterpunkten; Namen werden aus den Eckpunkten berechnet */
+const VN=["Quadrat","Rechteck","Raute","Parallelogramm","Trapez","Drachenviereck"];
+function namen(v){const e=v.map((p,i)=>[v[(i+1)%4][0]-p[0],v[(i+1)%4][1]-p[1]]),l=e.map(a=>a[0]**2+a[1]**2),par=(a,b)=>a[0]*b[1]===a[1]*b[0],o=(a,b)=>a[0]*b[0]+a[1]*b[1]===0;
+ const p1=par(e[0],e[2]),p2=par(e[1],e[3]),re=[0,1,2,3].every(i=>o(e[i],e[(i+1)%4])),gl=l.every(x=>x===l[0]),N=[];
+ if(re&&gl)N.push("Quadrat");if(re)N.push("Rechteck");if(gl)N.push("Raute");if(p1&&p2)N.push("Parallelogramm");if(p1||p2)N.push("Trapez");if((l[0]===l[1]&&l[2]===l[3])||(l[1]===l[2]&&l[3]===l[0]))N.push("Drachenviereck");return N}
+const VF={q:[[0,0],[4,0],[4,4],[0,4]],qd:[[1,0],[4,1],[3,4],[0,3]],r:[[0,0],[6,0],[6,3],[0,3]],rd:[[1,0],[5,2],[4,4],[0,2]],ra:[[3,0],[6,2],[3,4],[0,2]],rb:[[0,0],[3,1],[4,4],[1,3]],p:[[0,0],[4,0],[6,3],[2,3]],pb:[[0,0],[3,1],[3,4],[0,3]],t:[[0,0],[6,0],[4,3],[1,3]],tr:[[0,0],[5,0],[3,3],[0,3]],d:[[2,0],[4,3],[2,4],[0,3]],db:[[0,2],[4,0],[6,2],[4,4]],a:[[0,0],[6,1],[4,4],[1,3]]};
+const spieg=v=>{const m=Math.max(...v.map(p=>p[0]));return v.map(p=>[m-p[0],p[1]]).reverse()},kipp=v=>{const m=Math.max(...v.map(p=>p[1]));return v.map(p=>[m-p[1],p[0]])},zuf=v=>{if(rand(2))v=spieg(v);if(rand(2))v=kipp(v);return v};
+function karoV(v,u,nx,ny,fa){u=u||17;const w=Math.max(...v.map(p=>p[0])),h=Math.max(...v.map(p=>p[1]));nx=nx||8;ny=ny||7;const ax=Math.floor((nx-w)/2),ay=Math.floor((ny-h)/2);return Ze(nx*u,ny*u).K(u,nx,ny).V(v.map(p=>[(p[0]+ax)*u,(p[1]+ay)*u]),{f:fa||"rgba(21,101,192,.13)",c:BL_,b:2.8})}
+function felder(L){const u=15,cw=8*u+14,ch=7*u+14;let s="";L.forEach((v,i)=>{const w=Math.max(...v.map(p=>p[0])),h=Math.max(...v.map(p=>p[1])),x=(i%3)*cw,y=Math.floor(i/3)*ch,ax=Math.floor((8-w)/2),ay=Math.floor((7-h)/2);
+ s+=`<g transform="translate(${x+7},${y+7})">`;for(let k=0;k<=8;k++)s+=`<path d="M${k*u},0V${7*u}" stroke="#c3d0dc" stroke-width=".8"/>`;for(let k=0;k<=7;k++)s+=`<path d="M0,${k*u}H${8*u}" stroke="#c3d0dc" stroke-width=".8"/>`;
+ s+=`<polygon points="${v.map(p=>((p[0]+ax)*u)+","+((7-p[1]-ay)*u)).join(" ")}" fill="rgba(21,101,192,.13)" stroke="${BL_}" stroke-width="2.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="10" fill="#00695C"/><text x="12" y="17" font-size="14" font-family="Arial" font-weight="bold" text-anchor="middle" fill="#fff">${i+1}</text></g>`});
+ return`<svg viewBox="0 0 ${3*cw} ${2*ch}" width="${3*cw}" style="max-width:100%;height:auto;display:block" role="img" aria-label="Sechs Vierecke auf Karopapier">${s}</svg>`}
+const wahl=(T,F,n)=>{const k=Math.max(2,Math.min(T.length,ri(2,n-2))),t=mix(T).slice(0,k);return[mix([...t,...mix(F).slice(0,n-k)]),t]};
+
+const KA2='<span class="ka">?</span>';
+const wf=(q,ok,ex)=>mc(q,"",ok?"stimmt":"stimmt nicht",[ok?"stimmt nicht":"stimmt"],ex);
+const FI=(z,l)=>`<div class="fig">${typeof z==="string"?z:z.svg(l)}</div>`;
+const KT="2 Kästchen sind 1 cm.";
+/* Text eintippen (Buchstaben): L = alle richtigen Schreibweisen */
+const textA=(q,L,ex,svg,vor)=>({q,svg,form:`<span class="mform">${vor||"Strecke:"} <input class="fx" style="width:4.4em;text-transform:uppercase" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Buchstaben"></span>`,sol:[L[0]],check:v=>[L.includes(v[0].toUpperCase().replace(/[^A-Z]/g,""))],loes:L[0],ex,kat:L[0]});
+/* Mehrere Karten antippen: K = alle, T = richtige */
+const sel=(q,K,T,ex,svg)=>({q,svg,sel:T,leer:"Tippe zuerst mindestens eine Karte an.",form:`<div class="karten wk">${K.map((k,i)=>`<button type="button" data-w="${i}" data-r="${T.includes(k)?1:0}">${k}</button>`).join("")}</div><input class="fx hid" readonly tabindex="-1"><div class="mhilf">Tippe alles an, was passt. Nochmal tippen nimmt die Karte wieder weg.</div>`,
+ check:v=>[v[0]===K.map((k,i)=>T.includes(k)?i:-1).filter(i=>i>=0).join(";")],loes:T.join(", "),ex,kat:T.join(),nach:()=>{const f=app.querySelector(".fx"),B=[...app.querySelectorAll(".wk button")];B.forEach(b=>b.addEventListener("click",()=>{if(f.disabled)return;b.classList.toggle("an");f.value=B.filter(x=>x.classList.contains("an")).map(x=>x.dataset.w).join(";");f.dispatchEvent(new Event("input"));}));}});
+/* Karopapier zum Antippen, c = Einstellungen des Karopapiers mit Musterlösung lsg */
+let GZN=0;const tap=(q,c,lo,ex)=>{const id="t"+(GZN++%60);GZC[id]=c;return{q,gz:id,leer:"Tippe zuerst auf das Karopapier.",form:FI(GZ.html(id)),check:v=>[GZ.CHK[c.chk](GZ.lies(v[0]),c)],loes:"siehe Zeichnung",ex:(ex||"")+`<div class="fig">${GZ.bild(id)}</div>`,kat:JSON.stringify(c.lsg)+JSON.stringify(c.g||[]),sig:lo+JSON.stringify([c.g,c.l,c.P,c.a,c.b,c.e,c.f,c.d,c.soll])}};
+/* Regler: S = [[Name,min,max,Start]], z(v) = Zeichnung, ok(v) = Prüfung oder null, F = zusätzliche Zahlenfelder */
+const reg=(q,S_,z,ok,lo,ex,F,Lv)=>{F=F||[];return{q,reg:Lv,leer:F.length?"Fülle zuerst alle Felder aus.":"Bewege zuerst den Regler.",sol:F.filter(t=>typeof t==="object").map(t=>Z(t.s)),form:`<div class="rgl">${S_.map(r=>`<label>${r[0]} <button type="button" class="rm" data-d="-1" aria-label="ein Stück zurück">◀</button><input type="range" min="${r[1]}" max="${r[2]}" step="1" value="${r[3]}"><button type="button" class="rm" data-d="1" aria-label="ein Stück weiter">▶</button></label>`).join("")}</div><div class="fig rb">${z(S_.map(r=>r[3]))}</div>${ok?'<input class="fx hid" readonly tabindex="-1">':""}${F.length?`<span class="mform">${F.map(t=>typeof t==="object"?`<input class="fx zf" style="width:3.4em" autocomplete="off" inputmode="numeric" aria-label="Zahl">`:t).join("")}</span>`:""}`,
+ check:v=>{const r=[];let i=0;if(ok)r.push(!!ok(v[i++].split(";").map(Number)));F.filter(t=>typeof t==="object").forEach(t=>r.push(Math.abs(zahl(v[i++])-t.s)<1e-9));return r;},loes:ok?"siehe Zeichnung":lo.split("#")[0],ex,sig:lo,kat:lo+q,nach:()=>{const R_=[...app.querySelectorAll(".rgl input")],f=app.querySelector(".fx.hid");const neu=()=>{const v=R_.map(r=>+r.value);app.querySelector(".rb").innerHTML=z(v);if(f){f.value=v.join(";");f.dispatchEvent(new Event("input"));}};R_.forEach(r=>{r.addEventListener("input",()=>{if(!(f&&f.disabled))neu();});r.parentNode.querySelectorAll(".rm").forEach(b=>b.addEventListener("click",()=>{if(f&&f.disabled)return;r.value=+r.value+ +b.dataset.d;neu();}));});}};};
+const schritte=(q,L,ex)=>ordne(q,L.map((t,i)=>[i,t]),true,ex,"&nbsp;→ ");
+const GN=()=>mix(["g","h","k","m"]),PN=n=>{const A=pick(["ABCDEFG","KLMNOPQ","PQRSTUV"]);return A.slice(0,n).split("");};
+const IT=t=>`<i>${t}</i>`;
+
+/* ===== Level 1 ===== */
+const linie=(art,w,c)=>{const Z=Ze(260,110),M=[130,55],p=po(M,w+180,84),q=po(M,w,84);if(art==="Strecke")Z.L(p,q,c,3).P(p,"",w).P(q,"",w);if(art==="Strahl")Z.L(p,Z.E(p,w,false)[1],c,3).P(p,"",w);if(art==="Gerade")Z.G(M,w,null,c,{b:3});return Z.svg("Eine gerade Linie");};
+const ART=["Strecke","Strahl","Gerade"];
+function g1a(lv,i){const t=typ(i,5);
+ if(t===0){const a=pick(ART),w=rnd(-18,18);return mc("Wie heißt diese Linie?",linie(a,w,pick([BL_,GR_,OR_,LI_])),a,ART,{Strecke:"Zwei Endpunkte: "+erg("Strecke"),Strahl:"Ein Endpunkt: "+erg("Strahl"),Gerade:"Kein Endpunkt: "+erg("Gerade")}[a]);}
+ if(t===1){const L=[[["Diese Linie hat genau zwei Endpunkte.",0],["Diese Linie hat keinen Endpunkt.",2],["Diese Linie hat genau einen Endpunkt.",1]],[["Nur diese Linie kannst du messen.",0],["Diese Linie beginnt in einem Punkt und hört nie auf.",1],["Diese Linie hört auf keiner Seite auf.",2],["Diese Linie ist die kürzeste Verbindung von zwei Punkten.",0]],[["Ein Punkt teilt eine Gerade in zwei gleiche Teile dieser Art.",1],["Zwei Punkte begrenzen auf einer Geraden diese Linie.",0],["Verlängerst du einen Strahl über den Endpunkt hinaus ohne Ende, entsteht diese Linie.",2],["Verlängerst du eine Strecke nur auf einer Seite ohne Ende, entsteht diese Linie.",1],["Verlängerst du eine Strecke auf beiden Seiten ohne Ende, entsteht diese Linie.",2]]][lv],p=pick(L);return mc("Welche Linie ist gemeint? "+p[0],"",ART[p[1]],ART,"Strecke: 2 Endpunkte, Strahl: 1 Endpunkt, Gerade: 0 Endpunkte");}
+ if(t===2){const L=[["Kante eines Tisches",0],["gespannte Wäscheleine zwischen zwei Haken",0],["Lichtstrahl einer Taschenlampe, der gedacht nie aufhört",1],["Bahnschiene, gedacht in beide Richtungen ohne Ende",2],["Falte in einem Blatt Papier",0],["Sonnenstrahl, der bei der Sonne beginnt und gedacht nie aufhört",1],["Horizontlinie am Meer, gedacht nach links und rechts ohne Ende",2],["Seite eines Fußballtores",0],["Laser, der vom Gerät aus gedacht immer weiter leuchtet",1]],p=pick(L);return mc("Welche Linie passt am besten? "+p[0],"",ART[p[1]],ART,`Zähle Anfang und Ende: ${erg(ART[p[1]])}`);}
+ if(t===3){const n=[4,5,6][lv],N=PN(n),w=pick([-12,-7,6,11]),Z=Ze(360,170),M=[180,85],T=[],xs=mix([-140,-95,-50,-5,40,85]).slice(0,n);Z.G(M,w,"g",GR_,{off:13});N.forEach((x,k)=>{const auf=k<2||(k>2&&rnd(0,1));const p=po(M,w,xs[k]);if(auf){Z.P(p,x,w,[-3,19]);T.push(x);}else{const s=pick([-1,1])*rnd(lv===2?24:30,42);Z.P(po(p,w+90,s),x,null,[14,6]);}});return sel("Welche Punkte liegen auf der Geraden g?",N,T,`Auf g liegen: ${erg(T.join(", "))}`,Z.svg("Gerade g mit Punkten"));}
+ if(lv<2){const L=[["Eine Gerade hat eine Länge von 10 cm.",false,"Eine Gerade hat kein Ende."],["Jede Strecke hat zwei Endpunkte.",true,"Darum kannst du sie messen."],["Ein Strahl ist halb so lang wie eine Gerade.",false,"Beide hören nie auf und haben keine Länge."],["Eine Strecke ist ein Teil einer Geraden.",true,"Du kannst jede Strecke zu einer Geraden verlängern."],["Durch zwei Punkte geht genau eine Gerade.",true,"Die Richtung ist festgelegt."],["Durch einen Punkt geht nur eine Gerade.",false,"Durch einen Punkt gehen unendlich viele Geraden."],["Ein Strahl hat zwei Endpunkte.",false,"Er hat nur einen Endpunkt."],["Auf einer Geraden liegen unendlich viele Punkte.",true,"Sie hört nie auf."]],p=pick(L);return wf("Stimmt das? "+p[0],p[1],p[2]);}
+ const n=rnd(3,6),N=PN(n),Z=Ze(360,70),st=rnd(0,1);Z.G([180,28],0,"g",GR_,{off:14});N.forEach((x,k)=>Z.P([30+k*280/(n-1),28],x,0,[0,18]));return st?num(`Wie viele verschiedene Strecken haben zwei der Punkte ${N.join(", ")} als Endpunkte?`,n*(n-1)/2,"",`${Array.from({length:n-1},(_,k)=>n-1-k).join(" + ")} = ${erg(n*(n-1)/2)}`,Z.svg("Punkte auf einer Geraden")):num(`Jeder der Punkte ${N.join(", ")} ist der Anfang von Strahlen auf g. Wie viele Strahlen sind das zusammen?`,2*n,"",`Jeder Punkt ist Anfang von 2 Strahlen: ${n} · 2 = ${erg(2*n)}`,Z.svg("Punkte auf einer Geraden"));}
+function vieleck(n,W,H){const Z=Ze(W||300,H||190),M=[Z.w/2,Z.h/2];return[Z,Array.from({length:n},(_,k)=>po(M,(n===4?225:210)+k*360/n+rnd(-9,9),Math.min(Z.w*.42,Z.h/2-26)*(n===4?1.12:1)))];}
+function g1b(lv,i){const t=typ(i,5);
+ if(t===0){const a=pick(["Strecke","Gerade","Punkt"]),w=rnd(-14,14),Z=Ze(280,110),[A,B]=PN(2),p=po([140,50],w+180,85),q=po([140,50],w,85),g=pick(["g","h","k"]);if(a==="Strecke"){Z.L(p,q,BL_,3).P(p,A,w,[-2,20]).P(q,B,w,[2,20]);return mc("Wie schreibst du diese Strecke richtig auf?",Z.svg("Strecke"),SK(A+B),[SK((A+B).toLowerCase()),A,g],`Endpunkte ${A} und ${B}, Strich darüber: ${erg(SK(A+B))}`);}
+  if(a==="Gerade"){Z.G([140,50],w,g,GR_);return mc("Wie heißt diese Gerade?",Z.svg("Gerade"),g,[g.toUpperCase(),SK(g.toUpperCase()+"A"),SK(g)],`Geraden bekommen kleine Buchstaben: ${erg(g)}`);}
+  return mc("Welche Bezeichnung passt zu einem Punkt?","",A,[A.toLowerCase(),SK(A+B),"("+A.toLowerCase()+")"],`Punkte bekommen große Buchstaben: ${erg(A)}`);}
+ if(t===1){const n=[3,4,5][lv],[Z,P]=vieleck(n),N=PN(n);let a,b,al=[];for(let x=0;x<n;x++)for(let y=x+1;y<n;y++)if(n<5||y===x+1||x===0&&y===n-1||rnd(0,1))al.push([x,y]);[a,b]=pick(al);al.forEach(([x,y])=>{if(x!==a||y!==b)Z.L(P[x],P[y],"#8a8a8a",1.8);});Z.L(P[a],P[b],BL_,4);const M=[Z.w/2,Z.h/2];P.forEach((p,k)=>{const l=dist(p,M);Z.T([p[0]+(p[0]-M[0])/l*16,p[1]+(p[1]-M[1])/l*16],N[k]);});return textA("Welche Strecke ist blau und dick? Schreibe ihre zwei Endpunkte auf.",[N[a]+N[b],N[b]+N[a]],`Die blaue Strecke ist ${erg(SK(N[a]+N[b]))}.`,Z.svg("Strecken zwischen Punkten"));}
+ if(t===2){const [A,B]=PN(2),w=pick([-16,-9,10,17]),ty=pick([0,1,2,3]),bild=k=>{const Z=Ze(190,110),p=po([95,55],w+180,38),q=po([95,55],w,38);if(k===0)Z.L(p,q,BL_,2.8);if(k===1)Z.L(p,Z.E(p,w,false)[1],BL_,2.8);if(k===2)Z.L(q,Z.E(q,w+180,false)[1],BL_,2.8);if(k===3)Z.G([95,55],w,null,BL_,{b:2.8});return Z.P(p,A,w,[-2,19]).P(q,B,w,[2,19]).svg("Linie mit zwei Punkten");};
+  return mc(["Welches Bild zeigt die <b>Strecke</b> "+SK(A+B)+"?",`Welches Bild zeigt den <b>Strahl</b>, der in ${A} beginnt und durch ${B} geht?`,`Welches Bild zeigt den <b>Strahl</b>, der in ${B} beginnt und durch ${A} geht?`,`Welches Bild zeigt die <b>Gerade</b> durch ${A} und ${B}?`][ty],"",bild(ty),mix([0,1,2,3].filter(x=>x!==ty)).map(bild).slice(0,lv?3:2),["Eine Strecke hört an beiden Endpunkten auf.",`Der Strahl beginnt in ${A} und läuft über ${B} hinaus.`,`Der Strahl beginnt in ${B} und läuft über ${A} hinaus.`,"Eine Gerade läuft über beide Punkte hinaus."][ty]);}
+ if(t===3){const [A,B]=PN(2),x=rnd(3,12),L=[["Punkte bekommen große Buchstaben.",true,"Geraden bekommen kleine."],["Eine Gerade kann G heißen.",false,"Geraden bekommen kleine Buchstaben, zum Beispiel g."],[`${SK(A+B)} und ${SK(B+A)} sind dieselbe Strecke.`,true,"Es sind dieselben Endpunkte."],[`${SK(A+B)} = ${x} cm bedeutet: Die Strecke ist ${x} cm lang.`,true,"So schreibst du Längen auf."],[`Der Strahl von ${A} durch ${B} ist derselbe wie der Strahl von ${B} durch ${A}.`,false,"Sie beginnen in verschiedenen Punkten."],[`Bei einer Strecke steht über den Buchstaben ein Strich.`,true,"Zum Beispiel "+SK(A+B)]],p=pick(lv?L:L.filter((_,k)=>k!==4));return wf("Stimmt das? "+p[0],p[1],p[2]);}
+ const [A,B,C]=PN(3);if(lv===0)return mc(`Was bedeutet ${SK(A+B)}?`,"",`die Strecke von ${A} nach ${B}`,[`die Gerade durch ${A} und ${B}`,`der Abstand von ${A} zu einer Geraden`,`der Punkt ${A+B}`],"Zwei Endpunkte und ein Strich darüber: eine Strecke.");
+ const L=[[`Punkte ${A} und ${B} zeichnen`,`Gerade g durch ${A} und ${B} zeichnen`,`Punkt ${C} auf g markieren`],[`Strecke ${SK(A+B)} zeichnen`,`Punkt ${C} auf ${SK(A+B)} markieren`,`Senkrechte zu ${SK(A+B)} durch ${C} zeichnen`],[`Punkt ${A} zeichnen`,`Strahl zeichnen, der in ${A} beginnt`,`Auf dem Strahl von ${A} aus 5 cm abmessen`,`Den neuen Punkt ${B} nennen`]][lv===1?rnd(0,1):rnd(0,2)];return schritte("In welcher Reihenfolge geht es?",L,"Jeder Schritt braucht den Schritt davor.");}
+/* Lineal: Strecke von a bis b Millimeter, Lineal um o verschoben */
+function lineal(L,o){const m=4.2,x0=36,y=84,Z=Ze(x0+L*m+46>420?x0+L*m+46:420,104),X=k=>x0+(k+o)*m;Z.L([x0,y],[x0+L*m,y],BL_,3.4).P([x0,y],"A",0,[0,14]).P([x0+L*m,y],"B",0,[0,14]);const nm=Math.max(80,Math.ceil((L+20)/10)*10);Z.V([[X(-4),y-10],[X(nm+4),y-10],[X(nm+4),y-62],[X(-4),y-62]],{f:"rgba(255,243,196,.95)",c:"#8A6A1F",b:1.4});for(let i=0;i<=nm;i++)Z.L([X(i),y-10],[X(i),y-10-(i%10===0?18:i%5===0?13:8)],"#0D47A1",i%10===0?1.7:.9);for(let i=0;i<=nm/10;i++)Z.raw(`<text x="${X(i*10)}" y="${Z.h-y+46}" font-family="Arial" font-size="15" text-anchor="middle" fill="#0D47A1">${i}</text>`);return Z.svg("Strecke AB und Lineal");}
+const cm2=x=>cmm(x);
+function g1c(lv,i){const t=typ(i,5),nr=(a,b)=>{let v;do v=rnd(a,b);while(v%10===0);return v;};
+ if(t===0){const L=nr(23,78),cmF=[SK("AB")+" = ",{s:Math.floor(L/10)}," cm ",{s:L%10}," mm"];if(lv===0)return mehr("Lies die Länge der Strecke ab.",[SK("AB")+" = ",{s:Math.floor(L/10),w:3.2}," cm ",{s:L%10,w:3.2}," mm"],cmm(L),`Bei B liest du ab: ${erg(cmm(L))}`,lineal(L,0));
+  const s=pick([-1,1])*rnd(5,14);return reg("Schiebe das Lineal, bis es richtig liegt. Lies dann ab.",[["Lineal",-20,20,s]],v=>lineal(L,v[0]),null,cmm(L),`Die Null liegt bei A. Bei B steht: ${erg(cmm(L))}`,lv===1?cmF:[SK("AB")+" = ",{s:L}," mm"],[0]);}
+ if(t===1){const c=rnd(2,[9,14,24][lv]),m=rnd(1,9);return num(`Wandle um: ${nw(`${c} cm ${m} mm = ${KA2} mm`)}`,c*10+m,"mm",`${c*10} mm + ${m} mm = ${erg(c*10+m+" mm")}`);}
+ if(t===2){const x=nr(12,[99,149,289][lv]);return mehr(`Wandle um: ${x} mm`,[{s:Math.floor(x/10),w:3.4}," cm ",{s:x%10,w:3.4}," mm"],cmm(x),`${Math.floor(x/10)*10} mm = ${Math.floor(x/10)} cm, dazu ${x%10} mm`);}
+ if(t===3){const n=[3,4,5][lv],a=nr(31,86),M=[a];while(M.length<n){const v=pick([()=>a+rnd(-9,9),()=>rnd(21,95),()=>Number(String(a).split("").reverse().join(""))])();if(v>10&&!M.includes(v))M.push(v);}return ordne("Ordne die Längen. Beginne mit der kürzesten.",M.map(v=>[v,rnd(0,1)?cmm(v):v+" mm"]),true,`Alles in Millimeter: ${M.slice().sort((x,y)=>x-y).join(" &lt; ")}`);}
+ const N=pick(NAMEN),v=rnd(0,3);if(v===0){const a=nr(18,48),b=nr(14,39);return num(`Eine Schnecke kriecht erst ${lv?cmm(a):a+" mm"} und dann ${lv?cmm(b):b+" mm"} geradeaus weiter. Wie viele Millimeter sind das zusammen?`,a+b,"mm",`${a} mm + ${b} mm = ${erg(a+b+" mm")}`);}
+ if(v===1){const a=nr(61,98),b=nr(15,42);return num(`${SK("AB")} ist ${lv?cmm(a):a+" mm"} lang. C liegt auf ${SK("AB")}. ${SK("AC")} ist ${lv?cmm(b):b+" mm"} lang. Wie viele Millimeter lang ist ${SK("CB")}?`,a-b,"mm",`${a} mm − ${b} mm = ${erg(a-b+" mm")}`);}
+ if(v===2){const n=rnd(3,[4,6,9][lv]),b=nr(12,38);return num(`${N} zeichnet ${n} Strecken aneinander. Jede ist ${lv?cmm(b):b+" mm"} lang. Wie viele Millimeter sind es zusammen?`,n*b,"mm",`${n} · ${b} mm = ${erg(n*b+" mm")}`);}
+ const n=rnd(4,[5,7,10][lv]),b=rnd(2,9);return num(`${N} zeichnet ${n} Punkte in eine Reihe. Der Abstand von Punkt zu Punkt ist immer ${b} mm. Wie viele Millimeter sind es vom ersten bis zum letzten Punkt?`,(n-1)*b,"mm",`${n-1} Lücken: ${n-1} · ${b} mm = ${erg((n-1)*b+" mm")}`);}
+function geradenBild(n,par){/* n Geraden, davon par parallel; alle Schnittpunkte liegen im Bild und sind verschieden */for(let q=0;q<4000;q++){const W=340,H=230,L=[],a0=rnd(-35,35);for(let k=0;k<n;k++)L.push([[rnd(60,280),rnd(50,180)],k<par?a0:rnd(-85,85)]);const Q=[];let ok=true;for(let a=0;a<n&&ok;a++)for(let b=a+1;b<n&&ok;b++){const d=Math.abs(L[a][1]-L[b][1]);const w=Math.min(d,180-d);const u=[Math.cos(rad_(L[a][1])),Math.sin(rad_(L[a][1]))],v=[Math.cos(rad_(L[b][1])),Math.sin(rad_(L[b][1]))],r=[L[b][0][0]-L[a][0][0],L[b][0][1]-L[a][0][1]];if(w===0){if(Math.abs(r[0]*u[1]-r[1]*u[0])<34)ok=false;continue;}if(w<24){ok=false;continue;}const det=u[0]*v[1]-u[1]*v[0],s=(r[0]*v[1]-r[1]*v[0])/det,p=[L[a][0][0]+s*u[0],L[a][0][1]+s*u[1]];if(p[0]<28||p[0]>W-28||p[1]<28||p[1]>H-28)ok=false;Q.push(p);}
+  for(let a=0;a<Q.length&&ok;a++)for(let b=a+1;b<Q.length;b++)if(dist(Q[a],Q[b])<26)ok=false;if(!ok)continue;const Z=Ze(W,H);L.forEach(l=>Z.G(l[0],l[1],null,"#111",{b:2.4}));return[Z.svg("Geraden"),Q.length];}return geradenBild(3,0);}
+const PAA=n=>n*(n-1)/2,PSU=n=>Array.from({length:n-1},(_,k)=>n-1-k).join(" + ");
+function g1d(lv,i){const t=typ(i,5);
+ if(t===0){const n=[pick([2,3,3]),pick([3,4]),4][lv],p=pick([0,0,2,n>3?3:2,n>3?2:0]),[b,k]=geradenBild(n,p);return num("Wie viele Schnittpunkte siehst du?",k,"",`Es sind ${erg(k)} Schnittpunkte. Parallele Geraden schneiden sich nicht.`,b);}
+ if(t===1){const n=[rnd(3,4),rnd(5,6),rnd(7,9)][lv];let svg="";if(lv<2){const Z=Ze(260,200);Array.from({length:n},(_,k)=>po([130,98],90+k*360/n,76)).forEach((p,k)=>Z.P(p,"ABCDEF"[k],null,[p[0]>130?15:-15,6]));svg=Z.svg("Punkte im Kreis");}return num(`${n} Punkte liegen im Kreis. Jeder wird mit jedem anderen durch eine Strecke verbunden. Wie viele Strecken sind es?`,PAA(n),"",`${PSU(n)} = ${erg(PAA(n))}`,svg);}
+ if(t===2){const n=[rnd(3,5),rnd(5,7),rnd(7,10)][lv],q=pick([`${n} Freunde klatschen sich ab, jeder einmal mit jedem. Wie oft klatscht es?`,`${n} Teams spielen ein Turnier, jedes einmal gegen jedes. Wie viele Spiele gibt es?`,`${n} Baumhäuser bekommen Hängebrücken. Jedes wird mit jedem verbunden. Wie viele Brücken sind das?`,`${n} Kinder spielen Schach, jedes einmal gegen jedes. Wie viele Partien sind das?`]);return num(q,PAA(n),"",`${PSU(n)} = ${erg(PAA(n))}`);}
+ if(t===3){const n=[3,4,5][lv],p=lv===0?pick([0,2,3]):rnd(0,n),pp=p===1?0:p,k=PAA(n)-PAA(pp);return num(`Du zeichnest ${n} Geraden. ${pp===0?"Keine zwei sind parallel.":pp===n?"Alle sind parallel.":`Genau ${pp} davon sind parallel, sonst keine.`} Wie viele Schnittpunkte sind höchstens möglich?`,k,"",`${n} Geraden: höchstens ${PSU(n)} = ${PAA(n)}`+(pp?`. Bei den parallelen fehlen ${PAA(pp)}, es bleiben ${erg(k)}.`:""));}
+ const n=[rnd(3,6),rnd(6,9),rnd(9,15)][lv],w=rnd(0,1);return w||lv<1?num(`${n} Punkte sind schon alle miteinander verbunden. Ein neuer Punkt kommt dazu. Wie viele Strecken kommen neu dazu?`,n,"",`Der neue Punkt wird mit allen ${n} alten verbunden: ${erg(n)}`):num(`In einer Gruppe gibt jeder jedem einmal die Hand. ${pick(NAMEN)} schüttelt ${n} Hände. Wie viele Personen gehören zur Gruppe?`,n+1,"",`${n} andere und die Person selbst: ${erg(n+1)}`);}
+
+/* ===== Level 2 ===== */
+const LAGE=["senkrecht (⊥)","parallel (∥)","keins von beiden"];
+function lageBild(k,lv,win){const w=rnd(-24,24),Z=Ze(280,170),M=[140,85],d=[[26,48],[14,28],[10,17]][lv];if(k===1){const s=rnd(22,34);Z.G(po(M,w+90,s),w,null,GR_,{b:2.8}).G(po(M,w-90,s),w,null,LI_,{b:2.8});}else{const a=k===0?90:90+pick([-1,1])*rnd(d[0],d[1]);Z.G(M,w,null,GR_,{b:2.8}).G(M,w+a,null,LI_,{b:2.8});}return Z.svg("Zwei Geraden");}
+function g2a(lv,i){const t=typ(i,5);
+ if(t===0){const k=rnd(0,2);return mc("Wie liegen die beiden Geraden zueinander?",lageBild(k,lv),LAGE[k],LAGE,["Sie bilden rechte Winkel.","Sie haben überall den gleichen Abstand.","Sie schneiden sich schräg."][k]);}
+ if(t===1){const [g,h,k,m]=GN(),a=pick([-12,-7,8,13]),s=pick([-1,1])*rnd(44,58),Z=Ze(360,240),A=[120,85],B=po(A,a+90,85),M=[258,122];Z.G(A,a,g,GR_).G(B,a,h,GR_).G(A,a+90,k,LI_).R(A,a,LI_).R(B,a,LI_);if(lv)Z.G(M,a+s,m,OR_);const T=mix([`${g} ∥ ${h}`,`${k} ⊥ ${g}`,`${h} ⊥ ${k}`]).slice(0,rnd(1,3)),F=mix([`${g} ∥ ${k}`,`${g} ⊥ ${h}`,`${h} ∥ ${k}`,...(lv?[`${m} ⊥ ${g}`,`${m} ∥ ${k}`]:[])]).slice(0,5-T.length);return sel("Welche Aussagen sind wahr?",mix([...T,...F]),T,`${g} und ${h} sind parallel, ${k} steht senkrecht auf beiden.`,Z.svg("Geraden mit rechten Winkeln"));}
+ if(t===2){const [g,h,k,m]=GN(),z=["∥","⊥"],a=pick(z),b=pick(z),c=a===b?"∥":"⊥";if(lv<2)return mc(`Alle Geraden liegen auf einem Blatt. Es gilt ${nw(`${g} ${a} ${h}`)} und ${nw(`${h} ${b} ${k}`)}. Was gilt für ${g} und ${k}?`,"",`${g} ${c} ${k}`,[`${g} ${c==="∥"?"⊥":"∥"} ${k}`,"das kann man nicht wissen"],`Eine Skizze hilft: ${erg(`${g} ${c} ${k}`)}`);const d=pick(z),e=c===d?"∥":"⊥";return mc(`Alle Geraden liegen auf einem Blatt. Es gilt ${nw(`${g} ${a} ${h}`)}, ${nw(`${h} ${b} ${k}`)} und ${nw(`${k} ${d} ${m}`)}. Was gilt für ${g} und ${m}?`,"",`${g} ${e} ${m}`,[`${g} ${e==="∥"?"⊥":"∥"} ${m}`,"das kann man nicht wissen"],`${nw(`${g} ${c} ${k}`)} und ${nw(`${k} ${d} ${m}`)}, also ${erg(`${g} ${e} ${m}`)}`);}
+ if(t===3){const L=[["die zwei Schienen eines geraden Gleises",1],["Fahnenmast und ebener Boden",0],["zwei Sprossen einer Leiter",1],["Sprosse und Holm einer Leiter",0],["die beiden Klingen einer halb offenen Schere",2],["gegenüberliegende Kanten eines Blattes",1],["benachbarte Kanten eines Blattes",0],["die Zeiger einer Uhr um 3 Uhr",0],["die Zeiger einer Uhr um 1 Uhr",2],["die Linien in deinem Schreibheft",1],["die beiden Balken des Buchstabens T",0],["die Striche des Buchstabens V",2]],p=pick(L);return mc("Wie liegen diese Linien zueinander? "+p[0],"",LAGE[p[1]],LAGE,`Lösung: ${erg(LAGE[p[1]])}`);}
+ return drehA(rnd(0,1),lv);}
+/* Gerade h drehen, bis sie senkrecht oder parallel zu g ist */
+function drehA(se,lv){const w=pick([-21,-14,-8,9,15,22]),zi=rnd(18,62),st=(zi+pick([22,30,38]))%81,Z0=v=>{const Z=Ze(340,220),d=(v[0]-zi)*1.5;if(se){const F=[165,80],P=po(F,w+90,70);Z.G(F,w,"g",GR_,{off:-14});if(lv<2)Z.D(F,w+90,86);const a=w+90+d;return Z.G(P,a,"h",LI_).P(P,"P",a,[18,-10]).svg("Gerade h zum Drehen");}const F=[170,62],P=po(F,w+90,72),a=w+d;return Z.G(F,w,"g",GR_,{off:-14}).G(P,a,"h",LI_).P(P,"P",a,[0,18]).svg("Gerade h zum Drehen");};
+ return reg(`Drehe die Gerade h, bis sie <b>${se?"senkrecht":"parallel"}</b> zu g ist.`,[["h drehen",0,80,st]],Z0,v=>Math.abs(v[0]-zi)<=(se&&lv<2?1:2),"Lage"+w+zi,`So liegt h richtig:<div class="fig">${Z0([zi])}</div>`,null,[zi]);}
+/* Geodreieck schieben und drehen: Mittellinie auf g, lange Kante durch P */
+function geoLegen(lv){const w=lv===0?0:pick([-16,-9,8,14]),p=rnd(-8,8),h=rnd(42,58),dr=lv===2?rnd(10,30):20,c=[175,82],P=po(po(c,w,p*10),w+90,h),bild=v=>{const Z=Ze(350,220),F=po(c,w,v[0]*10),d=lv===2?(v[1]-dr)*3:0;return Z.G(c,w,"g",GR_,{off:-14}).D(F,w+90+d,70).P(P,"P",null,[15,6]).svg("Geodreieck, Gerade g und Punkt P");};let s;do s=rnd(-9,9);while(Math.abs(s-p)<4);
+ return reg("Lege das Geodreieck so, dass du die Senkrechte zu g durch P zeichnen kannst.",[["schieben",-9,9,s],...(lv===2?[["drehen",0,40,(dr+pick([9,14,-9]))]]:[])],bild,v=>v[0]===p&&(lv<2||v[1]===dr),"Lage"+p+w+h,`Mittellinie auf g, lange Kante an P:<div class="fig">${bild([p,dr])}</div>`,null,[p,dr]);}
+function g2b(lv,i){const t=typ(i,4);
+ if(t===0)return geoLegen(lv);
+ if(t===1){const w=pick([-14,-7,6,12]),b=j=>{const Z=Ze(210,170),F=[105,62],P=po(F,w+90,44);Z.G(F,w,"g",GR_,{off:-13});if(j===0)Z.D(F,w+90,60);if(j===1)Z.D(po(F,w,36),w+90,60);if(j===2)Z.D(po(F,w,-28),w,54);if(j===3){const q=w+64,L=44/Math.sin(rad_(64));Z.D(po(P,q+180,L),q,58);}return Z.P(P,"P",null,[14,4]).svg("Geodreieck an g");};return mc("Gesucht ist die Senkrechte zu g durch P. Bei welchem Bild liegt das Geodreieck richtig?","",b(0),mix([1,2,3]).slice(0,lv?3:2).map(b),"Die Mittellinie liegt auf g und die lange Kante geht durch P.");}
+ if(t===2){let v,P,s;for(;;){v=pick([[[1,0],[0,1],[1,1],[1,-1]],[[2,1],[1,2],[2,-1],[-1,2]],[[3,1],[1,3],[3,-1],[-1,3],[3,2],[2,3]]][lv]);P=[rnd(3,11),rnd(3,7)];s=[-v[1],v[0]];const Q=[[P[0]+s[0],P[1]+s[1]],[P[0]-s[0],P[1]-s[1]]].filter(q=>q[0]>=0&&q[1]>=0&&q[0]<=14&&q[1]<=10);const d=rnd(2,4)*pick([-1,1]),G=[P[0]+s[0]*d/ (lv?2:1),P[1]+s[1]*d/(lv?2:1)];if(!Q.length||!G.every(Number.isInteger)||G[0]<0||G[1]<0||G[0]>14||G[1]>10)continue;
+   let a=0,b=0;while(G[0]+(a+1)*v[0]>=0&&G[0]+(a+1)*v[0]<=14&&G[1]+(a+1)*v[1]>=0&&G[1]+(a+1)*v[1]<=10)a++;while(G[0]-(b+1)*v[0]>=0&&G[0]-(b+1)*v[0]<=14&&G[1]-(b+1)*v[1]>=0&&G[1]-(b+1)*v[1]<=10)b++;if((a+b)*Math.hypot(...v)<6||a<1)continue;
+   const A=[G[0]-b*v[0],G[1]-b*v[1]],B=[G[0]+a*v[0],G[1]+a*v[1]];return tap("Tippe einen Punkt Q so an, dass die Gerade durch P und Q <b>senkrecht</b> zu g ist.",{w:14,h:10,l:[[...A,...B,"g","#2E7D32",0,gla(B,v,14,10)]],g:[[...P,"P",[-13,-7]]],P,v,max:1,n:["Q"],chk:"senk",pq:1,lsg:[Q[0]]},"Q "+Q[0],"So geht es zum Beispiel:");}}
+ const [g]=GN(),n=rnd(0,2);if(n===0)return schritte(`So zeichnest du die Senkrechte zu ${g} durch P. Bringe die Schritte in Ordnung.`,[`Mittellinie auf ${g} legen`,"Schieben, bis die lange Kante P berührt","An der langen Kante zeichnen",...(lv?["Rechten Winkel markieren"]:[])],"Erst legen, dann schieben, dann zeichnen.");
+ const L=[["Durch einen Punkt P gibt es genau eine Senkrechte zu g.",true,"Mehr passen nicht."],["Zu einer Geraden g gibt es insgesamt nur eine Senkrechte.",false,"Es gibt unendlich viele, sie sind alle parallel zueinander."],["Die Mittellinie des Geodreiecks muss auf g liegen.",true,"Dann ist die lange Kante senkrecht zu g."],["Zwei Senkrechte zu g sind zueinander parallel.",true,"Sie haben überall den gleichen Abstand."],["Senkrecht bedeutet immer: von oben nach unten.",false,"Senkrecht bedeutet: im rechten Winkel. Beide Geraden dürfen schräg liegen."],["Liegt P auf g, dann gibt es keine Senkrechte durch P.",false,"Auch dann gibt es genau eine."]],p=pick(L);return wf("Stimmt das? "+p[0],p[1],p[2]);}
+/* Platz für den Namen der Geraden am rechten oder oberen Ende */
+const gla=(B,v,w,h)=>{const n=Math.hypot(...v),u=[-v[1]/n,v[0]/n];let x=u[0]*16-v[0]/n*13,y=-(u[1]*16-v[1]/n*13);if(B[1]>=h-1&&y<0||B[0]<=1&&x<0||B[0]>=w-1&&x>12){x=-u[0]*16-v[0]/n*13;y=u[1]*16+v[1]/n*13;}return[Math.round(x),Math.round(y+5)];};
+function beine(a,L){/* P oben, Fußpunkte bei L (mm waagerecht) */const s=3.4,y=26,x0=170,Z=Ze(340,y+a*s+32),P=[x0,y+a*s];Z.G([x0,y],0,"g",GR_,{off:-13});L.forEach(d=>{const F=[x0+d*s,y],l=Math.round(Math.hypot(a,d));Z.L(P,F,d?"#777":BL_,d?1.8:2.6);const k=d?.5:.34;Z.T([P[0]+(F[0]-P[0])*k+(d>0?26:d<0?-26:24),P[1]+(F[1]-P[1])*k],l+" mm",d?"#444":BL_,13);});return Z.P(P,"P","x",[0,15]);}
+function g2c(lv,i){const t=typ(i,5);
+ if(t===0){let a;do a=rnd(21,38);while(a%10===0);const L=lv===0?[0,rnd(16,34)]:[0,rnd(17,36),-rnd(17,36)];return num("Wie groß ist der Abstand von P zu g?",a,"mm",`Die senkrechte Strecke ist die kürzeste: ${erg(a+" mm")}`,beine(a,L).svg("Punkt P mit Strecken zu g"));}
+ if(t===1){let a;do a=rnd(18,36);while(a%10===0);const f=rnd(18,42),w=lv===2?pick([-12,9]):0,m=4,Z0=v=>{const Z=Ze(360,a*m+92),c=[180,w?52:34],P=po(po(c,w,(f-30)*m),w+90,a*m),F=po(c,w,(v[0]-30)*m),l=Math.round(Math.hypot(a,v[0]-f));Z.G(c,w,"g",GR_,{off:-14}).L(P,F,RT_,3).P(F,"F",w,[0,-17]).P(P,"P","x",[14,8]);return Z.T([64,Z.h-14],"Länge: "+l+" mm",RT_,15).svg("Punkt P und verschiebbarer Punkt F");};let s;do s=rnd(3,57);while(Math.abs(s-f)<13);return reg("Schiebe F auf g, bis der Weg am kürzesten ist. Wie groß ist der Abstand von P zu g?",[["F schieben",0,60,s]],Z0,null,a+" mm#"+f,`Der kürzeste Weg ist senkrecht:<div class="fig">${Z0([f])}</div>`,["Abstand: ",{s:a}," mm"],[f]);}
+ if(t===2){const d=rnd(1,lv?3:2),qu=lv&&rnd(0,1),W=16,H=14,u=19,mi=qu?8:7,Z=Ze(W*u,H*u).K(u,W,H),N=PN(6),di=mix([2*d,-2*d,rnd(0,1)?2*d:-2*d,d===1?1:d,-(2*d-1)||-3,2*d+1]).map(x=>x||3),pl=mix(qu?[1,3,5,8,10,12]:[1,3,6,9,11,14]),T=[];if(qu)Z.G([mi*u,60],90,"g",GR_,{off:-12});else Z.G([60,mi*u],0,"g",GR_,{off:-12});N.forEach((n,k)=>{const p=qu?[(mi+di[k])*u,pl[k]*u]:[pl[k]*u,(mi+di[k])*u];Z.P(p,n,null,[11,11]);if(Math.abs(di[k])===2*d)T.push(n);});return sel(`${KT} Welche Punkte haben von g den Abstand <b>${d} cm</b>?`,N,T,`${d} cm sind ${2*d} Kästchen. Auf beiden Seiten von g nachsehen: ${erg(T.join(", "))}`,Z.svg("Punkte und Gerade auf Karopapier"));}
+ if(t===3){const a=rnd(12,29),b=rnd(35,64),in_=lv<2||rnd(0,1);return in_?num(`g und h sind parallel, ihr Abstand ist ${lv?cmm(b):b+" mm"}. P liegt dazwischen und ist von g ${lv?cmm(a):a+" mm"} entfernt. Wie viele Millimeter ist P von h entfernt?`,b-a,"mm",`${b} mm − ${a} mm = ${erg(b-a+" mm")}`):num(`g liegt zwischen den Parallelen h und k. Der Abstand von g zu h ist ${cmm(a)}, von g zu k ist er ${cmm(b)}. Wie viele Millimeter sind h und k voneinander entfernt?`,a+b,"mm",`${a} mm + ${b} mm = ${erg(a+b+" mm")}`);}
+ const x=rnd(35,79),L=[["Der Abstand ist die kürzeste Strecke von P zu g.",true,"Sie ist senkrecht zu g."],["Den Abstand darfst du schräg messen.",false,"Schräg ist der Weg zu lang."],["Liegt P auf g, dann ist der Abstand null.",true,"P ist schon auf der Geraden."],[`Du misst schräg von P bis g ${x} mm. Dann ist der Abstand kleiner als ${x} mm.`,true,"Der senkrechte Weg ist kürzer."],["Zwei parallele Geraden haben überall den gleichen Abstand.",true,"Darum schneiden sie sich nie."],["Es gibt nur einen Punkt, der von g den Abstand 2 cm hat.",false,"Es gibt unendlich viele auf zwei Parallelen."],[`Du misst schräg von P bis g ${x} mm. Dann ist der Abstand genau ${x} mm.`,false,"Schräg ist der Weg länger als der Abstand."]],p=pick(L);return wf("Stimmt das? "+p[0],p[1],p[2]);}
+function g2d(lv,i){const t=typ(i,5);
+ if(t===0)for(;;){const v=pick([[[1,0],[1,1],[1,-1]],[[2,1],[2,-1],[1,2]],[[3,1],[3,-1],[3,2],[1,3],[4,-1]]][lv]),A=[rnd(0,4),rnd(0,10)];let a=0;while(A[0]+(a+1)*v[0]<=14&&A[1]+(a+1)*v[1]<=10&&A[1]+(a+1)*v[1]>=0)a++;const P=[rnd(3,11),rnd(2,8)],B=[A[0]+a*v[0],A[1]+a*v[1]],ab=Math.abs((P[0]-A[0])*v[1]-(P[1]-A[1])*v[0])/Math.hypot(...v),Q=[[P[0]+v[0],P[1]+v[1]],[P[0]-v[0],P[1]-v[1]]].filter(q=>q[0]>=0&&q[1]>=0&&q[0]<=14&&q[1]<=10);if(a*Math.hypot(...v)<8||ab<2||ab>6||!Q.length)continue;return tap("Tippe einen Punkt Q so an, dass die Gerade durch P und Q <b>parallel</b> zu g ist.",{w:14,h:10,l:[[...A,...B,"g","#2E7D32",0,gla(B,v,14,10)]],g:[[...P,"P",[-13,-7]]],P,v,max:1,n:["Q"],chk:"par",pq:1,lsg:[Q[0]]},"Q "+Q[0],"So geht es zum Beispiel:");}
+ if(t===1){const d=rnd(1,lv?4:3),y=lv?rnd(0,3)+(d===4?0:1):2,ob=lv<2||rnd(0,1),Y=ob?y:Math.max(2*d,8);return tap(`${KT} Die Parallele h soll <b>${ob?"oberhalb":"unterhalb"}</b> von g liegen, im Abstand <b>${d} cm</b>. Tippe zwei Punkte von h an.`,{w:14,h:11,l:[[0,Y,14,Y,"g","#2E7D32",0,[-10,ob?20:-10]]],y:Y,d:ob?2*d:-2*d,max:2,chk:"abstp",pq2:1,lsg:[[3,ob?Y+2*d:Y-2*d],[11,ob?Y+2*d:Y-2*d]]},`h${d}${Y}`,`${d} cm sind ${2*d} Kästchen:`);}
+ if(t===2){const d=rnd(2,6);return rnd(0,1)?schritte(`So zeichnest du eine Parallele zu g im Abstand ${d} cm. Bringe die Schritte in Ordnung.`,["Zwei Senkrechte zu g zeichnen",`Auf beiden ${d} cm abmessen`,"Die beiden neuen Punkte verbinden",...(lv?["Prüfen: h ∥ g"]:[])],"Zwei gleich weit entfernte Punkte legen die Parallele fest."):mc(`${pick(NAMEN)} möchte eine Parallele zu g im Abstand ${d} cm zeichnen. Was ist richtig?`,"",`an zwei Stellen senkrecht ${d} cm abmessen`,[`an einer Stelle senkrecht ${d} cm abmessen`,`an zwei Stellen schräg ${d} cm abmessen`,`auf g ${d} cm abmessen`],"Zwei Punkte braucht man für die Richtung, senkrecht muss man messen.");}
+ if(t===3){const n=rnd(4,[6,9,14][lv]),b=pick([10,15,20,25,30,40]),q=pick([`Ein Gartenzaun hat ${n} parallele Latten. Von Latte zu Latte sind es immer ${b} cm.`,`Der Fuchs spannt ${n} Seile parallel. Zwischen Nachbarn sind immer ${b} cm.`,`Auf dem Sportplatz sind ${n} parallele Linien. Von Linie zu Linie sind es ${b} cm.`]);return num(q+` Wie viele Zentimeter sind es von der ersten bis zur letzten?`,(n-1)*b,"cm",`${n-1} Lücken: ${n-1} · ${b} cm = ${erg((n-1)*b+" cm")}`);}
+ return drehA(0,lv);}
+
+/* ===== Level 3 ===== */
+const spez=v=>{const N=namen(v);return["Quadrat","Rechteck","Raute","Parallelogramm","Drachenviereck","Trapez"].find(n=>N.includes(n))||"nur Viereck";};
+const FORM={Quadrat:[["q"],["q","qd"],["qd"]],Rechteck:[["r"],["r","rd"],["rd"]],Raute:[["ra"],["ra","rb"],["rb"]],Parallelogramm:[["p"],["p","pb"],["pb","p"]],Trapez:[["t"],["t","tr"],["tr","t"]],Drachenviereck:[["d"],["d","db"],["db","d"]]};
+const form=(n,lv)=>{const v=VF[pick(FORM[n][lv])];return lv?zuf(v):v;};
+const EIG={re:"vier rechte Winkel",gl:"vier gleich lange Seiten",gg:"gegenüberliegende Seiten gleich lang",gp:"gegenüberliegende Seiten parallel",dg:"Diagonalen gleich lang",ds:"Diagonalen senkrecht zueinander",dh:"Diagonalen halbieren sich"};
+const HAT={Quadrat:["re","gl","gg","gp","dg","ds","dh"],Rechteck:["re","gg","gp","dg","dh"],Raute:["gl","gg","gp","ds","dh"],Parallelogramm:["gg","gp","dh"],Trapez:[],Drachenviereck:["ds"]};
+const IST={Quadrat:VN,Rechteck:["Rechteck","Parallelogramm","Trapez"],Raute:["Raute","Parallelogramm","Trapez","Drachenviereck"],Parallelogramm:["Parallelogramm","Trapez"],Trapez:["Trapez"],Drachenviereck:["Drachenviereck"]};
+const JE=n=>n==="Raute"?"Jede Raute":"Jedes "+n,JT=n=>n==="Trapez"?"Jedes Trapez":JE(n),EIN=n=>n==="Raute"?"Eine Raute":"Ein "+n,ein=n=>n==="Raute"?"eine Raute":"ein "+n,IM=n=>n==="Raute"?"In der Raute":"Im "+n;
+function g3a(lv,i){const t=typ(i,5);
+ if(t===0){const n=pick(VN),v=form(n,lv),s=spez(v);return mc("Welcher Name passt am genauesten?",karoV(v).svg("Viereck auf Karopapier"),s,mix(VN.filter(x=>x!==s)),`Am genauesten passt ${erg(s)}.`);}
+ if(t===1){const z=pick(["Rechteck","Raute","Parallelogramm","Trapez","Quadrat","Drachenviereck"]),al=Object.values(VF);for(let q=0;q<200;q++){const F=mix(al).slice(0,6).map(v=>lv?zuf(v):v),T=F.map((v,k)=>namen(v).includes(z)?String(k+1):0).filter(Boolean);if(T.length<1||T.length>4)continue;const gen=lv===0&&["Parallelogramm","Trapez","Rechteck","Raute","Drachenviereck"].includes(z)&&F.some(v=>namen(v).includes(z)&&spez(v)!==z);if(gen&&q<120)continue;return sel(`Welche Vierecke sind ${z==="Raute"?"Rauten":z==="Quadrat"?"Quadrate":z==="Rechteck"?"Rechtecke":z==="Trapez"?"Trapeze":z==="Drachenviereck"?"Drachenvierecke":"Parallelogramme"}?`+(lv?" Denke auch an besondere Vierecke.":""),["1","2","3","4","5","6"],T,`Es passen: ${erg(T.join(", "))}`,felder(F));}}
+ if(t===2){const L=[["Ich habe vier rechte Winkel und vier gleich lange Seiten.","Quadrat"],["Ich habe vier rechte Winkel, aber nicht alle Seiten sind gleich lang.","Rechteck"],["Meine vier Seiten sind gleich lang, aber ich habe keinen rechten Winkel.","Raute"],["Ich habe genau ein Paar paralleler Seiten.","Trapez"],["Ich habe zwei Paare paralleler Seiten, aber keinen rechten Winkel. Meine Seiten sind nicht alle gleich lang.","Parallelogramm"],["Zwei kurze Nachbarseiten und zwei lange Nachbarseiten, das bin ich.","Drachenviereck"]],p=pick(L);return mc("Wer bin ich? "+p[0],"",p[1],mix(VN.filter(x=>x!==p[1])),`Das ist ${erg(ein(p[1]))}.`);}
+ if(t===3){const L=[["Fußballfeld von oben","Rechteck"],["Feld auf einem Schachbrett","Quadrat"],["Lenkdrachen im Herbst","Drachenviereck"],["Karo-Zeichen auf einer Spielkarte","Raute"],["Bildschirm eines Tablets","Rechteck"],["Eimer von der Seite, oben breiter als unten","Trapez"],["Umriss einer schräg verschobenen Tür aus Pappe","Parallelogramm"],["Seite eines Spielwürfels","Quadrat"]],p=pick(L);return mc(`Welches Viereck ist das? ${p[0]}`,"",p[1],mix(VN.filter(x=>x!==p[1])),`Am besten passt ${erg(p[1])}.`);}
+ const n=pick(["Rechteck","Raute","Parallelogramm","Quadrat"]);return ergaenz(n,lv);}
+/* vierte Ecke ergänzen; das Viereck liegt irgendwo auf dem Karopapier */
+function setze(v,W,H){const w=Math.max(...v.map(p=>p[0])),h=Math.max(...v.map(p=>p[1])),a=rnd(1,Math.max(1,W-w-1)),b=rnd(1,Math.max(1,H-h-1));return v.map(p=>[p[0]+a,p[1]+b]);}
+const eckL=(p,M)=>{const l=dist(p,M)||1;return[Math.round((p[0]-M[0])/l*16),Math.round(-(p[1]-M[1])/l*16+6)];};
+function ergaenz(n,lv,ko){const v=setze(form(n,lv),12,9),k=rnd(0,3),M=[0,1].map(j=>v.reduce((s,p)=>s+p[j],0)/4),r=[1,2,3].map(j=>v[(k+j)%4]),N=["A","B","C","D"];return tap(`Tippe die vierte Ecke an. Es soll ${n==="Raute"?"eine <b>Raute</b>":"ein <b>"+n+"</b>"} werden.`,{w:12,h:9,g:r.map((p,j)=>[...p]),v:1,max:1,chk:"menge",soll:[v[k]],lsg:[v[k]]},"Ecke "+v[k],"So ist es richtig:");}
+function g3b(lv,i){const t=typ(i,5),N=lv?pick([["A","B","C","D"],["K","L","M","N"],["P","Q","R","S"]]):["A","B","C","D"],v=[[34,30],[238,24],[206,142],[76,128]].map(p=>[p[0]+rnd(-9,9),p[1]+rnd(-9,9)]),M=[136,82],bild=(d,s,nn)=>{const Z=Ze(280,170).V(v,{c:BL_,f:"rgba(21,101,192,.12)"});if(d)Z.L(v[0],v[2],LI_,2.2).L(v[1],v[3],LI_,2.2);(nn||N).forEach((n,k)=>{const l=dist(v[k],M);Z.T([v[k][0]+(v[k][0]-M[0])/l*15,v[k][1]+(v[k][1]-M[1])/l*15],n);});if(s)["a","b","c","d"].forEach((x,k)=>{const q=v[(k+1)%4],m=[(v[k][0]+q[0])/2,(v[k][1]+q[1])/2],l=dist(m,M);Z.T([m[0]+(m[0]-M[0])/l*13,m[1]+(m[1]-M[1])/l*13],x,BL_,16,true);});return Z.svg("Viereck mit Bezeichnungen");},k=rnd(0,3),S_=j=>N[j%4]+N[(j+1)%4],um=s=>s[1]+s[0];
+ if(t===0){const s=S_(k),g=S_(k+2);return textA(`Welche Seite liegt der Seite ${SK(s)} gegenüber?`,[g,um(g)],`Gegenüber liegt ${erg(SK(g))}.`,bild());}
+ if(t===1){const a=N[k],g=N[(k+2)%4];return textA(lv<1?`Welche Diagonale beginnt in der Ecke ${a}?`:`Eine Diagonale ist ${SK(N[(k+1)%4]+N[(k+3)%4])}. Wie heißt die andere?`,[a+g,g+a],`Die Diagonale verbindet die gegenüberliegenden Ecken ${a} und ${g}: ${erg(SK(a+g))}`,bild(1),"Diagonale:");}
+ if(t===2){const x="abcd"[k];if(rnd(0,1))return textA(`Zwischen welchen Ecken liegt die Seite ${IT(x)}?`,[S_(k),um(S_(k))],`Die Seite ${x} ist die Strecke ${erg(SK(S_(k)))}.`,bild(0,1),"Ecken:");const g="abcd"[(k+2)%4],be=mix(["abcd"[(k+1)%4],"abcd"[(k+3)%4]]);return rnd(0,1)?mc(`Welche Seite liegt der Seite ${IT(x)} gegenüber?`,lv?"":bild(0,1),g,be,`Gegenüber von ${x} liegt ${erg(g)}.`):sel(`Welche Seiten sind zur Seite ${IT(x)} benachbart?`,["a","b","c","d"].filter(y=>y!==x),be.slice().sort(),`Benachbart heißt: Sie haben eine Ecke gemeinsam.`,lv?"":bild(0,1));}
+ if(t===3){const r=N,f=mix([[N[0],N[3],N[2],N[1]],[N[0],N[1],N[3],N[2]],[N[0],N[2],N[1],N[3]]]);return mc(`Das Viereck heißt ${N.join("")}. Welches Bild ist richtig beschriftet (gegen den Uhrzeigersinn)?`,"",bild(0,0,r),f.slice(0,lv?3:2).map(x=>bild(0,0,x)),`Gegen den Uhrzeigersinn: ${N.join(", ")}`);}
+ if(lv===0){const L=[["Wie viele Ecken hat ein Viereck?",4,"Ein Viereck hat vier Ecken."],["Wie viele Diagonalen hat ein Viereck?",2,"Je eine von jeder Ecke zur gegenüberliegenden."],["Du zerschneidest ein Viereck an einer Diagonale. Wie viele Dreiecke entstehen?",2,"Eine Diagonale teilt in zwei Dreiecke."],["Du zerschneidest ein Quadrat an beiden Diagonalen. Wie viele Dreiecke entstehen?",4,"Beide Diagonalen teilen in vier Dreiecke."],["Wie viele Seiten hat ein Viereck, die zu einer Seite benachbart sind?",2,"Links und rechts je eine."]],p=pick(L);return num(p[0],p[1],"",p[2]);}
+ const n=lv===1?rnd(5,6):rnd(6,9),Z=Ze(240,190),P=Array.from({length:n},(_,j)=>po([120,95],90+j*360/n,78));Z.V(P,{c:BL_,f:"rgba(21,101,192,.12)"});const w=rnd(0,1);return w?num(`Wie viele Diagonalen gehen in diesem ${n}-Eck von <b>einer</b> Ecke aus?`,n-3,"",`Zu sich selbst und zu den zwei Nachbarn geht keine: ${n} − 3 = ${erg(n-3)}`,Z.svg(n+"-Eck")):num(`Wie viele Diagonalen hat dieses ${n}-Eck insgesamt?`,n*(n-3)/2,"",`Von jeder Ecke ${n-3}, jede doppelt gezählt: ${n} · ${n-3} : 2 = ${erg(n*(n-3)/2)}`,Z.svg(n+"-Eck"));}
+function g3c(lv,i){const t=typ(i,5),K=Object.keys(EIG);
+ if(t===0){const n=pick(lv?["Quadrat","Rechteck","Raute","Parallelogramm"]:["Quadrat","Rechteck","Raute"]),E_=lv===0?["re","gl","gp"]:mix(K).slice(0,4),T=E_.filter(e=>HAT[n].includes(e));if(!T.length)return g3c(lv,i);return sel(`Was gilt für <b>${n==="Raute"?"jede Raute":"jedes "+n}</b>?`,E_.map(e=>EIG[e]),T.map(e=>EIG[e]),`Immer gilt: ${T.map(e=>EIG[e]).join(", ")}`);}
+ if(t===1){const a=rnd(12,[30,60,90][lv]),b=rnd(5,a-2),n=pick(["Rechteck","Parallelogramm","Raute","Quadrat"]);return n==="Raute"||n==="Quadrat"?num(`${EIN(n)} hat eine Seite mit ${a} mm. Wie lang ist die gegenüberliegende Seite?`,a,"mm",`Alle vier Seiten sind gleich lang: ${erg(a+" mm")}`):mehr(`${EIN(n)} hat die Seiten a = ${a} mm und b = ${b} mm. Wie lang sind c und d?`,["c = ",{s:a,w:3.6}," mm, d = ",{s:b,w:3.6}," mm"],`c = ${a} mm, d = ${b} mm`,"Gegenüberliegende Seiten sind gleich lang.");}
+ if(t===2){const n=pick(["Quadrat","Rechteck","Raute","Parallelogramm","Drachenviereck"].slice(0,lv?5:3)),e=pick(lv?K:["re","gl","gp","gg"]),ok=HAT[n].includes(e);return wf(`Gilt das immer? ${JE(n)}: ${EIG[e]}`,ok,ok?`Ja, das gilt für ${n==="Raute"?"jede Raute":"jedes "+n}.`:"Nein, es gibt Gegenbeispiele.");}
+ if(t===3){const L=[["Bei welchem Viereck sind die Diagonalen immer gleich lang?","Rechteck",["Raute","Parallelogramm","Drachenviereck"]],["Bei welchem Viereck stehen die Diagonalen immer senkrecht aufeinander?","Raute",["Rechteck","Parallelogramm","Trapez"]],["Welches Viereck hat immer vier rechte Winkel?","Rechteck",["Raute","Trapez","Drachenviereck"]],["Welches Viereck hat immer vier gleich lange Seiten?","Raute",["Rechteck","Trapez","Parallelogramm"]],["Welches Viereck hat manchmal nur ein Paar paralleler Seiten?","Trapez",["Rechteck","Raute","Parallelogramm"]],["Bei welchem Viereck sind die Diagonalen gleich lang und senkrecht zueinander?","Quadrat",["Rechteck","Raute","Drachenviereck"]],["Bei welchem Viereck halbieren sich die Diagonalen immer?","Parallelogramm",["Trapez","Drachenviereck"]]],p=pick(lv?L:L.slice(0,5));return mc(p[0],"",p[1],p[2],`Das gilt für ${erg(p[1])}.`);}
+ const a=rnd(4,[12,28,45][lv]),b=rnd(3,[10,22,38][lv]),n=pick(["Quadrat","Raute","Rechteck","Parallelogramm","Drachenviereck"]);if(n==="Quadrat"||n==="Raute")return lv===2?num(`Alle vier Seiten ${n==="Raute"?"einer Raute":"eines Quadrats"} sind zusammen ${4*a} cm lang. Wie lang ist eine Seite?`,a,"cm",`${4*a} cm : 4 = ${erg(a+" cm")}`):num(`${EIN(n)} hat eine Seite mit ${a} cm. Wie lang sind alle vier Seiten zusammen?`,4*a,"cm",`4 · ${a} cm = ${erg(4*a+" cm")}`);
+ if(a===b)return g3c(lv,i);return lv===2?num(`${EIN(n)} hat eine Seite mit ${a} cm. Alle vier Seiten sind zusammen ${2*a+2*b} cm lang. Wie lang ist die andere, nicht gleich lange Seite?`,b,"cm",`${2*a+2*b} cm − 2 · ${a} cm = ${2*b} cm, davon die Hälfte: ${erg(b+" cm")}`):num(`${EIN(n)} hat zwei Seiten mit ${a} cm und zwei Seiten mit ${b} cm. Wie lang sind alle vier Seiten zusammen?`,2*a+2*b,"cm",`2 · ${a} cm + 2 · ${b} cm = ${erg(2*a+2*b+" cm")}`);}
+function g3d(lv,i){const t=typ(i,5);
+ if(t===0){let a,b;do{a=pick(VN);b=pick(VN);}while(a===b||lv===0&&(a==="Trapez"&&b==="Drachenviereck"||a==="Drachenviereck"&&b==="Trapez"));const ok=IST[a].includes(b);return wf(`Stimmt das? ${JE(a)} ist ${ein(b)}.`,ok,ok?`${JE(a)} hat alles, was ${ein(b)} braucht.`:`Es gibt Gegenbeispiele: Nicht ${JE(a).toLowerCase().replace(a.toLowerCase(),a)} ist ${ein(b)}.`);}
+ if(t===1){let a,b;do{a=pick(VN);b=pick(VN);}while(a===b);const k=IST[a].includes(b)?"immer":"manchmal";if(rnd(0,3)===0){const L=[["Ein Rechteck hat einen Winkel, der kein rechter ist","nie"],["Ein Quadrat hat verschieden lange Seiten","nie"],["Ein Trapez hat gar keine parallelen Seiten","nie"],["Ein Viereck hat drei Diagonalen","nie"],["Eine Raute hat vier verschieden lange Seiten","nie"]],p=pick(L);return mc(p[0]+": immer, manchmal oder nie?","","nie",["immer","manchmal"],"Das kommt niemals vor.");}return mc(`${EIN(a)} ist ${ein(b)}: immer, manchmal oder nie?`,"",k,["immer","manchmal","nie"],k==="immer"?`${JE(a)} ist ${ein(b)}.`:"Bei besonderen Vierecken stimmt es, zum Beispiel beim Quadrat.");}
+ if(t===2){const n=pick(["Quadrat","Rechteck","Raute","Parallelogramm","Trapez","Drachenviereck"]),v=form(n,lv),T=namen(v),K=lv===0?mix([...new Set([...T.slice(0,2),...mix(VN)])]).slice(0,4):VN,TT=K.filter(x=>T.includes(x));if(!TT.length)return g3d(lv,i);return sel("Welche Namen passen zu diesem Viereck?",K,TT,`Es passen: ${erg(TT.join(", "))}`,karoV(v).svg("Viereck auf Karopapier"));}
+ if(t===3){const L=[["Jedes Rechteck ist ein Quadrat.","r",["q","qd"]],["Jede Raute ist ein Quadrat.","ra",["q","qd"]],["Jedes Parallelogramm ist ein Rechteck.","p",["r","q"]],["Jedes Trapez ist ein Parallelogramm.","t",["p","r"]],["Jedes Viereck ist ein Trapez.","a",["t","p"]],["Jedes Parallelogramm ist eine Raute.","p",["ra","q"]],["Jedes Drachenviereck ist eine Raute.","d",["ra","q"]]],p=pick(L),b=k=>karoV(lv?zuf(VF[k]):VF[k],15,8,7).svg("Viereck");return mc(`„${p[0]}“ Welches Bild zeigt, dass das falsch ist?`,"",b(p[1]),p[2].map(b),"Ein Gegenbeispiel genügt.");}
+ const L=[["Quadrat","Rechteck","Parallelogramm","Trapez","Viereck"],["Quadrat","Raute","Parallelogramm","Trapez","Viereck"],["Quadrat","Raute","Drachenviereck","Viereck"]],k=pick(L),n=[3,4,5][lv],s=k.length>n?k.slice(rnd(0,k.length-n)).slice(0,n):k;return schritte("Ordne vom Besonderen zum Allgemeinen: Jedes ist immer auch das nächste.",s,s.map((x,j)=>j<s.length-1?`${JE(x)} ist ${ein(s[j+1])}.`:"").filter(Boolean).join(" "));}
+
+/* ===== Level 4 ===== */
+function g4a(lv,i){const t=typ(i,5);
+ if(t===0){let a,b;do{a=rnd(2,lv?6:5);b=rnd(1,4);}while(a===b);const h=lv===2?rnd(0,1):0,A=h?2*a-1:2*a,B=2*b;return tap(`${KT} Tippe die Ecken eines Rechtecks an: a = ${h?`${a-1} cm 5 mm`:a+" cm"}, b = ${b} cm`,{w:14,h:10,v:1,max:4,a:Math.max(A,B),b:Math.min(A,B),chk:"recht",lsg:[[1,1],[1+A,1],[1+A,1+B],[1,1+B]]},`${A} und ${B} Kästchen`,`a sind ${A} Kästchen, b sind ${B} Kästchen:`);}
+ if(t===1){const a=rnd(1,lv?4:3),h=lv&&rnd(0,1)&&a>1,A=h?2*a-1:2*a;return tap(`${KT} Tippe die Ecken eines Quadrats mit a = ${h?`${a-1} cm 5 mm`:a+" cm"} an.`,{w:14,h:10,v:1,max:4,a:A,b:A,chk:"recht",lsg:[[1,1],[1+A,1],[1+A,1+A],[1,1+A]]},`${A} Kästchen`,`a sind ${A} Kästchen:`);}
+ if(t===2){if(lv===0)return ergaenz(pick(["Rechteck","Quadrat"]),0);for(;;){const v=pick(lv===1?[[2,1],[1,2],[3,1],[1,1],[2,2]]:[[3,1],[3,2],[1,3],[2,-1],[4,1],[3,-1]]),A=[rnd(3,8),rnd(2,5)],B=[A[0]+v[0],A[1]+v[1]],s=pick([1,-1]),C=[B[0]-s*v[1],B[1]+s*v[0]],D=[A[0]-s*v[1],A[1]+s*v[0]];if([A,B,C,D].some(p=>p[0]<0||p[1]<0||p[0]>13||p[1]>10))continue;const M=[(A[0]+C[0])/2,(A[1]+C[1])/2];return tap(`${SK("AB")} ist eine Seite eines <b>Quadrats</b>. Tippe die beiden fehlenden Ecken an.`,{w:13,h:10,g:[[...A,"A",eckL(A,M)],[...B,"B",eckL(B,M)]],v:1,max:2,chk:"quads",lsg:[C,D]},"Ecken "+C+D,"So geht es zum Beispiel:");}}
+ if(t===3){const a=rnd(4,9),b=rnd(2,3);return rnd(0,1)?schritte(`So zeichnest du ein Rechteck mit a = ${a} cm und b = ${b} cm. Bringe die Schritte in Ordnung.`,[`${SK("AB")} mit ${a} cm zeichnen`,"In A und B Senkrechte zeichnen",`Auf beiden ${b} cm abmessen: C und D`,"C und D verbinden"].slice(0,lv?4:4),"Zuerst a, dann die Senkrechten, dann b."):mc(`${pick(NAMEN)} zeichnet ein Quadrat mit a = ${a} cm. ${SK("AB")} ist fertig. Was kommt als Nächstes?`,"","in A und B Senkrechte zeichnen",["die Diagonale zeichnen",`einen Punkt C irgendwo ${a} cm über B setzen`,"eine zweite Strecke irgendwo zeichnen"],"Die Senkrechten sichern die rechten Winkel.");}
+ const x=rnd(52,88),d=pick([0,0,2,3,4]),N=pick(NAMEN);return mc(`${N} hat ein Rechteck gezeichnet. Die gegenüberliegenden Seiten sind gleich lang. Die Diagonalen messen ${x} mm und ${x+d} mm. Ist es ein Rechteck?`,"",d?"nein, die Diagonalen sind verschieden lang":"ja, die Diagonalen sind gleich lang",[d?"ja, die Diagonalen sind gleich lang":"nein, die Diagonalen sind verschieden lang",d?"ja, das ist egal":"das kann man nicht prüfen"],"Im Rechteck sind beide Diagonalen gleich lang.");}
+function g4b(lv,i){const t=typ(i,5);
+ if(t===0){const e=rnd(2,6),f=lv===0?pick([2,4]):rnd(1,5);if(e===f&&lv<2)return g4b(lv,i);const E_=lv===0&&e%1?e:e;const A=2*E_,B=2*f,x=Math.max(A,B),y=Math.min(A,B);return tap(`${KT} Tippe die Ecken einer <b>Raute</b> an. Ihre Diagonalen sind ${e} cm und ${f} cm lang.`,{w:14,h:12,v:1,max:4,e:A,f:B,chk:"diag",lsg:[[1,6],[1+x/2,6-y/2],[1+x,6],[1+x/2,6+y/2]]},`${A} und ${B} Kästchen`,"Die Diagonalen halbieren sich und sind senkrecht:");}
+ if(t===1)return ergaenz(pick(["Parallelogramm","Raute"]),lv);
+ if(t===2){const s=rnd(2,4),x=rnd(s+1,12-s-1),yu=rnd(5,8),a=rnd(1,3),p=yu+a<=11?a:2;let u;do u=rnd(2,yu);while(u===p);return tap("Ergänze zum <b>Drachenviereck</b>. Die Diagonale durch A teilt es in zwei gleiche Hälften. Tippe eine passende Ecke C an.",{w:12,h:11,g:[[x-s,yu,"B",[-14,5]],[x,yu+p,"A",[0,-8]],[x+s,yu,"D",[14,5]]],yu,v:1,max:1,n:["C"],chk:"drachen",lsg:[[x,yu-u]]},"C "+x+yu,"C liegt genau unter A, zum Beispiel:");}
+ if(t===3){let a,c;do{a=rnd(3,6);c=rnd(1,5);}while(c>=a);const h=rnd(1,lv?4:3);return tap(`${KT} Tippe die Ecken eines <b>Trapezes</b> an: Die parallelen Seiten sind ${a} cm und ${c} cm lang, ihr Abstand ist ${h} cm.`,{w:14,h:10,v:1,max:4,a:2*a,c:2*c,hh:2*h,chk:"trap",lsg:[[1,1],[1+2*a,1],[1+2*c+1,1+2*h],[2,1+2*h]]},`${2*a}, ${2*c} und ${2*h} Kästchen`,`${2*a}, ${2*c} und ${2*h} Kästchen, zum Beispiel:`);}
+ const a=rnd(2,[7,12,19][lv]),h=lv&&rnd(0,1);return rnd(0,1)?num(`${KT} Wie viele Kästchen lang ist eine Strecke mit ${h?`${a} cm 5 mm`:a+" cm"}?`,2*a+(h?1:0),"Kästchen",`${a} · 2 ${h?"+ 1 ":""}= ${erg(2*a+(h?1:0))}`):num(`${KT} Eine Strecke auf Karopapier ist ${2*a} Kästchen lang. Wie viele Zentimeter sind das?`,a,"cm",`${2*a} : 2 = ${erg(a+" cm")}`);}
+const KP=(L,poly,nx,ny)=>{nx=nx||7;ny=ny||6;const Z=KO(nx,ny,36);if(poly)Z.V(poly.map(p=>Z.k(...p)),{c:BL_,f:"rgba(21,101,192,.12)"});const M=poly?[0,1].map(j=>poly.reduce((s,p)=>s+Z.k(...p)[j],0)/poly.length):null;L.forEach(([x,y,n])=>{const p=Z.k(x,y),l=M?dist(p,M)||1:1;Z.P(p,n,poly?"x":x===0&&y===0?"x":y===0?0:x===0?90:null,M?[(p[0]-M[0])/l*16,(p[1]-M[1])/l*16]:[13,13]);});return Z;};
+const freiP=(n,mx,my,ra)=>{const L=[];while(L.length<n){const p=[rnd(ra?0:1,mx),rnd(ra?0:1,my)];if(p[0]+p[1]===0||L.some(q=>dist(p,q)<1.5))continue;L.push(p);}return L;};
+const KF=(p,vor)=>[(vor||"")+"( ",{s:p[0],w:2.8}," | ",{s:p[1],w:2.8}," )"];
+function g4c(lv,i){const t=typ(i,5);
+ if(t===0){const n=[3,4,5][lv],L=freiP(n,7,6,lv>0),N=PN(n),k=rnd(0,n-1);return mehr(`Welche Koordinaten hat der Punkt ${N[k]}?`,KF(L[k],N[k]),N[k]+PK(...L[k]),`${L[k][0]} nach rechts, ${L[k][1]} nach oben: ${erg(PK(...L[k]))}`,KP(L.map((p,j)=>[...p,N[j]])).svg("Koordinatensystem mit Punkten"));}
+ if(t===1){const n=[1,2,3][lv],L=freiP(n,7,5,lv>0).map(p=>p.map(x=>2*x)),N=PN(n);return tap(`Tippe ${n===1?"den Punkt":"die Punkte"} ${N.map((x,k)=>nw(x+PK(L[k][0]/2,L[k][1]/2))).join(", ").replace(/, ([^,]*)$/," und $1")} an.`,{ko:1,w:14,h:10,max:n,chk:"menge",soll:L,lsg:L},"Punkte "+L,"Erst nach rechts, dann nach oben:");}
+ if(t===2){let a,b,x,y;do{a=rnd(0,9);b=rnd(0,9);x=rnd(1,7)*(lv&&rnd(0,1)?-1:1);y=rnd(1,7)*(lv===2&&rnd(0,1)?-1:1);}while(a+x<0||b+y<0);const e=[a+x,b+y],w=`${Math.abs(x)} nach ${x>0?"rechts":"links"} und ${Math.abs(y)} nach ${y>0?"oben":"unten"}`;return mehr(pick([`Der Fuchs startet in ${PK(a,b)}. Er geht ${w}. Wo kommt er an?`,`Eine Drohne steht bei ${PK(a,b)}. Sie fliegt ${w}. Wo ist sie jetzt?`]),KF(e),PK(...e),`${a} ${x>0?"+":"−"} ${Math.abs(x)} = ${e[0]} und ${b} ${y>0?"+":"−"} ${Math.abs(y)} = ${e[1]}`);}
+ if(t===3){const a=rnd(1,9),b=rnd(1,9),L=[[`${PK(a,0)} liegt auf der x-Achse.`,true,"Die zweite Zahl ist 0, also geht es nicht nach oben."],[`${PK(0,a)} liegt auf der x-Achse.`,false,"Die erste Zahl ist 0, der Punkt liegt auf der y-Achse."],[`${PK(a,b)} und ${PK(b,a)} sind derselbe Punkt.`,a===b,a===b?"Beide Zahlen sind gleich.":"Die Reihenfolge ist wichtig."],[`Bei ${PK(a,b)} gehst du zuerst ${a} nach rechts.`,true,"Die erste Zahl ist die x-Koordinate."],[`Bei ${PK(a,b)} gehst du ${a} nach oben.`,a===b,"Nach oben gehst du die zweite Zahl."],[`${PK(a,b)} liegt höher als ${PK(a,b+2)}.`,false,"Die zweite Zahl sagt, wie hoch der Punkt liegt."]],p=pick(L);return wf("Stimmt das? "+p[0],p[1],p[2]);}
+ let a=rnd(0,5),b=a+rnd(2,8),c=rnd(0,9);const h=rnd(0,1);return num(`Die Strecke geht von ${h?PK(a,c):PK(c,a)} bis ${h?PK(b,c):PK(c,b)}. Wie viele LE ist sie lang?`,b-a,"LE",`${b} − ${a} = ${erg(b-a+" LE")}`);}
+function g4d(lv,i){const t=typ(i,5);
+ if(t===0){const x=rnd(1,3),y=rnd(1,2),a=rnd(2,4),b=rnd(1,3),v=[[x,y],[x+a,y],[x+a,y+b],[x,y+b]].map(p=>p.map(z=>2*z)),k=rnd(0,3),N="ABCD",M=[2*x+a,2*y+b];return tap(`${[0,1,2,3].filter(j=>j!==k).map(j=>nw(N[j]+PK(v[j][0]/2,v[j][1]/2))).join(", ")} sind Ecken des <b>Rechtecks</b> ABCD. Tippe ${N[k]} an.`,{ko:1,w:14,h:10,g:[1,2,3].map(j=>(k+j)%4).map(j=>[...v[j],N[j],eckL(v[j],M)]),v:1,max:1,n:[N[k]],chk:"menge",soll:[v[k]],lsg:[v[k]]},N[k]+PK(v[k][0]/2,v[k][1]/2),`${N[k]} liegt bei ${PK(v[k][0]/2,v[k][1]/2)}:`);}
+ if(t===1){for(;;){const A=[rnd(1,4),rnd(1,3)],u=[rnd(1,4),lv?rnd(-1,2):0],w=[lv?rnd(-1,2):rnd(1,2),rnd(1,3)],B=[A[0]+u[0],A[1]+u[1]],C=[B[0]+w[0],B[1]+w[1]],D=[A[0]+w[0],A[1]+w[1]],P=[A,B,C,D];if(P.some(p=>p[0]<1||p[1]<1||p[0]>7||p[1]>6)||u[0]*w[1]-u[1]*w[0]<2)continue;return mehr(`${nw("A"+PK(...A))}, ${nw("B"+PK(...B))} und ${nw("C"+PK(...C))} sind Ecken des <b>Parallelogramms</b> ABCD. Wo liegt D?`,KF(D,"D"),"D"+PK(...D),`Der Weg von B nach C führt auch von A nach D: ${erg("D"+PK(...D))}`,lv<2?(()=>{const Z=KO(7,6,36);Z.L(Z.k(...A),Z.k(...B),BL_,2.6).L(Z.k(...B),Z.k(...C),BL_,2.6);const M=Z.k((A[0]+C[0])/2,(A[1]+C[1])/2);[[A,"A",0],[B,"B","x"],[C,"C",0]].forEach(([p,n,z])=>{const q=Z.k(...p),l=dist(q,M);Z.T([q[0]+(q[0]-M[0])/l*16,q[1]+(q[1]-M[1])/l*16],n);});return Z.svg("Drei Ecken im Koordinatensystem");})():"");}}
+ if(t===2){const n=pick(VN),v=form(n,lv),w=Math.max(...v.map(p=>p[0])),h=Math.max(...v.map(p=>p[1])),a=rnd(1,7-w),b=rnd(1,Math.max(1,6-h)),q=v.map(p=>[p[0]+a,p[1]+b]),s=spez(v);return mc(`Zeichne ${nw("A"+PK(...q[0]))}, ${nw("B"+PK(...q[1]))}, ${nw("C"+PK(...q[2]))}, ${nw("D"+PK(...q[3]))} auf Karopapier. Welcher Name passt am genauesten?`,lv?"":KP(q.map((p,k)=>[...p,"ABCD"[k]]),q).svg("Viereck im Koordinatensystem"),s,mix(VN.filter(x=>x!==s)),`Es ist ${erg(ein(s))}.<div class="fig">${KP(q.map((p,k)=>[...p,"ABCD"[k]]),q).svg("Viereck im Koordinatensystem")}</div>`);}
+ if(t===3){const x=rnd(0,[2,5,12][lv]),y=rnd(0,[2,4,9][lv]),a=2*rnd(1,[2,4,7][lv]),b=2*rnd(1,[1,3,5][lv]);return mehr(`Ein Rechteck hat die Ecken ${PK(x,y)}, ${PK(x+a,y)}, ${PK(x+a,y+b)} und ${PK(x,y+b)}. In welchem Punkt schneiden sich die Diagonalen?`,KF([x+a/2,y+b/2]),PK(x+a/2,y+b/2),`Genau in der Mitte: ${erg(PK(x+a/2,y+b/2))}`);}
+ const A=[rnd(1,8),rnd(1,6)],w=rnd(2,5),x=rnd(1,6),y=rnd(1,6),B=[A[0]+w,A[1]];return lv===0?mehr(`Ein Viereck wird ${x} nach rechts verschoben. Die Ecke A lag bei ${PK(...A)}. Wo liegt sie jetzt?`,KF([A[0]+x,A[1]]),PK(A[0]+x,A[1]),`Nur die erste Zahl ändert sich: ${A[0]} + ${x} = ${A[0]+x}`):mehr(`Ein Quadrat hat die Ecken ${nw("A"+PK(...A))} und ${nw("B"+PK(...B))}. Es liegt oberhalb von ${SK("AB")}. Wo liegt C, die Ecke über B?`,KF([B[0],B[1]+w],"C"),"C"+PK(B[0],B[1]+w),`Die Seite ist ${w} LE lang, von B geht es ${w} nach oben: ${erg("C"+PK(B[0],B[1]+w))}`);}
+
+/* ================= Master-Level ================= */
+function gm1(){const t=rnd(0,3);if(t===0){const n=rnd(11,20);return num(`${n} Punkte liegen auf einem Kreis. Jeder wird mit jedem verbunden. Wie viele Strecken sind es?`,PAA(n),"",`${n} · ${n-1} : 2 = ${erg(PAA(n))}`);}
+ if(t===1){const n=rnd(6,13);return num(`Jeder schüttelt jedem einmal die Hand. Es sind ${PAA(n)} Handschläge. Wie viele Personen sind es?`,n,"",`${n} · ${n-1} : 2 = ${PAA(n)}, also ${erg(n)} Personen`);}
+ if(t===2){const a=rnd(3,8),b=rnd(3,8);return num(`${a} Punkte liegen links, ${b} Punkte rechts. Jeder linke Punkt wird nur mit jedem rechten verbunden. Wie viele Strecken sind es?`,a*b,"",`${a} · ${b} = ${erg(a*b)}`);}
+ const n=rnd(5,9),p=rnd(2,n-2),k=PAA(n)-PAA(p);return num(`${n} Geraden liegen auf einem Blatt. Genau ${p} davon sind parallel, sonst keine. Wie viele Schnittpunkte gibt es höchstens?`,k,"",`${PAA(n)} − ${PAA(p)} = ${erg(k)}`);}
+function gm2(){const L=[["Meine Diagonalen halbieren sich, sind aber verschieden lang und nicht senkrecht zueinander.","Parallelogramm"],["Meine Diagonalen sind gleich lang und halbieren sich. Senkrecht zueinander sind sie nicht.","Rechteck"],["Meine Diagonalen halbieren sich und sind senkrecht zueinander, aber verschieden lang.","Raute"],["Meine Diagonalen sind senkrecht zueinander. Nur eine wird halbiert.","Drachenviereck"],["Ich bin ein Rechteck und gleichzeitig eine Raute.","Quadrat"],["Ich bin ein Parallelogramm mit einem rechten Winkel. Meine Nachbarseiten sind verschieden lang.","Rechteck"],["Ich habe genau zwei rechte Winkel nebeneinander.","Trapez"],["Ich bin ein Parallelogramm mit vier gleich langen Seiten und ohne rechten Winkel.","Raute"],["Von den sechs Namen passt genau einer zu mir. Parallele Seiten habe ich.","Trapez"],["Von den sechs Namen passen genau zwei zu mir.","Parallelogramm"],["Von den sechs Namen passen genau drei zu mir.","Rechteck"],["Von den sechs Namen passen genau vier zu mir.","Raute"],["Alle sechs Namen passen zu mir.","Quadrat"]],p=pick(L);return mc("Wer bin ich? "+p[1-1],"",p[1],mix(VN.filter(x=>x!==p[1])),`Das ist ${erg(ein(p[1]))}.`);}
+function gm3(){const t=rnd(0,2),a=rnd(2,4),b=rnd(2,3),W=a*46,H=b*46,k=PAA(a+1)*PAA(b+1);if(t===0||t===1){const s=t?22:0,Z=Ze(W+20+b*s,H+20),P=(x,y)=>[10+x*46+y*s,10+y*46];for(let x=0;x<=a;x++)Z.L(P(x,0),P(x,b),"#111",2.4);for(let y=0;y<=b;y++)Z.L(P(0,y),P(a,y),"#111",2.4);return num(`Wie viele ${t?"Parallelogramme":"Rechtecke"} sind in der Figur, große und kleine zusammen?`+(t?"":" Quadrate zählen mit."),k,"",`Zwei von ${a+1} Linien und zwei von ${b+1} Linien wählen: ${PAA(a+1)} · ${PAA(b+1)} = ${erg(k)}`,Z.svg("Gitter"));}
+ const n=rnd(2,5),Z=Ze(n*40+20,n*40+20);for(let x=0;x<=n;x++)Z.L([10+x*40,10],[10+x*40,10+n*40],"#111",2.4).L([10,10+x*40],[10+n*40,10+x*40],"#111",2.4);let s=0,T=[];for(let q=n;q>=1;q--){s+=q*q;T.push(q*q);}return num("Wie viele <b>Quadrate</b> sind in der Figur, große und kleine zusammen?",s,"",`${T.join(" + ")} = ${erg(s)}`,Z.svg("Quadratgitter"));}
+function gm4(){for(let q=0;q<4000;q++){const P=[0,1,2].map(()=>[rnd(1,7),rnd(1,5)]),[A,B,C]=P,f=Math.abs((B[0]-A[0])*(C[1]-A[1])-(B[1]-A[1])*(C[0]-A[0]));if(f<4||f>10||P.some((p,j)=>P.some((r,k)=>k>j&&dist(p,r)<2)))continue;const S_=[[A[0]+B[0]-C[0],A[1]+B[1]-C[1]],[A[0]+C[0]-B[0],A[1]+C[1]-B[1]],[B[0]+C[0]-A[0],B[1]+C[1]-A[1]]];if(S_.some(p=>p[0]<0||p[1]<0||p[0]>7||p[1]>5))continue;const M=[(A[0]+B[0]+C[0])*2/3,(A[1]+B[1]+C[1])*2/3],D=S_.map(p=>p.map(x=>2*x));return tap(`${["P","Q","R"].map((n,k)=>nw(n+PK(...P[k]))).join(", ").replace(/, ([^,]*)$/," und $1")} sind drei Ecken eines Parallelogramms. Tippe <b>alle drei</b> Punkte an, die als vierte Ecke passen.`,{ko:1,w:14,h:10,g:P.map((p,k)=>[2*p[0],2*p[1],"PQR"[k],eckL([2*p[0],2*p[1]],M)]),v:1,off:1,max:3,chk:"menge",soll:D,lsg:D},S_.map(p=>PK(...p)).join(", "),`Es passen: ${erg(S_.map(p=>PK(...p)).join(", "))}`);}}
+const WF=[["Jedes Viereck mit gleich langen Diagonalen ist ein Rechteck.",false,"Auch manche Trapeze haben gleich lange Diagonalen."],["Jedes Viereck mit senkrechten Diagonalen ist ein Drachenviereck.",false,"Es muss auch eine Diagonale halbiert werden."],["Jedes Parallelogramm mit einem rechten Winkel ist ein Rechteck.",true,"Dann sind alle vier Winkel rechte Winkel."],["Vier verschiedene Geraden haben mindestens einen Schnittpunkt.",false,"Alle vier können parallel sein."],["Es gibt Vierecke mit genau drei rechten Winkeln.",false,"Mit drei rechten Winkeln ist auch der vierte ein rechter."],["Es gibt Vierecke mit genau zwei rechten Winkeln.",true,"Zum Beispiel ein Trapez mit einer senkrechten Seite."],["Verbindest du die Seitenmitten eines Rechtecks, entsteht eine Raute.",true,"Alle vier neuen Seiten sind gleich lang."],["Zwei gleiche rechtwinklige Dreiecke kann man immer zu einem Rechteck legen.",true,"Man legt sie an der längsten Seite zusammen."],["Ein Viereck kann genau drei gleich lange Seiten haben.",true,"Zum Beispiel ein passendes Trapez."],["Haben zwei Rechtecke gleich lange Diagonalen, dann sind sie gleich groß.",false,"Ein schmales und ein breites Rechteck können gleiche Diagonalen haben."],["Liegen drei Punkte nicht auf einer Geraden, gibt es genau drei Parallelogramme mit diesen Ecken.",true,"Für die vierte Ecke gibt es drei Möglichkeiten."],["Jedes Drachenviereck mit einem Paar paralleler Seiten ist eine Raute.",true,"Dann sind alle vier Seiten gleich lang."]];
+function gm5(){const w=pick(WF);return mc("Stimmt das? "+w[0],"",w[1]?"Ja, das stimmt.":"Nein, das stimmt nicht.",[w[1]?"Nein, das stimmt nicht.":"Ja, das stimmt."],w[2]);}
+const MASTER=[{id:"m1",nr:"M1",name:"Viele Punkte, viele Strecken",gen:gm1,runde:5},{id:"m2",nr:"M2",name:"Wer bin ich?",gen:gm2,runde:5},{id:"m3",nr:"M3",name:"Wie viele Vierecke?",gen:gm3,runde:5},{id:"m4",nr:"M4",name:"Mehrere Lösungen",gen:gm4,runde:5},{id:"m5",nr:"M5",name:"Stimmt das?",gen:gm5,runde:5}];
+
+const masterSichtbar=()=>MASTER.length>0&&(S.lehrer||stars("m")>=3);
+const mfertig=id=>!!S.mcredit[id];
+function masterOffen(sp){if(S.lehrer)return true;if(stars("m")<3)return false;const i=MASTER.indexOf(sp);return MASTER.slice(0,i).every(t=>mfertig(t.id));}
+const CREDIT_KL=`<svg viewBox="0 0 300 300"><use href="#credit"/></svg>`;
+function masterHTML(){
+  if(!masterSichtbar())return `<section class="lv master zu"><div class="badge">🔒</div><div class="lvkopf"><div><div class="tag">VIP-LOUNGE</div><h2>Master-Level</h2></div><div class="klein">erscheint, wenn der Endgegner 3 Sterne hat</div></div></section>`;
+  const n=MASTER.length,hat=MASTER.filter(t=>mfertig(t.id)).length;let reihe0=0;for(const t of MASTER){if(mfertig(t.id))reihe0++;else break;}
+  const fill=Math.min(reihe0,n-1)/(n-1)*100;
+  let h=`<section class="lv master aktiv"><div class="badge">💎</div><div class="lvkopf"><div><div class="tag">VIP-LOUNGE</div><h2>Master-Level</h2><div class="klein">Knifflige Aufgaben · je Spiel eine Runde mit 5 Aufgaben · geschafft = 1 Credit</div></div>
+    <div class="zahl">${CREDIT_KL.replace("<svg","<svg style=\"width:24px;height:24px\"")} ${hat} von ${n} Credits</div></div><div class="bahn"><div class="linie"><i style="width:${fill}%"></i></div>`;
+  for(const s of MASTER){const o=masterOffen(s),f=mfertig(s.id),cls=!o?"zu":f?"fertig":"jetzt";
+    h+=`<div class="node ${cls}"><button class="kreis" data-play="${s.id}" ${o?"":"disabled"} aria-label="${s.name}${o?"":" (gesperrt)"}">${o?s.nr:"🔒"}</button><b>${s.name}</b>
+      ${cls==="jetzt"?`<button class="btn" data-play="${s.id}">▶ Spielen</button>`:f?`<div class="mcred" title="Credit verdient">${CREDIT_KL} ✓</div>`:""}</div>`;}
+  return h+`</div></section>`;
+}
+function masterEnde(){
+  const rot=R.res.filter(x=>x===false).length,gelb=R.res.filter(x=>x==="gelb").length,geschafft=rot===0&&gelb<=2;
+  const vorher=MASTER.filter(masterOffen).length,alleVorher=MASTER.every(t=>mfertig(t.id));
+  let neu=false;
+  if(geschafft&&!mfertig(R.id)){S.mcredit[R.id]=true;S.muenzen++;neu=true;save();}
+  const zt=gelb?` und ${gelb} ${gelb===1?"Zweitversuch":"Zweitversuchen"}`:"";
+  const txt=geschafft?(neu?`Master-Runde geschafft${gelb?" mit "+gelb+" "+(gelb===1?"Zweitversuch":"Zweitversuchen"):" – fehlerfrei"}! Du bekommst einen Credit.`:`Geschafft! Den Credit für dieses Master-Spiel hast du schon verdient.`):
+    `Diesmal nicht: ${rot} ${rot===1?"Fehler":"Fehler"}${zt}. Für den Credit brauchst du 0 Fehler und höchstens 2 Zweitversuche. Versuch es gleich noch einmal!`;
+  const neuSpiel=MASTER.filter(masterOffen).length>vorher,alle=!alleVorher&&MASTER.every(t=>mfertig(t.id));
+  const banner=alle?`<div class="banner">💎 Du hast alle Master-Spiele geschafft – echter Master!</div>`:neuSpiel?`<div class="banner">🔓 Ein neues Master-Spiel ist freigeschaltet!</div>`:"";
+  app.innerHTML=kopf()+`<section class="card ende"><div class="mgross" style="${mfertig(R.id)?"":"opacity:.25;filter:grayscale(1)"}">${CREDIT_KL}</div><p class="frage">${txt}</p>${banner}
+    <div class="row"><button class="btn" id="noch">Noch eine Runde ▶</button><button class="btn hell" id="heim" style="color:#1b2559;background:#eef0f7;box-shadow:0 5px 0 #b9c0dc">Zur Übersicht</button></div></section>`;
+  document.getElementById("abbr").addEventListener("click",home);
+  document.getElementById("noch").addEventListener("click",()=>start(R.id));
+  document.getElementById("heim").addEventListener("click",home);
+  mzahl.textContent=S.muenzen-(neu?1:0);
+  if(neu)muenzFlug(()=>{mzahl.textContent=S.muenzen;muenzer.classList.add("puls");setTimeout(()=>muenzer.classList.remove("puls"),450);});
+}
+
+const BOSS={id:"m",name:"Endgegner",gen:lv=>{const t=pick(ALLE.filter(t=>!t.nurLH1&&(lv>=1||!t.lh)));return t.gen(lv);}};
+
+window.__t={ALLE,MASTER,start:id=>start(id),R:()=>R,S:()=>S,zahl};
+/* ================= Ansichten ================= */
+const app=document.getElementById("app"), zahlEl=document.getElementById("zahl"), zaehler=document.getElementById("zaehler"), mzahl=document.getElementById("mzahl"), muenzer=document.getElementById("muenzer");
+const STERN=(voll,g=1.2)=>voll?`<svg><use href="#st" fill="url(#gold)" stroke="#b86e00" stroke-width="${g}"/></svg>`:`<svg><use href="#st" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.5)" stroke-width="${g}"/></svg>`;
+const STERN_KARTE=voll=>voll?`<svg><use href="#st" fill="url(#gold)" stroke="#b86e00" stroke-width="1"/></svg>`:`<svg><use href="#st" fill="#eef0f7" stroke="#b9c0dc" stroke-width="1"/></svg>`;
+const reihe=(n,f=STERN)=>[0,1,2].map(i=>f(i<n)).join("");
+const ruhig=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+(()=>{const h=document.getElementById("himmel");if(!h)return;
+ let x=`<defs><linearGradient id="sta" x1="0" x2="1"><stop offset="0" stop-color="#2c1b10"/><stop offset=".45" stop-color="#6b4527"/><stop offset="1" stop-color="#22140b"/></linearGradient><radialGradient id="gl"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".95"/><stop offset=".3" stop-color="#ffc55a" stop-opacity=".45"/><stop offset="1" stop-color="#ffb13d" stop-opacity="0"/></radialGradient><radialGradient id="so"><stop offset="0" stop-color="#fff1c9"/><stop offset=".25" stop-color="#ffd58a" stop-opacity=".7"/><stop offset="1" stop-color="#ffb765" stop-opacity="0"/></radialGradient><pattern id="wa1" width="260" height="300" patternUnits="userSpaceOnUse"><path d="M0 300V120Q30 60 66 118Q92 30 132 104Q168 44 196 110Q226 66 260 120V300Z" fill="#3b5c46"/></pattern><pattern id="wa2" width="340" height="300" patternUnits="userSpaceOnUse"><path d="M0 300V110Q44 36 92 100Q132 10 182 92Q224 40 262 98Q302 56 340 110V300Z" fill="#1e3a28"/></pattern></defs>`;
+ x+=`<svg x="50%" y="46%" width="10" height="10" overflow="visible"><circle r="260" fill="url(#so)"/></svg><svg y="44%" width="100%" height="300"><rect width="100%" height="300" fill="url(#wa1)"/></svg><svg y="56%" width="100%" height="300"><rect width="100%" height="300" fill="url(#wa2)"/></svg><rect y="80%" width="100%" height="20%" fill="#12261a"/>`;
+ const stamm=(X,o,b)=>`<svg x="${X}%" width="10" height="100%" overflow="visible"><g transform="translate(${o},0)"><rect width="${b}" height="100%" fill="url(#sta)"/>${[60,170,290,430,560,700,850].map((y,k)=>`<path d="M${b*(.2+.12*(k%3))} ${y}q${b*.14} 34 0 74" stroke="#1a0f08" stroke-width="4" fill="none" opacity=".6"/>`).join("")}</g></svg>`;
+ const haus=(X,Y,g)=>`<svg x="${X}%" y="${Y}%" width="10" height="10" overflow="visible"><g transform="scale(${g})"><path d="M-14 60L-20 420H20L14 60Z" fill="url(#sta)"/><path d="M-96 58H96V72H-96Z" fill="#8a5a2e"/><path d="M-70 72L-12 150M70 72L12 150" stroke="#5a3a1c" stroke-width="9"/><rect x="-66" y="-30" width="132" height="90" fill="#9a6635"/>${[-15,5,25,45].map(y=>`<path d="M-66 ${y}H66" stroke="#6b4320" stroke-width="2.5"/>`).join("")}<path d="M-88 -26L0 -92L88 -26Z" fill="#5c3a5a"/><path d="M-88 -26L0 -92L88 -26" stroke="#3a2338" stroke-width="6" fill="none"/><rect x="-48" y="-10" width="38" height="36" fill="#ffd97a" stroke="#4a2c14" stroke-width="4"/><path d="M-29 -10V26M-48 8H-10" stroke="#4a2c14" stroke-width="3"/><path d="M14 60V8Q31 -8 48 8V60Z" fill="#4a2c14"/><circle cx="-29" cy="8" r="60" fill="url(#gl)" class="licht" opacity=".7"/></g></svg>`;
+ const lat=(X,Y,d)=>`<svg x="${X}%" y="${Y}%" width="10" height="10" overflow="visible"><g class="sch" style="animation-delay:-${d}s"><path d="M0 0V46" stroke="#1a0f08" stroke-width="3"/><circle cy="66" r="62" fill="url(#gl)" opacity=".75"/><path d="M-11 48H11L15 80H-15Z" fill="#ffe08a" stroke="#3a2412" stroke-width="4"/></g></svg>`;
+ const lf=(X,Y,d)=>`<svg x="${X}%" y="${Y}%" width="10" height="10" overflow="visible"><g class="lf" style="animation-delay:-${d}s"><circle r="11" fill="url(#gl)"/><circle r="2.6" fill="#fff7c8"/></g></svg>`;
+ x+=haus(23,50,.8)+haus(78,46,.95)+`<svg y="58%" width="100%" height="160" viewBox="0 0 100 20" preserveAspectRatio="none" opacity=".85"><path d="M27 1Q50 14 73 0M27 5Q50 18 73 4" stroke="#4a2f18" stroke-width=".5" fill="none"/>${Array.from({length:23},(_,k)=>{const t=k/22,X=27+46*t,Y=(1-t)*(1-t)*1+2*t*(1-t)*14;return `<path d="M${X.toFixed(1)} ${Y.toFixed(1)}v4.2" stroke="#4a2f18" stroke-width=".18"/>`;}).join("")}</svg>`+stamm(0,-26,70)+stamm(100,-44,74)+lat(6,0,1)+lat(94,0,3.5)+lat(36,0,5)+lat(63,0,2);
+ for(let k=0;k<16;k++)x+=lf(6+(k*37)%89,38+(k*23)%54,k*.9);
+ h.innerHTML=x;})();
+
+let lehrerMsg="";
+function home(){
+  zahlEl.textContent=summe();mzahl.textContent=S.muenzen;
+  let h=`<p class="sub">Schaffe eine Runde mit ${RUNDE} Aufgaben, dann bekommst du einen Stern. Ist deine erste Antwort falsch, hast du noch einen zweiten Versuch. Jeder Stern macht das Spiel schwerer. Der erste Stern öffnet das nächste Spiel. Hast du schon drei Sterne, gibt es Bonussterne, und ${BONUS_PRO_MUENZE} Bonussterne werden zu einem Credit. Wer den Endgegner mit drei Sternen besiegt, kommt ins Master-Level: Jedes Master-Spiel bringt einmal einen Credit.</p><div class="levels">`;
+  for(const L of LEVELS){
+    if(!L.spiele){h+=`<section class="lv zu"><div class="badge">🔒</div><div class="lvkopf"><div><div class="tag">LEVEL ${L.nr}</div><h2>${L.name}</h2></div><div class="klein">${L.info||""}</div></div></section>`;continue;}
+    const n=L.spiele.length, max=n*3, hat=L.spiele.reduce((a,s)=>a+stars(s.id),0);
+    let fertig=0;for(const s of L.spiele){if(stars(s.id)>=1)fertig++;else break;}
+    const fill=n>1?Math.min(fertig,n-1)/(n-1)*100:0;
+    h+=`<section class="lv ${L.spiele.some(offen)?"aktiv":"zu"}"><div class="badge">${L.nr}</div><div class="lvkopf"><div><div class="tag">LEVEL ${L.nr}</div><h2>${L.name}</h2></div>${L.spiele.some(offen)?wahlFeld(L.nr,L.spiele):""}
+      <div class="zahl">${STERN(true)} ${hat} von ${max} Sternen</div></div><div class="bahn"><div class="linie" style="right:${(4-Math.min(4,n))*25+12.5}%"><i style="width:${fill}%"></i></div>`;
+    for(const s of L.spiele){const o=offen(s), st=stars(s.id), cls=!o?"zu":st>=1?"fertig":"jetzt";
+      h+=`<div class="node ${cls}"><button class="kreis" data-play="${s.id}" ${o?"":"disabled"} aria-label="${s.name}${o?"":" (gesperrt)"}">${o?s.nr:"🔒"}</button><b>${s.name}</b>${s.nurLH1?'<span class="lh1">Nur für LH1</span>':""}${s.lh?'<span class="lh1">'+s.lh+'</span>':""}
+        ${cls==="jetzt"?`<button class="btn" data-play="${s.id}">▶ Spielen</button>`:`<div class="sterne">${reihe(st)}</div>`}${(S.bonus[s.id]||0)?`<span class="bonus" title="Bonussterne">+${S.bonus[s.id]} Bonus</span>`:""}</div>`;}
+    h+=`</div></section>`;
+  }
+  const bo=bossOffen();
+  h+=`<section class="lv boss${bo?" aktiv":" zu"}"><div class="badge">${bo?"⚔":"🔒"}</div><div class="lvkopf"><div><div class="tag">FINALE</div><h2>Endgegner</h2><div class="klein">Aufgaben aus allen Leveln</div></div>${bo?wahlFeld("m"):""}
+    ${bo?`<div class="zahl">${STERN(true)} ${stars("m")} von 3 Sternen</div>`:`<div class="klein">erscheint, wenn jedes Spiel in allen Leveln mindestens einen Stern hat</div>`}</div>
+    ${bo?`<div class="bossrow"><div class="sterne">${reihe(stars("m"))}</div>${(S.bonus.m||0)?`<span class="bonus">+${S.bonus.m} Bonus</span>`:""}<button class="btn gold" data-play="m">⚔ Kämpfen</button></div>`:""}</section>`+masterHTML()+`</div>`;
+  h+=`<details${lehrerMsg?" open":""}><summary>Für die Lehrkraft</summary><div class="lehrer">
+    <input type="text" id="code" placeholder="Lehrer-Code" autocomplete="off" aria-label="Lehrer-Code">
+    <button class="btn hell" id="codeBtn">Alle Spiele freischalten</button>
+    ${S.lehrer?`<button class="btn hell" id="sperr">Wieder sperren</button>`:""}
+    <span id="resetBox"><button class="btn hell" id="reset">Fortschritt löschen</button></span>
+    <span class="msg">${lehrerMsg}</span></div></details>`;
+  app.innerHTML=h;
+  app.querySelectorAll("[data-play]").forEach(b=>b.addEventListener("click",()=>start(b.dataset.play)));
+  app.querySelectorAll(".fwahl button").forEach(b=>b.addEventListener("click",()=>{
+    const box=b.closest(".fwahl"), f=+b.dataset.f;S.fehler[box.dataset.fw]=f;save();
+    box.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+    const sm=box.querySelector("small");if(sm)sm.classList.toggle("weg",f!==2);}));
+  document.getElementById("codeBtn").addEventListener("click",()=>{
+    const v=document.getElementById("code").value.trim().toUpperCase();
+    if(codeHash(v)===CODE_H){S.lehrer=true;save();lehrerMsg="Alle Spiele sind freigeschaltet.";}else lehrerMsg="Der Code stimmt nicht.";home();});
+  const sp=document.getElementById("sperr");if(sp)sp.addEventListener("click",()=>{S.lehrer=false;save();lehrerMsg="Die Spiele sind wieder gesperrt. Die Sterne bleiben erhalten.";home();});
+  document.getElementById("reset").addEventListener("click",()=>{
+    document.getElementById("resetBox").innerHTML=`<span class="msg">Wirklich alles löschen?</span> <button class="btn hell" id="resJa">Ja</button> <button class="btn hell" id="resNein">Nein</button>`;
+    document.getElementById("resJa").addEventListener("click",()=>{S={stars:{},bonus:{},fehler:S.fehler,topf:0,muenzen:0,mcredit:{},lehrer:false};save();lehrerMsg="Der Fortschritt wurde gelöscht.";home();});
+    document.getElementById("resNein").addEventListener("click",home);});
+  window.scrollTo({top:0});
+}
+
+let R=null, letzte="";
+const schluessel=a=>(a.sig||"")+a.q+"|"+(a.svg||"")+"|"+(a.opts?a.opts.slice().sort().join("/"):a.form?a.loes:a.num);
+function start(id){
+  zahlEl.textContent=summe();
+  const ma=MASTER.find(t=>t.id===id);
+  const spiel=id==="m"?BOSS:ma||ALLE.find(t=>t.id===id);
+  const lv=ma?0:Math.min(2,stars(id));
+  R={spiel,id,lv,n:spiel.runde||RUNDE,i:0,res:[],aufgaben:[],master:!!ma};
+  const seen=new Set();let versuche=0,grenz=0;
+  const kat=a=>a.kat||(a.opts?a.opts[a.ans]:a.q);
+  while(R.aufgaben.length<R.n){
+    const a=spiel.gen(lv,R.aufgaben.length), k=schluessel(a), n=R.aufgaben.length, vorher=n?schluessel(R.aufgaben[n-1]):letzte;
+    versuche++;
+    if(k===vorher)continue;                                   /* nie zweimal dieselbe Aufgabe hintereinander */
+    if(versuche<2000){
+      if(seen.has(k))continue;                                /* keine Wiederholung in der Runde */
+      if(n>=2&&kat(R.aufgaben[n-1])===kat(a)&&kat(R.aufgaben[n-2])===kat(a))continue; /* höchstens 2x dieselbe Lösung hintereinander */
+      if(a.grenz&&grenz>=2)continue;                          /* Grenzwerte (89°, 181° …) höchstens zweimal */
+    }
+    if(a.grenz)grenz++;
+    seen.add(k);R.aufgaben.push(a);
+  }
+  letzte=schluessel(R.aufgaben[R.n-1]);
+  show();
+}
+const punkte=()=>`<div class="dots" aria-label="Fortschritt">${R.aufgaben.map((_,i)=>`<span class="dot ${R.res[i]===true?"ok":R.res[i]==="gelb"?"gelb":R.res[i]===false?"err":i===R.i?"now":""}"></span>`).join("")}</div>`;
+const fehlerAnzeige=()=>{const f=R.res.filter(x=>x===false).length;if(R.master){const z=R.res.filter(x=>x==="gelb").length;return `<span id="fehlz" class="fehlz${f>0||z>2?" zuviel":""}">Fehler: ${f} (erlaubt: 0) · Zweitversuche: ${z} (erlaubt: 2)</span>`;}return `<span id="fehlz" class="fehlz${f>erlaubt()?" zuviel":""}">Fehler: ${f} (erlaubt: ${erlaubt()})</span>`;};
+function kopf(){
+  const name=R.id==="m"?"Endgegner":R.master?`Master ${R.spiel.nr}: ${R.spiel.name}`:`Spiel ${R.spiel.nr}: ${R.spiel.name}`;
+  return `<div class="bar"><span class="titel">${name}<small>${R.master?"💎 Master-Level":"Schwierigkeit "+"★".repeat(R.lv+1)}</small></span>${fehlerAnzeige()}<button class="btn hell" id="abbr">Zur Übersicht</button></div>${punkte()}`;
+}
+function show(){
+  const a=R.aufgaben[R.i];R.versuch=0;
+  const T=x=>HTML?x:esc(x), EINH=a.unit!=null?a.unit:STD_EINHEIT;
+  let h=kopf()+`<section class="card"><p class="frage">${T(a.q)}</p>${a.svg||a.live?`<div class="fig" id="fig">${a.live?a.live(null):a.svg}</div>`:""}`;
+  if(a.opts)h+=`<div class="opts">${a.opts.map((o,i)=>`<button data-o="${i}">${T(o)}</button>`).join("")}</div>`;
+  else if(a.form)h+=`<div class="form">${a.form}<div><button class="btn" type="button" id="pruefBtn">Prüfen</button></div></div>`;
+  else h+=`<div class="num" id="numForm"><label for="ein">${a.label||"Antwort:"}</label><input type="text" id="ein" inputmode="decimal" autocomplete="off"> <span class="einheit">${EINH}</span><button class="btn" type="button" id="pruefBtn">Prüfen</button></div>`;
+  h+=`<div id="fb"></div></section>`;
+  app.innerHTML=h;
+  document.getElementById("abbr").addEventListener("click",home);
+  if(a.nach)a.nach();
+  /* Tasten für −, Komma und Bruchstrich: Nicht jede Bildschirmtastatur hat ein Minus */
+  const EF=[];
+  if(EF.length){let ak=EF[0];EF.forEach(f=>f.addEventListener("focus",()=>ak=f));const m=document.createElement("span");m.className="mtast";m.innerHTML=["−",",",...(a.form&&/Schrägstrich/.test(a.form)?["/"]:[])].map(k=>`<button type="button" tabindex="-1" aria-label="${k==="−"?"Minus":k===","?"Komma":"Bruchstrich"} einfügen">${k}</button>`).join("");
+    m.querySelectorAll("button").forEach(b=>{b.addEventListener("pointerdown",e=>e.preventDefault());b.addEventListener("click",()=>{if(ak.disabled)return;const s=ak.selectionStart??ak.value.length,en=ak.selectionEnd??s,k=b.textContent;ak.value=ak.value.slice(0,s)+k+ak.value.slice(en);ak.focus();try{ak.setSelectionRange(s+1,s+1);}catch(e){}ak.dispatchEvent(new Event("input",{bubbles:true}));});});
+    document.getElementById("pruefBtn").after(m);}
+  const hinweis=(extra)=>{document.getElementById("fb").innerHTML=`<div class="fb hinweis">Prüfe noch einmal! <span>Du hast noch einen zweiten Versuch.${extra?" "+extra:""}</span></div>`;};
+  if(a.opts)app.querySelectorAll("[data-o]").forEach(b=>b.addEventListener("click",()=>{
+    const k=+b.dataset.o;
+    if(k!==a.ans&&R.versuch===0){R.versuch=1;b.classList.add("gelb");b.disabled=true;hinweis();return;}
+    app.querySelectorAll("[data-o]").forEach(x=>{x.disabled=true;x.classList.remove("gelb");if(+x.dataset.o===a.ans)x.classList.add("richtig");});
+    if(k!==a.ans)b.classList.add("falsch");feedback(k===a.ans,a);}));
+  else if(a.form){const ins=[...app.querySelectorAll(".fx")], btnP=document.getElementById("pruefBtn");const f1=ins.find(x=>!x.readOnly);if(f1)f1.focus({preventScroll:true});
+    ins.forEach(x=>x.addEventListener("input",()=>x.classList.remove("gelb")));
+    const pruef=()=>{const v=ins.map(x=>x.value);
+      if(v.some(x=>!x.trim())){document.getElementById("fb").innerHTML=`<div class="fb hinweis">${a.leer?a.leer:ins.some(x=>x.readOnly)?(app.querySelector(".karten")?"Tippe zuerst alle Karten an.":"Trage zuerst dein Ergebnis in die gelben Kästchen ein."):"Fülle zuerst alle Felder aus."}</div>`;return;}
+      const r=a.check(v), ok=r.every(Boolean);
+      if(!ok&&R.versuch===0){R.versuch=1;ins.forEach((x,k)=>x.classList.toggle("gelb",!r[k]));hinweis(a.tipp?a.tipp(v,r):"");return;}
+      ins.forEach((x,k)=>{x.disabled=true;x.classList.remove("gelb");x.classList.add(r[k]?"gut":"schlecht");});btnP.disabled=true;feedback(ok,a);};
+    btnP.addEventListener("click",pruef);ins.forEach(x=>x.addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();pruef();}}));}
+  else{const inp=document.getElementById("ein");inp.focus();
+    inp.addEventListener("input",()=>{inp.classList.remove("gelb");if(a.live)document.getElementById("fig").innerHTML=a.live(zahl(inp.value));});
+    const btnP=document.getElementById("pruefBtn");const pruef=()=>{
+      const v=zahl(inp.value);if(isNaN(v)){if(inp.value.trim())document.getElementById("fb").innerHTML=`<div class="fb hinweis">Das ist keine Zahl.</div>`;return;}
+      const ok=Math.abs(v-a.num)<(a.tol||Math.min(1e-9,Math.abs(a.num||1)*1e-6));
+      if(!ok&&R.versuch===0){R.versuch=1;inp.classList.add("gelb");hinweis(a.tipp?a.tipp(v):"");inp.select();return;}
+      inp.classList.remove("gelb");inp.disabled=true;btnP.disabled=true;feedback(ok,a);};
+    btnP.addEventListener("click",pruef);inp.addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();pruef();}});}
+}
+function feedback(ok,a){
+  R.res[R.i]=ok?(R.versuch?"gelb":true):false;const EINH=a.unit!=null?a.unit:STD_EINHEIT;
+  document.getElementById("fb").innerHTML=`<div class="fb ${ok?"ok":"err"}">${ok?(R.versuch?"Richtig – im zweiten Versuch!":"Richtig!"):"Leider falsch."+(a.loes?` Richtig ist: ${a.loes}`:a.num!=null?` Richtig ist ${dez(a.num)}${EINH?(EINH==="°"?"":" ")+EINH:""}.`:"")}<span class="ex">${HTML?a.ex:esc(a.ex)}</span></div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="weiter">${R.i<R.n-1?"Weiter ▶":"Zum Ergebnis ▶"}</button></div>`;
+  app.querySelector(".dots").outerHTML=punkte();
+  const fz=document.getElementById("fehlz");if(fz)fz.outerHTML=fehlerAnzeige();
+  const w=document.getElementById("weiter");w.focus();
+  w.addEventListener("click",()=>{R.i++;R.i<R.n?show():ende();});
+}
+function geschafftText(){const f=R.res.filter(x=>x===false).length,z=R.res.filter(x=>x==="gelb").length;
+  const zt=z?`${z} ${z===1?"Zweitversuch":"Zweitversuchen"}`:"";
+  if(!f&&!z)return "Fehlerfrei!";
+  if(!f)return `Geschafft ohne Fehler mit ${zt}!`;
+  return `Geschafft mit ${f} ${f===1?"Fehler":"Fehlern"}${z?" und "+zt:""}!`;}
+function ende(){
+  if(R.master)return masterEnde();
+  const richtig=R.res.filter(x=>x).length, fehler=R.n-richtig, geschafft=fehler<=erlaubt();
+  const vorherOffen=ALLE.filter(offen).length, bossVorher=bossOffen(), masterVorher=masterSichtbar(), alt=summe();
+  let neuStern=false,bonus=false,neueMuenze=false;
+  if(geschafft&&stars(R.id)<3){S.stars[R.id]=stars(R.id)+1;neuStern=true;save();}
+  else if(geschafft){S.bonus[R.id]=(S.bonus[R.id]||0)+1;S.topf++;bonus=true;
+    if(S.topf>=BONUS_PRO_MUENZE){S.topf-=BONUS_PRO_MUENZE;S.muenzen++;neueMuenze=true;}save();}
+  const neuSpiel=ALLE.filter(offen).length>vorherOffen, neuBoss=!bossVorher&&bossOffen();
+  let txt;
+  if(geschafft)txt=neuStern?(geschafftText()+" Du bekommst einen Stern."):(neueMuenze?"Bonusstern! Fünf Bonussterne sind voll: Du bekommst einen Credit!":"Bonusstern! Sammle weiter für den nächsten Credit.");
+  else txt=`${richtig} von ${R.n} richtig. ${["Ohne Fehler","Mit höchstens einem Fehler","Mit höchstens 2 Fehlern"][erlaubt()]} bekommst du einen Stern. Versuch es gleich noch einmal!`;
+  const neuMaster=!masterVorher&&masterSichtbar();
+  const banner=neuMaster?`<div class="banner">💎 Das Master-Level ist freigeschaltet!</div>`:neuBoss?`<div class="banner">⚔ Der Endgegner ist erschienen!</div>`:neuSpiel?`<div class="banner">🔓 Ein neues Spiel ist freigeschaltet!</div>`:"";
+  const s=stars(R.id), zeigt=neuStern?s-1:s;
+  app.innerHTML=kopf()+`<section class="card ende"><div class="gross" id="gross">${reihe(zeigt,STERN_KARTE)}</div><p class="frage">${txt}</p>${bonus?`<div class="topf" aria-label="Bonussterne bis zum nächsten Credit">${neueMuenze?"":Array.from({length:BONUS_PRO_MUENZE},(_,i)=>`<i class="${i<S.topf?"voll":""}"></i>`).join("")} <svg viewBox="0 0 300 300"><use href="#credit"/></svg></div>`:""}${banner}
+    <div class="row"><button class="btn" id="noch">${neuStern&&s<3?"Nächste Runde (schwerer) ▶":"Noch eine Runde ▶"}</button><button class="btn hell" id="heim" style="color:#1b2559;background:#eef0f7;box-shadow:0 5px 0 #b9c0dc">Zur Übersicht</button></div></section>`;
+  document.getElementById("abbr").addEventListener("click",home);
+  document.getElementById("noch").addEventListener("click",()=>start(R.id));
+  document.getElementById("heim").addEventListener("click",home);
+  zahlEl.textContent=alt;mzahl.textContent=S.muenzen-(neueMuenze?1:0);
+  if(neueMuenze)muenzFlug(()=>{mzahl.textContent=S.muenzen;muenzer.classList.add("puls");setTimeout(()=>muenzer.classList.remove("puls"),450);});
+  if(neuStern)sternFlug(()=>{const gr=document.getElementById("gross");if(gr)gr.innerHTML=reihe(s,STERN_KARTE);zahlEl.textContent=summe();
+    zaehler.classList.add("puls");setTimeout(()=>zaehler.classList.remove("puls"),450);});
+}
+function muenzFlug(fertig){
+  if(ruhig||!document.body.animate){fertig();return;}
+  const box=document.createElement("div");box.className="mflug";box.innerHTML=`<svg viewBox="0 0 300 300"><use href="#credit"/></svg>`;document.body.appendChild(box);
+  const coin=box.firstChild;
+  for(let i=0;i<22;i++){const g=document.createElement("div");g.className="glitzer";g.style.left="50%";g.style.top="45%";document.body.appendChild(g);
+    const w=i/22*Math.PI*2, d=130+Math.random()*110;
+    g.animate([{transform:"translate(-50%,-50%) scale(1)",opacity:1},{transform:`translate(calc(-50% + ${Math.cos(w)*d}px),calc(-50% + ${Math.sin(w)*d}px)) scale(.2)`,opacity:0}],{duration:1000,delay:300,easing:"cubic-bezier(.2,.7,.3,1)"}).onfinish=()=>g.remove();}
+  box.animate([{transform:"translateY(-60vh) scale(.4)"},{transform:"translateY(0) scale(1.15)",offset:.75},{transform:"translateY(0) scale(1)"}],{duration:700,easing:"cubic-bezier(.3,1.4,.5,1)",fill:"forwards"});
+  coin.animate([{transform:"rotateY(0deg)"},{transform:"rotateY(1080deg)"}],{duration:1700,easing:"cubic-bezier(.2,.6,.3,1)",fill:"forwards"}).onfinish=()=>setTimeout(()=>{
+    const z=muenzer.getBoundingClientRect(), b=box.getBoundingClientRect();
+    const dx=z.left+z.width*0.2-(b.left+b.width/2), dy=z.top+z.height/2-(b.top+b.height/2);
+    box.animate([{transform:"translate(0,0) scale(1)"},{transform:`translate(${dx}px,${dy}px) scale(.15)`}],{duration:850,easing:"cubic-bezier(.5,0,.2,1)",fill:"forwards"}).onfinish=()=>{box.remove();fertig();};
+  },250);
+}
+function sternFlug(fertig){
+  if(ruhig||!document.body.animate){fertig();return;}
+  const st=document.createElementNS("http://www.w3.org/2000/svg","svg");st.setAttribute("class","flug");st.setAttribute("viewBox","0 0 24 24");
+  st.innerHTML=`<use href="#st" fill="url(#gold)" stroke="#fff6c8" stroke-width=".6"/>`;document.body.appendChild(st);
+  for(let i=0;i<18;i++){const g=document.createElement("div");g.className="glitzer";g.style.left="50%";g.style.top="45%";document.body.appendChild(g);
+    const w=i/18*Math.PI*2, d=120+Math.random()*90;
+    g.animate([{transform:"translate(-50%,-50%) scale(1)",opacity:1},{transform:`translate(calc(-50% + ${Math.cos(w)*d}px),calc(-50% + ${Math.sin(w)*d}px)) scale(.2)`,opacity:0}],{duration:900,delay:250,easing:"cubic-bezier(.2,.7,.3,1)"}).onfinish=()=>g.remove();}
+  const a1=st.animate([{transform:"scale(0) rotate(-180deg)",opacity:0},{transform:"scale(1.35) rotate(20deg)",opacity:1,offset:.6},{transform:"scale(1) rotate(0deg)",opacity:1}],{duration:800,easing:"ease-out",fill:"forwards"});
+  a1.onfinish=()=>setTimeout(()=>{
+    const z=zaehler.getBoundingClientRect(), s=st.getBoundingClientRect();
+    const dx=z.left+z.width*0.18-(s.left+s.width/2), dy=z.top+z.height/2-(s.top+s.height/2);
+    st.animate([{transform:"translate(0,0) scale(1) rotate(0deg)"},{transform:`translate(${dx}px,${dy}px) scale(.18) rotate(360deg)`}],{duration:850,easing:"cubic-bezier(.5,0,.2,1)",fill:"forwards"}).onfinish=()=>{st.remove();fertig();};
+  },350);
+}
+home();
+})();
+</script>
+
+</body></html>
