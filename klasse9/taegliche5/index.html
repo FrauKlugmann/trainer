@@ -158,13 +158,14 @@ table.v{border-collapse:collapse;margin:8px 0;font-size:.85em}table.v td{border:
 #tbox input{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#fff;color:#111;width:10em}
 #tbox button{border:1px solid var(--line);background:rgba(255,255,255,.1);border-radius:10px;padding:8px 12px;font-weight:800}
 footer{text-align:right;font-size:13.5px;color:var(--mut);margin-top:26px}
-/* Auswahl für den Mix-Modus */
-#mixWahl{margin-top:12px;border:1px solid var(--line);border-radius:18px;padding:14px 16px;background:rgba(255,255,255,.05)}
-.mwt{font-weight:900;font-size:17px}.mwt small{display:block;font-size:14px;font-weight:700;color:var(--mut);margin-top:3px}
-.mwl{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
-.mwo{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 16px 6px 12px;border:2px solid var(--line);border-radius:14px;font-weight:800;font-size:16px;cursor:pointer}
+/* Auswahlfenster für den Mix-Modus */
+.ovb.mixw{max-width:640px;max-height:calc(100dvh - 32px);overflow:auto;padding:22px 26px}
+.mwl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 18px;text-align:left}
+@media(max-width:600px){.mwl{grid-template-columns:1fr}.ovb.mixw .ovt{font-size:28px}}
+.mwo{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 14px;border:2px solid var(--line);border-radius:14px;font-weight:800;font-size:17px;line-height:1.2;cursor:pointer}
 .mwo:has(input:checked){border-color:var(--c);background:rgba(255,255,255,.1)}
-.mwo input{width:22px;height:22px;accent-color:var(--c);margin:0;flex:none}
+.mwo input{width:24px;height:24px;accent-color:var(--c);margin:0;flex:none}
+.mwb{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.mwb .btn.ghost{color:var(--ink);border-style:solid}
 /* Niveauwahl */
 .lgs{display:inline-flex;flex-direction:column;border-bottom:2px solid currentColor;padding:4px 8px 4px 2px;margin:8px 0;white-space:nowrap}.lgs b{font-weight:bold}
 .q small{font-size:.7em}
@@ -195,7 +196,6 @@ footer{text-align:right;font-size:13.5px;color:var(--mut);margin-top:26px}
   <div class="sec"><h2>Wähle dein Thema</h2><span id="badges"></span></div>
   <div id="grid"></div>
   <button class="mixb" id="mix"><span class="dice">🎲</span><span><span class="mt">Mix-Modus</span><br><span class="ms" id="mixbest"></span></span><span class="play">Los ▶</span></button>
-  <div id="mixWahl"></div>
   <div id="medals"></div>
   <div id="teachArea"><button id="teach">🔑 Lehrkraft</button>
     <div id="tbox" hidden><input id="tcode" type="password" placeholder="Lehrer-Code" autocomplete="off"><button id="tok">Alle Stufen freischalten</button><button id="tlock">Freischaltung aufheben</button><button id="treset">Fortschritt löschen</button><span id="tmsg"></span></div>
@@ -1204,12 +1204,14 @@ function stars(n,need){let s="";for(let i=0;i<need;i++)s+=`<span class="${i<n?"o
 
 function aeBar(){$("aeBar").innerHTML=`<span class="ael">Dein Niveau:</span>`+AEN.map(([s,n],i)=>`<button class="aeo${S.ae===i?" on":""}" data-ae="${i}">${n} <b>${s}</b></button>`).join("");
   document.querySelectorAll(".aeo").forEach(b=>b.onclick=()=>{S.ae=+b.dataset.ae;save();aeBar()})}
-function mixWahl(){$("mixWahl").innerHTML=`<div class="mwt">Was soll im Mix-Modus drankommen?<small>Das Grundwissen ist immer dabei. Kreuze die Stoffgebiete an, die du schon abgeschlossen hast.</small></div><div class="mwl">${THEMEN.filter(t=>t.ab).map(t=>`<label class="mwo" style="--c:${t.col}"><input type="checkbox" id="mw${t.ab}" value="${t.ab}"${inMix(t)?" checked":""}><span>${t.name}</span></label>`).join("")}</div>`;
-  document.querySelectorAll("#mixWahl input").forEach(e=>e.onchange=()=>{S.mix=[...document.querySelectorAll("#mixWahl input:checked")].map(x=>+x.value);save()})}
+/* Auswahlfenster: erscheint nach dem Tippen auf „Mix-Modus“ */
+function askMix(){$("ov").innerHTML=`<div class="ovb mixw"><div class="ovt">Was soll drankommen?</div><div class="ovx">Kreuze die Stoffgebiete an, die du schon abgeschlossen hast. Das Grundwissen ist immer dabei.</div><div class="mwl">${THEMEN.filter(t=>t.ab).map(t=>`<label class="mwo" style="--c:${t.col}"><input type="checkbox" id="mw${t.ab}" value="${t.ab}"${inMix(t)?" checked":""}><span>${t.name}</span></label>`).join("")}</div><div class="mwb"><button class="btn ghost" id="mixback">Zurück</button><button class="btn go" id="mixgo">Los geht's!</button></div></div>`;
+  $("ov").hidden=false;$("ov").querySelectorAll("input").forEach(e=>e.onchange=()=>{S.mix=[...$("ov").querySelectorAll("input:checked")].map(x=>+x.value);save()});
+  $("mixback").onclick=()=>{$("ov").hidden=true};$("mixgo").onclick=()=>{$("ov").hidden=true;startMix()}}
 function askAE(){$("ov").innerHTML=`<div class="ovb"><div class="ovi">🎯</div><div class="ovt">Wähle dein Niveau</div><div class="ovx">Du kannst es später jederzeit oben auf der Startseite ändern.</div><div class="aech">${AEN.map(([s,n],i)=>`<button class="btn go" data-ae="${i}">${n} ${s}</button>`).join("")}</div></div>`;
   $("ov").hidden=false;$("ov").querySelectorAll("[data-ae]").forEach(b=>b.onclick=()=>{S.ae=+b.dataset.ae;save();$("ov").hidden=true;home()})}
 function home(){
-  stopTimer();show("home");hudXP();aeBar();mixWahl();
+  stopTimer();show("home");hudXP();aeBar();
   const tot=THEMEN.length,mas=THEMEN.filter(t=>mastered(t.id)).length;
   $("badges").innerHTML=`<b>${mas}</b> von ${tot} Themen gemeistert`;
   $("grid").innerHTML=THEMEN.map(th=>{
@@ -1396,7 +1398,7 @@ function overlay(ic,title,txt,cb,big){
 }
 
 /* ---------- Bedienung ---------- */
-$("mix").onclick=()=>{unlockA();startMix()};
+$("mix").onclick=()=>{unlockA();askMix()};
 $("backHome").onclick=home;
 $("backPlay").onclick=()=>{stopTimer();LOCK=true;if(G&&G.mode==="stage")openThema(G.th.id);else home()};
 $("teach").onclick=()=>{$("tbox").hidden=!$("tbox").hidden;$("tcode").value="";$("tmsg").textContent=""};

@@ -158,7 +158,15 @@ table.v{border-collapse:collapse;margin:8px 0;font-size:.85em}table.v td{border:
 #tbox input{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#fff;color:#111;width:10em}
 #tbox button{border:1px solid var(--line);background:rgba(255,255,255,.1);border-radius:10px;padding:8px 12px;font-weight:800}
 footer{text-align:right;font-size:13.5px;color:var(--mut);margin-top:26px}
-/* Klasse 8: Niveauwahl */
+/* Auswahlfenster für den Mix-Modus */
+.ovb.mixw{max-width:640px;max-height:calc(100dvh - 32px);overflow:auto;padding:22px 26px}
+.mwl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 18px;text-align:left}
+@media(max-width:600px){.mwl{grid-template-columns:1fr}.ovb.mixw .ovt{font-size:28px}}
+.mwo{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 14px;border:2px solid var(--line);border-radius:14px;font-weight:800;font-size:17px;line-height:1.2;cursor:pointer}
+.mwo:has(input:checked){border-color:var(--c);background:rgba(255,255,255,.1)}
+.mwo input{width:24px;height:24px;accent-color:var(--c);margin:0;flex:none}
+.mwb{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.mwb .btn.ghost{color:var(--ink);border-style:solid}
+/* Niveauwahl */
 #aeBar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:22px 0 0}
 #aeBar .ael{font-weight:900;color:var(--mut);margin-right:4px}
 .aeo{border:2px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);border-radius:14px;padding:8px 16px;font:800 16px Nunito,sans-serif;cursor:pointer}
@@ -187,7 +195,7 @@ footer{text-align:right;font-size:13.5px;color:var(--mut);margin-top:26px}
   <button class="mixb" id="mix"><span class="dice">🎲</span><span><span class="mt">Mix-Modus</span><br><span class="ms" id="mixbest"></span></span><span class="play">Los ▶</span></button>
   <div id="medals"></div>
   <div id="teachArea"><button id="teach">🔑 Lehrkraft</button>
-    <div id="tbox" hidden><input id="tcode" type="password" placeholder="Lehrer-Code" autocomplete="off"><button id="tok">Alle Stufen und Themen freischalten</button><button id="tlock">Freischaltung aufheben</button><button id="treset">Fortschritt löschen</button><span id="tmsg"></span></div>
+    <div id="tbox" hidden><input id="tcode" type="password" placeholder="Lehrer-Code" autocomplete="off"><button id="tok">Alle Stufen freischalten</button><button id="tlock">Freischaltung aufheben</button><button id="treset">Fortschritt löschen</button><span id="tmsg"></span></div>
   </div>
 </section>
 
@@ -703,7 +711,7 @@ const KN8=[
    return K("Der bemalte Würfel",`Fuchs Fridolin baut aus ${n**3} kleinen Würfeln einen großen Würfel (${n} × ${n} × ${n}) und malt ihn außen rot an. Dann nimmt er ihn wieder auseinander. Wie viele kleine Würfel haben ${qt}?`,svg,`Fuchs Fridolin baut aus ${n**3} kleinen Würfeln einen großen Würfel, ${n} mal ${n} mal ${n}, und malt ihn außen rot an. Dann nimmt er ihn wieder auseinander. Wie viele kleine Würfel haben ${qt}?`,String(ans),wh)}],
 ];
 /* Knobelei je Niveau: L = 1 (AE II) oder 2 (AE III); st = Stoffstand */
-function makeKnobel8(L,st){const neu=KN8.filter(([c])=>c<=st);
+function makeKnobel8(L,mix){const neu=KN8.filter(([c])=>!c||mix.includes(c));
   if(neu.length&&R()<(L===2?.6:.4))return pick(neu)[1](L===2?1:0);
   return pick(KNOBEL)()}
 
@@ -798,7 +806,7 @@ function canon(sp,t){
 /* =========================================================
    Trainer „Die tägliche Fünf“ – Themen × 4 Stufen + Mix
    ========================================================= */
-const STOFFSTAND=0;   // Stoffstand der Klasse 8: 0 = nur Stoff aus Klasse 7 · 1 = + Binomische Formeln · 2 = + Prismen · 3 = + Reelle Zahlen · 4 = + Kreise · 5 = + Lineare Funktionen · 6 = + Pythagoras · 7 = + Wahrscheinlichkeiten · 8 = + Körper
+/* Alle Stoffgebiete sind offen. Für den Mix-Modus kreuzen die Schüler ihre abgeschlossenen Stoffgebiete selbst an (S.mix). */
 const TEACHER_CODE="fuchs8";
 const ALL8=[].concat(...AREAS8.map(a=>a[1]));
 const ofBlock=k=>ALL8.filter(([c])=>c===k);
@@ -825,7 +833,7 @@ const STUFEN=[
   {n:"Meister",t:"Boss",ic:"♛",len:8,need:3,desc:"8 gemischte Aufgaben am Stück ohne Fehler – dann kannst du das Thema!"}];
 const RANKS=[[0,"Rookie"],[150,"Rechen-Azubi"],[400,"Zahlen-Profi"],[800,"Mathe-Ninja"],[1400,"Rechen-Ass"],[2200,"Legende"]];
 const KEY="taeglicheFuenf8.trainer";
-const avail=th=>!th.ab||STOFFSTAND>=th.ab||S.all;
+const inMix=th=>!th.ab||(S.mix||[]).includes(th.ab);
 const AEN=[["★","AE I"],["★★","AE II"],["★★★","AE III"]];
 const AE=()=>S.ae==null?1:S.ae, below=()=>Math.max(0,AE()-1);
 
@@ -833,6 +841,7 @@ const AE=()=>S.ae==null?1:S.ae, below=()=>Math.max(0,AE()-1);
 let S={t:{},xp:0,best:0,medals:0,all:false,ae:null};
 try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.t)S=Object.assign(S,x)}catch(e){}
 THEMEN.forEach(th=>{if(!S.t[th.id])S.t[th.id]={stars:[0,0,0,0]}});
+if(!Array.isArray(S.mix))S.mix=THEMEN.filter(th=>th.ab&&S.t[th.id].stars.some(x=>x>0)).map(th=>th.ab);   // beim ersten Mal: Stoffgebiete mit Sternen sind schon angekreuzt
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const stOf=id=>S.t[id].stars;
 const stageOpen=(id,i)=>S.all||i===0||stOf(id)[i-1]>=STUFEN[i-1].need;
@@ -878,14 +887,17 @@ function stars(n,need){let s="";for(let i=0;i<need;i++)s+=`<span class="${i<n?"o
 
 function aeBar(){$("aeBar").innerHTML=`<span class="ael">Dein Niveau:</span>`+AEN.map(([s,n],i)=>`<button class="aeo${S.ae===i?" on":""}" data-ae="${i}">${n} <b>${s}</b></button>`).join("");
   document.querySelectorAll(".aeo").forEach(b=>b.onclick=()=>{S.ae=+b.dataset.ae;save();aeBar()})}
+/* Auswahlfenster: erscheint nach dem Tippen auf „Mix-Modus“ */
+function askMix(){$("ov").innerHTML=`<div class="ovb mixw"><div class="ovt">Was soll drankommen?</div><div class="ovx">Kreuze die Stoffgebiete an, die du schon abgeschlossen hast. Das Grundwissen ist immer dabei.</div><div class="mwl">${THEMEN.filter(t=>t.ab).map(t=>`<label class="mwo" style="--c:${t.col}"><input type="checkbox" id="mw${t.ab}" value="${t.ab}"${inMix(t)?" checked":""}><span>${t.name}</span></label>`).join("")}</div><div class="mwb"><button class="btn ghost" id="mixback">Zurück</button><button class="btn go" id="mixgo">Los geht's!</button></div></div>`;
+  $("ov").hidden=false;$("ov").querySelectorAll("input").forEach(e=>e.onchange=()=>{S.mix=[...$("ov").querySelectorAll("input:checked")].map(x=>+x.value);save()});
+  $("mixback").onclick=()=>{$("ov").hidden=true};$("mixgo").onclick=()=>{$("ov").hidden=true;startMix()}}
 function askAE(){$("ov").innerHTML=`<div class="ovb"><div class="ovi">🎯</div><div class="ovt">Wähle dein Niveau</div><div class="ovx">Du kannst es später jederzeit oben auf der Startseite ändern.</div><div class="aech">${AEN.map(([s,n],i)=>`<button class="btn go" data-ae="${i}">${n} ${s}</button>`).join("")}</div></div>`;
   $("ov").hidden=false;$("ov").querySelectorAll("[data-ae]").forEach(b=>b.onclick=()=>{S.ae=+b.dataset.ae;save();$("ov").hidden=true;home()})}
 function home(){
   stopTimer();show("home");hudXP();aeBar();
-  const tot=THEMEN.filter(avail).length,mas=THEMEN.filter(t=>avail(t)&&mastered(t.id)).length;
+  const tot=THEMEN.length,mas=THEMEN.filter(t=>mastered(t.id)).length;
   $("badges").innerHTML=`<b>${mas}</b> von ${tot} Themen gemeistert`;
   $("grid").innerHTML=THEMEN.map(th=>{
-    if(!avail(th))return `<div class="th soon" style="--c:${th.col};--d:${th.dark}"><div class="sym">${th.sym}</div><div class="tn">${th.name}<small>kommt bald – sobald wir das Thema im Unterricht hatten</small></div><div class="lockb">🔒</div></div>`;
     const st=stOf(th.id),done=mastered(th.id),sum=thStars(th.id);
     return `<button class="th${done?" done":""}" data-id="${th.id}" style="--c:${th.col};--d:${th.dark}">
       <div class="sym">${th.sym}</div>
@@ -952,7 +964,7 @@ function nextTask(){
   if(G.mode==="mix"){
     if(G.count>0&&G.count%10===0&&!G.kdone){G.kdone=true;return knobelTask()}
     G.kdone=false;
-    const ths=THEMEN.filter(avail).filter(t=>t.id!==G.last);
+    const ths=THEMEN.filter(inMix).filter(t=>t.id!==G.last);
     // schwächere Themen etwas häufiger
     const w=ths.map(t=>14-thStars(t.id));let r=Math.random()*w.reduce((a,b)=>a+b,0),k=0;while(r>w[k]){r-=w[k];k++}
     const th=ths[k];G.last=th.id;const p=stOf(th.id);const L=Math.random()<.75?AE():below();
@@ -966,7 +978,7 @@ function nextTask(){
   renderTask();
   if(G.mode==="stage"&&G.time)runTimer();
 }
-function knobelTask(){const k=makeKnobel8(Math.max(1,AE()),S.all?8:STOFFSTAND);k.topic=k.typ;k.knobel=true;CUR=k;renderTask()}
+function knobelTask(){const k=makeKnobel8(Math.max(1,AE()),S.mix||[]);k.topic=k.typ;k.knobel=true;CUR=k;renderTask()}
 const pmBtn=id=>!PMON?"":`<button class="pm" type="button" data-for="${id}" title="Minuszeichen">±</button>`;
 const numIn=(id,w)=>`<input class="ni" id="${id}" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:${w||6}em">`;
 function renderTask(){
@@ -1069,14 +1081,14 @@ function overlay(ic,title,txt,cb,big){
 }
 
 /* ---------- Bedienung ---------- */
-$("mix").onclick=()=>{unlockA();startMix()};
+$("mix").onclick=()=>{unlockA();askMix()};
 $("backHome").onclick=home;
 $("backPlay").onclick=()=>{stopTimer();LOCK=true;if(G&&G.mode==="stage")openThema(G.th.id);else home()};
 $("teach").onclick=()=>{$("tbox").hidden=!$("tbox").hidden;$("tcode").value="";$("tmsg").textContent=""};
 const codeOk=()=>$("tcode").value.trim().toLowerCase()===TEACHER_CODE;
 $("tok").onclick=()=>{if(codeOk()){S.all=true;save();$("tmsg").textContent="Alle Stufen sind freigeschaltet."}else $("tmsg").textContent="Code falsch."};
 $("tlock").onclick=()=>{S.all=false;save();$("tmsg").textContent="Freischaltung aufgehoben."};
-$("treset").onclick=()=>{if(!codeOk()){$("tmsg").textContent="Zum Löschen bitte zuerst den Code eingeben.";return}S={t:{},xp:0,best:0,medals:0,all:false,ae:S.ae};THEMEN.forEach(th=>S.t[th.id]={stars:[0,0,0,0]});save();$("tmsg").textContent="Fortschritt auf diesem Gerät gelöscht.";home()};
+$("treset").onclick=()=>{if(!codeOk()){$("tmsg").textContent="Zum Löschen bitte zuerst den Code eingeben.";return}S={t:{},xp:0,best:0,medals:0,all:false,ae:S.ae,mix:S.mix||[]};THEMEN.forEach(th=>S.t[th.id]={stars:[0,0,0,0]});save();$("tmsg").textContent="Fortschritt auf diesem Gerät gelöscht.";home()};
 const sb=$("snd");const showS=()=>{sb.textContent=soundOn?"🔊":"🔇";sb.title=soundOn?"Ton aus":"Ton an"};showS();
 sb.onclick=()=>{soundOn=!soundOn;try{localStorage.setItem("tf.sound",soundOn?"1":"0")}catch(e){}showS();if(soundOn)sOk()};
 home();if(S.ae==null)askAE();
