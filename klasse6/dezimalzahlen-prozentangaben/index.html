@@ -1,0 +1,974 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<title>Trainer Dezimalzahlen und Prozentangaben – Klasse 6</title><meta name="claude:search" content="Mathe-Trainer als Levelspiel „Das Kaufhaus bei Nacht“ für Klasse 6: Dezimalzahlen lesen, vergleichen, runden und mit ihnen rechnen, Brüche und Prozentangaben umwandeln, mit Sternen, Credits, Endgegner und Master-Level">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: Levelspiel im Kaufhaus bei Nacht. Startseite = Level-Pfad, Spielfeld = weiße Aufgabenkarte, Sterne fliegen zum Zähler oben */
+:root{
+  color-scheme:dark;
+  --nacht1:#1f1036; --nacht2:#341544; --nacht3:#4e1f33;
+  --text:#ffffff; --leise:#e2c6ee; --glas:rgba(255,255,255,.08); --glasrand:rgba(255,255,255,.2);
+  --gold:#ffd54a; --goldd:#f29a00; --gruen:#00a97e; --gruend:#00694e;
+  --karte:#ffffff; --tinte:#111111; --ok:#1b7a3e; --okbg:#e3f5e9; --err:#b3261e; --errbg:#fdecea;
+  --font:Arial,"Liberation Sans",Helvetica,sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--nacht1)}
+body{margin:0;min-height:100vh;color:var(--text);font-family:var(--font);font-size:18px;line-height:1.45;
+  background:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/34px 34px,linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/34px 34px,radial-gradient(700px 380px at 85% -5%,rgba(255,150,60,.38) 0%,transparent 60%),radial-gradient(600px 360px at 5% 105%,rgba(255,80,140,.25) 0%,transparent 60%),linear-gradient(180deg,var(--nacht1) 0%,var(--nacht2) 55%,var(--nacht3) 100%);background-attachment:fixed;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 28px}
+#himmel{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.schule{font-size:.75rem;letter-spacing:.14em;color:var(--leise)}
+.zurueck{display:inline-block;margin:0 0 8px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;font-weight:700;font-size:.9rem;text-decoration:none;backdrop-filter:blur(6px)}
+.zurueck:hover{background:rgba(255,255,255,.26)}
+h1{margin:2px 0 0;font-size:clamp(1.7rem,4.5vw,2.5rem);line-height:1.1}
+h1 span{color:var(--gold)}
+.zaehler{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.25);border-radius:999px;padding:7px 16px;font-weight:700;font-size:1.2rem;font-variant-numeric:tabular-nums;transition:transform .25s}
+.zaehler svg{width:28px;height:28px}
+.zaehlwerk{display:flex;gap:10px;flex-wrap:wrap}
+.bonus{display:inline-flex;align-items:center;gap:3px;font-size:.85rem;font-weight:700;color:#1b2559;background:#ffe98a;border-radius:999px;padding:2px 9px}
+.topf{display:flex;align-items:center;gap:6px;justify-content:center;color:#1b2559;font-size:.95rem}
+.topf i{width:16px;height:16px;border-radius:50%;border:2px solid #f2a900;display:inline-block}
+.topf i.voll{background:#ffd23f}
+.topf svg{width:30px;height:30px}
+.mflug{position:fixed;left:50%;top:45%;width:200px;height:200px;margin:-100px 0 0 -100px;z-index:50;pointer-events:none;perspective:600px}
+.mflug svg{width:100%;height:100%;filter:drop-shadow(0 0 22px rgba(255,213,74,.9))}
+.zaehler.puls{transform:scale(1.25);box-shadow:0 0 30px rgba(255,213,74,.7)}
+.sub{color:#f1e2f6;margin:0}
+#app{display:flex;flex-direction:column;gap:18px}
+/* Level-Pfad */
+.levels{position:relative;display:flex;flex-direction:column;gap:20px;padding-left:66px}
+.levels:before{content:"";position:absolute;left:28px;top:36px;bottom:36px;border-left:4px dashed rgba(255,255,255,.25)}
+.lv{position:relative;border-radius:20px;padding:16px 20px;background:var(--glas);border:1.5px solid var(--glasrand)}
+.lv .badge{position:absolute;left:-66px;top:14px;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1.5rem;background:#0b4f74;border:3px solid rgba(255,255,255,.35)}
+.lv.aktiv{background:linear-gradient(135deg,rgba(255,213,74,.16),rgba(0,169,126,.14));border:2px solid var(--gold);box-shadow:0 0 40px rgba(255,213,74,.22)}
+.lv.aktiv .badge{background:var(--gold);color:#1b2559;border-color:#fff}
+.lv.zu{opacity:.62}
+.lvkopf{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.tag{font-size:.8rem;letter-spacing:.18em;color:var(--gold);font-weight:700}
+.lvkopf h2{margin:2px 0 0;font-size:1.45rem;text-wrap:balance}
+.lv.zu h2{color:#e6d3ef}
+.klein{font-size:.85rem;color:var(--leise)}
+.zahl{display:flex;align-items:center;gap:6px;color:#f5eafa;font-size:.95rem}
+.zahl svg{width:20px;height:20px}
+.lvkopf>div:first-child{flex:1 1 200px;min-width:0}
+.fwahl{display:flex;flex-direction:column;align-items:center;gap:3px;margin:0 14px 0 auto}
+.lvkopf .zahl{min-width:148px;justify-content:flex-end}
+.fwz{display:flex;align-items:center;gap:10px;font-size:.95rem;font-weight:700;color:#fff}
+.fwk{display:inline-flex;gap:6px}
+.fwk button{font:inherit;font-size:1.1rem;font-weight:800;cursor:pointer;width:44px;height:44px;border-radius:50%;border:2.5px solid rgba(255,255,255,.45);background:rgba(0,0,0,.25);color:#fff;padding:0;touch-action:manipulation}
+.fwk button[aria-pressed=true]{background:var(--gold);border-color:#fff;color:#1b2559}
+.fwahl small{font-size:.8rem;color:#fff;opacity:.85}.fwahl small.weg{visibility:hidden}
+.bahn{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
+.bahn .linie{position:absolute;left:12.5%;right:12.5%;top:41px;height:6px;border-radius:3px;background:rgba(255,255,255,.2)}
+.bahn .linie i{display:block;height:100%;border-radius:3px;background:var(--gold)}
+.node{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;min-width:0}
+.kreis{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;font-size:1.6rem;font-weight:800;background:#0b4f74;border:4px solid rgba(255,255,255,.3);color:#fff;padding:0;cursor:pointer}
+.node.fertig .kreis{background:radial-gradient(circle at 35% 30%,#ffe98a,#f5b400);color:#5a3b00;border-color:#fff3c4}
+.node.jetzt .kreis{background:#fff;color:#1b2559;border-color:var(--gold);box-shadow:0 0 0 8px rgba(255,213,74,.25),0 0 30px rgba(255,213,74,.7);animation:puls 2s ease-in-out infinite}
+.node.zu .kreis{background:#0a3049;color:#8fb6c9;cursor:not-allowed}
+@keyframes puls{50%{box-shadow:0 0 0 14px rgba(255,213,74,.12),0 0 40px rgba(255,213,74,.9)}}
+.node b{font-size:1rem}
+.lh1{display:inline-block;margin:2px 0 4px;padding:1px 8px;border-radius:999px;background:#C62828;color:#fff;font-size:.75rem;font-weight:800}
+.sterne{display:flex;gap:3px}
+.sterne svg{width:28px;height:28px}
+.btn{font:inherit;cursor:pointer;border:0;background:var(--gruen);color:#fff;font-weight:800;font-size:1rem;border-radius:999px;padding:9px 22px;box-shadow:0 5px 0 var(--gruend);touch-action:manipulation}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--gruend)}
+.btn.hell{background:rgba(255,255,255,.14);box-shadow:0 5px 0 rgba(0,0,0,.35)}
+.btn.gold{background:var(--gold);color:#1b2559;box-shadow:0 5px 0 #b88a00}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.boss{background:linear-gradient(135deg,rgba(220,60,60,.22),rgba(255,213,74,.10));border:1.5px dashed rgba(255,120,120,.7)}
+.boss .badge{background:#7a1f2b}
+.boss.aktiv{border:2px solid #ff7a7a;box-shadow:0 0 40px rgba(255,90,90,.3)}
+.boss.aktiv .badge{background:#d23a3a;color:#fff}
+.bossrow{display:flex;align-items:center;gap:16px;margin-top:12px;flex-wrap:wrap}
+details{border:1.5px dashed var(--glasrand);border-radius:12px;padding:8px 14px;color:var(--leise)}
+summary{cursor:pointer}
+.lehrer{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+input[type=text]{font:inherit;border:2px solid var(--glasrand);background:rgba(0,0,0,.25);color:#fff;border-radius:10px;padding:8px 12px;width:12em;max-width:100%}
+.msg{font-size:.9rem}
+/* Spielfeld */
+.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.bar .titel{font-weight:700}
+.bar .titel small{display:block;font-weight:400;color:var(--leise);font-size:.85rem}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dot{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.35)}
+.dot.ok{background:#3fd08a;border-color:#3fd08a} .dot.err{background:#ff6b6b;border-color:#ff6b6b} .dot.now{border-color:var(--gold);box-shadow:0 0 10px var(--gold)}
+.card{position:relative;background:var(--karte);color:var(--tinte);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.frage{font-size:1.3rem;font-weight:700;margin:0}
+.fig{display:flex;justify-content:center}
+.fig svg{max-width:100%;height:auto}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.opts button{font:inherit;cursor:pointer;padding:14px 10px;font-size:1.1rem;font-weight:700;border:2.5px solid #1b2559;border-radius:14px;background:#fff;color:#1b2559;box-shadow:0 4px 0 #1b2559;touch-action:manipulation}
+.opts button:disabled{cursor:default}
+.opts button.richtig{background:var(--okbg);border-color:var(--ok);color:var(--ok);box-shadow:0 4px 0 var(--ok)}
+.opts button.falsch{background:var(--errbg);border-color:var(--err);color:var(--err);box-shadow:0 4px 0 var(--err)}
+.num{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:1.2rem}
+.num input{font:inherit;font-size:1.3rem;width:6em;text-align:center;border:2.5px solid #1b2559;border-radius:12px;padding:8px;color:#111;background:#fff}
+.fb{padding:12px 16px;font-weight:700;border-radius:12px}
+.fb.ok{background:var(--okbg);color:var(--ok)} .fb.err{background:var(--errbg);color:var(--err)}
+
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.ende{align-items:center;text-align:center}
+.ende .gross{display:flex;gap:10px}
+.ende .gross svg{width:64px;height:64px}
+.ende .frage{color:#1b2559}
+/* Sternflug */
+.flug{position:fixed;left:50%;top:45%;width:170px;height:170px;margin:-85px 0 0 -85px;z-index:50;pointer-events:none;filter:drop-shadow(0 0 25px rgba(255,213,74,.9))}
+.glitzer{position:fixed;z-index:49;width:10px;height:10px;border-radius:50%;background:#fff3b0;pointer-events:none;box-shadow:0 0 12px #ffd54a}
+.banner{background:linear-gradient(90deg,var(--gold),#ffe98a);color:#1b2559;font-weight:800;border-radius:14px;padding:10px 16px;text-align:center}
+.fuss{text-align:right;color:var(--leise);font-size:.82rem;font-style:italic;margin:6px 0 0}
+@media (max-width:640px){
+  .bahn{grid-template-columns:repeat(2,minmax(0,1fr))}.bahn .linie{display:none}
+  .lvkopf>div:first-child{flex-basis:100%}.fwahl{margin:0;align-items:flex-start}.lvkopf .zahl{justify-content:flex-start}.levels{padding-left:0}.levels:before{display:none}.lv .badge{position:static;width:44px;height:44px;font-size:1.1rem;margin-bottom:8px}
+  .kreis{width:72px;height:72px;font-size:1.3rem}
+  .lv.master .bahn{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 .12em;font-size:.95em}
+.fr span:first-child{border-bottom:2px solid currentColor;padding:0 .15em}
+.frage .fr{font-size:1em}
+.cG{color:#1565C0}.cW{color:#C2410C}.cP{color:#2e7d32}
+.num .einheit{font-weight:700}
+.opts button.gelb{background:#FFF3B0;border-color:#C99700;color:#7a5a00;box-shadow:0 4px 0 #C99700}
+.num input.gelb{background:#FFF3B0;border-color:#C99700}
+.fb.hinweis{background:#FFF3B0;color:#7a5a00}
+.fb > span{display:block;font-weight:400;color:var(--tinte);margin-top:4px}
+.fb span.fr{display:inline-flex;margin:0 .12em}.fb .fr span{display:block;margin:0}
+.form{display:flex;flex-direction:column;gap:16px;font-size:1.25rem}
+.glw,.glx{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.glb{display:inline-flex;flex-direction:column;align-items:center;gap:6px;font-weight:700}
+.glb .oben{border-bottom:3px solid #111;padding:0 6px 8px}
+.glb > span:last-child{min-height:52px;display:flex;align-items:center;gap:6px}
+.gleich{font-size:1.6rem;font-weight:700}
+.form input.fx{font:inherit;font-size:1.25rem;width:5em;text-align:center;border:2.5px solid #1b2559;border-radius:12px;padding:6px;color:#111;background:#fff}
+.form input.fx.satz{display:block;width:100%;box-sizing:border-box;text-align:left;margin-top:6px;font-weight:400}
+.form input.fx.gelb{background:#FFF3B0;border-color:#C99700}
+.form input.fx.gut{background:var(--okbg);border-color:var(--ok)}
+.form input.fx.schlecht{background:var(--errbg);border-color:var(--err)}
+.form .einheit,.satzlab{font-weight:700}
+.dot.gelb{background:#ffd54a;border-color:#ffd54a}
+.fehlz{font-weight:700;font-size:.95rem;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.3);border-radius:999px;padding:5px 14px}
+.lv.master,.lv.master.aktiv{background:#141014;border:2px solid #d4af37;box-shadow:0 0 40px rgba(212,175,55,.22)}
+.lv.master .badge{background:#d4af37;color:#2a1e00;border-color:#f5d77a}
+.master .tag{color:#d4af37;letter-spacing:.22em}
+.master h2,.master.zu h2{color:#f5d77a}
+.master .klein{color:#cbb98a}
+.master .zahl{color:#f5d77a}
+.master .bahn{grid-template-columns:repeat(5,minmax(0,1fr))}
+.master .bahn .linie{left:10%;right:10%;background:#4a3d2a}
+.master .bahn .linie i{background:#d4af37}
+.master .node.fertig .kreis{background:radial-gradient(circle at 35% 30%,#fff3c4,#d4af37);color:#2a1e00;border-color:#fff3c4}
+.master .node.jetzt .kreis{background:#fff;color:#141014;border-color:#d4af37;box-shadow:0 0 0 8px rgba(212,175,55,.25),0 0 30px rgba(212,175,55,.7)}
+.master .node.zu .kreis{background:#2a2228;color:#8a7a6a;border-color:#5a4a3a}
+.master .btn{background:#d4af37;color:#2a1e00;box-shadow:0 5px 0 #8a6d14}
+.mcred{display:flex;align-items:center;gap:4px;color:#f5d77a;font-weight:700}
+.mcred svg{width:32px;height:32px}
+.ende .mgross svg{width:90px;height:90px}
+.fehlz.zuviel{background:#ff6b6b;border-color:#ff6b6b;color:#fff}
+
+
+:root{--nacht1:#151b4a;--nacht2:#2b2160;--nacht3:#4a2450;--leise:#d9dcff}
+html{background:#0d1230}
+body{background:linear-gradient(180deg,#11163f 0%,#2b2463 45%,#6a2f62 78%,#c0603f 100%) fixed!important}
+.sub{background:rgba(16,20,60,.8);border-radius:16px;padding:12px 18px;color:#fff!important}h1,.schule{text-shadow:0 2px 8px #0009}.schule{color:#fff}.lv{background:rgba(18,22,66,.84)}.lv.aktiv{background:linear-gradient(135deg,rgba(74,52,120,.92),rgba(20,26,76,.93))}.lv .badge,.kreis{background:#3c4a9e}.node.zu .kreis{background:#262d63;color:#c9cff5}.lv.zu{opacity:.85}.lv.zu h2{color:#efe6d0}.zahl{color:#fdf6e3}.boss{background:rgba(84,20,28,.82)}
+.rom{font-family:Georgia,"Times New Roman",serif;letter-spacing:.05em}.wo{hyphens:auto;overflow-wrap:anywhere}.cO{color:#C2410C}
+#ein{width:min(12em,60vw)!important}h1,.schule,.bar .titel{text-shadow:0 0 6px #0d1230,0 2px 8px #000}
+.funkel{animation:lsch 3.4s ease-in-out infinite}
+.frage .stri,.fig .stri,.dtn .stri{height:1.6em}.form .dtt{font-size:1.05rem}.card .dtt{font-size:1.1rem}.fig>.dtw,.fig>.dtn{max-width:100%}.fb .stri{display:inline-block}.form .dtn{justify-content:flex-start}.fig>.stri{height:2.6em!important;width:auto!important}
+.stri{vertical-align:middle;overflow:visible;display:inline-block;max-width:none!important}.stri line{stroke:#111;stroke-width:2;stroke-linecap:round}
+.ta{display:inline-flex;align-items:center;gap:6px;height:2.1em;min-width:9.4em;border-bottom:2px solid #222;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;background:#EAF6FA;border-radius:8px 8px 0 0;padding:0 6px}
+.ta input,.dtw input{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;padding:0!important;border:0!important;pointer-events:none}
+.ta .stri{height:1.5em;width:7.9em}.ta .stri line{stroke:#1565C0}.ta .wen{font:700 1em Arial;width:1.9em;height:1.9em;border-radius:50%;border:1.5px solid #999;background:#fff;color:#444;cursor:pointer;padding:0;line-height:1;margin-left:auto}
+.dtw{position:relative;display:inline-block;max-width:100%}.dia{display:block;max-width:100%;height:auto;background:#fff}.gi{stroke:#b9c4c4;stroke-width:.5}.ax{fill:none;stroke:#000;stroke-width:1.3}
+.hit{fill:transparent;cursor:pointer;touch-action:none}.saeule{fill:#1565C0;fill-opacity:.78;pointer-events:none}
+.saeule.gu{fill:#2E7D32}.saeule.fa{fill:#C62828}.saeule.ge{fill:#E0A100}.ta.gu .stri line{stroke:#2E7D32}.ta.fa .stri line{stroke:#C62828}.ta.ge .stri line{stroke:#B07C00}.ta.fa{background:#FFEBEE}.ta.gu{background:#E8F5E9}.ta.ge{background:#FFF3B0}
+.dtt{border-collapse:collapse;color:#111;background:#fff}.dtt td,.dtt th{border:1.4px solid #000;padding:.2em .7em;text-align:center}.dtt th{background:#e6e6e6}
+.dtn{display:flex;gap:22px;flex-wrap:wrap;align-items:center;justify-content:center}.urli{background:#f4f6f6;border:1.4px solid #bbb;border-radius:8px;padding:.4em .8em;line-height:1.7;color:#111}
+.cV{color:#6A1B9A}.cO{color:#C2410C}.cGr{color:#555}.cB{color:#1565C0}
+.mform{font-size:1.2rem;font-weight:700;line-height:2.3}.mform .fx{font:inherit;font-weight:700;line-height:1.2;height:1.95em;border:2px solid #333;border-radius:8px;padding:0 .3em}.mform sup .fx{font-size:1.15rem;height:1.8em;vertical-align:.35em}
+.mhilf{font-size:.9rem;color:#444;margin-top:4px;font-weight:400}
+.nw{white-space:nowrap}.form .lese{background:#EAF6FA!important;border-style:dashed!important}.form .lese.gelb{background:#FFF3B0!important}
+.form .lese.gut{background:var(--okbg)!important}.form .lese.schlecht{background:var(--errbg)!important}
+.ka{display:inline-block;min-width:1.5em;text-align:center;border:2px dashed #555;border-radius:6px;background:#FFF8D6;line-height:1.35}
+.karten{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.karten button{position:relative;font:inherit;font-weight:700;font-size:1.2rem;min-width:92px;min-height:58px;padding:8px 16px;border:2.5px solid #1b2559;border-radius:12px;background:#fff;color:#111;cursor:pointer;touch-action:manipulation}
+.karten button.an{background:#E3F6F4;border-color:#0E9C94}.karten button.an:after{content:attr(data-n);position:absolute;top:-12px;right:-10px;width:26px;height:26px;border-radius:50%;background:#0A6F69;color:#fff;font-size:.95rem;display:grid;place-items:center}
+.reihe{min-height:2em;text-align:center;font-weight:700}
+.mtast{display:inline-flex;gap:8px;margin-left:14px;vertical-align:middle}.mtast button{font:700 22px Arial;width:52px;height:46px;border:2px solid #0A6F69;border-radius:10px;background:#E3F6F4;color:#000;cursor:pointer;touch-action:manipulation}
+.frage sup,.opts sup,.fb sup,.mform sup{font-size:.7em;line-height:0}.fb .fig{margin-top:8px}.ex .fig svg{background:#fff;border-radius:10px}
+.fb span.nw{display:inline;margin:0}.fb span.ka{display:inline-block;margin:0}
+.blase{animation:auf linear infinite}@keyframes auf{from{transform:translateY(0)}to{transform:translateY(-112vh)}}
+.boot{animation:treib 70s linear infinite}@keyframes treib{from{transform:translateX(-12vw)}to{transform:translateX(112vw)}}
+.qual{animation:schweb 9s ease-in-out infinite}@keyframes schweb{50%{transform:translateY(-26px)}}
+.licht{animation:lsch 11s ease-in-out infinite}@keyframes lsch{50%{opacity:.35}}
+.rkw{overflow-x:auto;padding:4px 2px}.rkt{width:max-content;align-self:flex-start;border-collapse:collapse;background:#fff}.rkt td{width:42px;height:42px;min-width:42px;border:1px solid #b9c9da;text-align:center;padding:0;font-weight:700;font-size:1.3rem;color:#111;line-height:1}.rkt tr.kl td{height:30px}.rkt td.us{border-bottom:3px solid #111}.rkt small{color:#C2410C;font-size:.72em}
+.rkt input{display:block;width:100%;height:100%;min-height:28px;border:0;border-radius:0;background:transparent;text-align:center;font:700 1.3rem var(--font);color:#1b2559;padding:0;box-sizing:border-box}.rkt .kl input{font-size:.95rem;color:#C2410C}.rkt .ze,.rkt .zr,.rkt .zk2{background:#FFF6CF}.rkt input.gelb,.rkt .zk2.gelb{background:#FFD98A!important}.rkt input.gut{background:var(--okbg)!important}.rkt input:focus{outline:3px solid #1b2559;outline-offset:-3px}.rkt .zk2{width:42px!important;height:40px!important;border:0!important;border-radius:0!important}
+.rkt .zk2.schlecht{background:var(--errbg)!important}.hid{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;padding:0!important;border:0!important;pointer-events:none}.fb .rkt{margin-top:8px;font-weight:700}.fb .rkt td{width:32px;height:32px;min-width:32px;font-size:1.05rem}.fb .rkt small{display:inline;margin:0}.fb .rkt b{display:inline}
+.drehr{animation:dre 60s linear infinite}.gond{animation:dreg 60s linear infinite}@keyframes dreg{to{transform:rotate(-360deg)}}.funk1{animation:lsch 2.6s ease-in-out infinite}.funk2{animation:lsch 2.6s ease-in-out -1.3s infinite}.form .dtn svg,.fig .dtn svg{max-width:46%}.mtast{flex-wrap:wrap;margin:12px 0 0}.band{animation:lauf 26s linear infinite}@keyframes lauf{from{transform:translateX(-120px)}to{transform:translateX(0)}}.dampf{animation:dmp 6s ease-out infinite}@keyframes dmp{0%{transform:translateY(0) scale(.5);opacity:0}25%{opacity:.5}100%{transform:translateY(-190px) scale(2.1);opacity:0}}.rad{animation:dre 14s linear infinite;transform-box:fill-box;transform-origin:center}@keyframes dre{to{transform:rotate(360deg)}}
+/* Szene Das Kaufhaus bei Nacht */
+:root{--font:Arial,"Liberation Sans",Helvetica,sans-serif}
+html{background:#0b1f24!important}body{background:linear-gradient(180deg,#0b1f24 0%,#12404a 45%,#1c6468 80%,#3c7f72 100%) fixed!important}
+.lv{background:rgba(9,34,40,.92)}.lv.aktiv{background:linear-gradient(135deg,rgba(12,110,112,.96),rgba(9,44,54,.96))}.lv .badge,.kreis{background:#C2410C}.node.zu .kreis{background:#29474d;color:#cfe6e4}.sub{background:rgba(8,28,33,.9)}.boss{background:rgba(110,30,44,.9)}
+h1,.schule,.bar .titel{text-shadow:0 0 6px #120a20,0 2px 8px #000}
+.frage{text-wrap:pretty}sub{font-size:.7em;line-height:0}.cT{color:#00796B}.cGn{color:#2E7D32}
+.lz{display:inline-block;width:1em;height:1.15em;border:2px solid #C2410C;border-radius:4px;background:#FFF3E0;vertical-align:-.2em;margin:0 .12em}.karten.zehn{display:grid;grid-template-columns:repeat(5,minmax(0,86px))}.karten.zehn button{min-width:0!important;padding:8px 4px}
+.karten.wm button{min-width:86px;min-height:54px}.karten.wm button.an{background:#FFE8D6;border-color:#C2410C}.karten.wm button.an:after{background:#C2410C}.fb b.cB,.fb b.cO,.fb b.cGn,.fb b.cV,.fb b.cT{display:inline}
+.pendel{animation:pen 5s ease-in-out infinite alternate;transform-origin:0 0}@keyframes pen{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.blub{animation:blb 3.2s ease-in infinite}@keyframes blb{0%{transform:translateY(22px) scale(.3);opacity:0}40%{opacity:.8}100%{transform:translateY(-44px) scale(1.1);opacity:0}}
+@media(prefers-reduced-motion:reduce){.pendel,.blub,.dampf,.funk1,.funk2{animation:none}}
+</style>
+<style>.rund{display:inline-block;border:2px solid #C62828;border-radius:50%;padding:0 .35em;line-height:1.35;font-weight:700}.fb span.rund{display:inline-block;margin:0}.zo{color:#C2410C}.nb{color:#1565C0}.fr span:first-child{border-bottom-color:#111}.fb .fr span:first-child{border-bottom:2px solid currentColor}.ein2{gap:0;font-size:1em!important;vertical-align:middle}.ein2>span{padding:4px 6px!important}.ein2>span:first-child{border-bottom:3px solid #111}.mform .ein2 .fx{line-height:1.2;height:1.75em;text-align:center}.mform:has(.ein2){line-height:3.6}
+.fgit{display:grid;justify-content:center;margin:6px auto 10px;border:2px solid #111;width:fit-content}.fgit button{height:44px;border:1px solid #333;background:#fff;padding:0;cursor:pointer;touch-action:manipulation}.fgit button.an{background:#F6B26B}@media(max-width:520px){.fgit button{height:36px}}
+.karten button .fr{font-size:1em}.opts button .fr{font-size:1.02em;margin:.1em .15em}.karten.wm button.an{background:#FFE0C2;border-color:#C2410C}.karten.wm button.an:after{background:#C2410C}.frage{line-height:1.9!important}.fb .ex{line-height:1.95}.fb{line-height:1.8}
+.noten{animation:schw 7s ease-in-out infinite alternate}@keyframes schw{from{transform:translate(-14px,16px) rotate(-6deg);opacity:.35}to{transform:translate(16px,-26px) rotate(7deg);opacity:.9}}.pendel{animation:pen 8s ease-in-out infinite alternate}@media(prefers-reduced-motion:reduce){.noten,.pendel{animation:none}}</style><style>.ew{position:relative;display:inline-block;line-height:1;margin:0 .35em}.ew small{position:absolute;left:50%;bottom:1.15em;transform:translateX(-50%);line-height:1;font-size:.72em;color:#2E7D32;font-weight:bold;white-space:nowrap}.kr{display:inline-block;border:2.5px solid #C62828;border-radius:50%;padding:0 .3em;line-height:1.35}.kla{font-size:1.9em;font-weight:normal;vertical-align:-.16em;line-height:.7}.fb .kr{line-height:1.3}</style><style>html{background:#160a24!important}body{background:linear-gradient(180deg,#160a24 0%,#38143a 45%,#6b2342 80%,#96474a 100%) fixed!important}.lv{background:rgba(40,12,34,.93)}.lv.aktiv{background:linear-gradient(135deg,rgba(142,33,92,.97),rgba(54,16,48,.97))}.lv .badge,.kreis{background:#0E7C86}.node.zu .kreis{background:#4b2a45;color:#ead5e4}.sub{background:rgba(32,10,30,.92)}.boss{background:rgba(120,26,40,.92)}
+.km{position:absolute;right:-.18em;bottom:-.16em;font-style:normal;color:#8E24AA;font-size:1.35em;line-height:1;z-index:2;pointer-events:none}.rkt td{position:relative}.ovl{text-decoration:overline;text-decoration-thickness:.08em}.opts .rkt{margin:0 auto;pointer-events:none}.opts .rkt td{width:30px;height:30px;min-width:30px;font-size:1.05rem}.fb .rkw,.fb .rkt{margin-top:6px}.fb .km{display:inline}.fb .rkt td b{display:inline}.fb .rkt span.cB{display:inline;font-weight:700}.fb .rkt small{font-size:.75em}.fb .ovl{display:inline}.fb .cB{color:#1565C0}
+.fl{animation:fallen linear infinite}@keyframes fallen{from{transform:translate(0,-20px)}50%{transform:translate(18px,50vh)}to{transform:translate(-8px,104vh)}}.funk3{animation:lsch 5s ease-in-out infinite}@media(prefers-reduced-motion:reduce){.fl,.funk3{animation:none}}</style></head><body>
+<svg id="himmel" aria-hidden="true"></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2a8"/><stop offset=".45" stop-color="#ffd23f"/><stop offset="1" stop-color="#f29a00"/></linearGradient>
+<radialGradient id="mg" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#FFF3B0"/><stop offset=".45" stop-color="#FFC83D"/><stop offset="1" stop-color="#C77B0A"/></radialGradient><radialGradient id="mw" cx=".5" cy=".35" r=".75"><stop offset="0" stop-color="#2FC1D6"/><stop offset="1" stop-color="#05466B"/></radialGradient>
+<linearGradient id="mg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE68A"/><stop offset=".5" stop-color="#F5B72E"/><stop offset="1" stop-color="#D98A12"/></linearGradient><radialGradient id="mg2" cx=".4" cy=".35"><stop offset="0" stop-color="#FFF3BF"/><stop offset="1" stop-color="#F7C94B"/></radialGradient><symbol id="credit" viewBox="6 6 288 298"><defs><radialGradient id="ga" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#FFF3B8"/><stop offset=".5" stop-color="#FFCB3D"/><stop offset="1" stop-color="#D98E00"/></radialGradient><linearGradient id="ra" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE48A"/><stop offset="1" stop-color="#B97400"/></linearGradient></defs>
+<circle cx="150" cy="157" r="138" fill="#7A4B00" opacity=".45"/><circle cx="150" cy="150" r="138" fill="url(#ra)" stroke="#5B3700" stroke-width="6"/><circle cx="150" cy="24" r="4.6" fill="#FFE9A3" stroke="#8A5A00" stroke-width="1.4" transform="rotate(0 150 150)"/><circle cx="150" cy="24" r="4.6" fill="#FFE9A3" stroke="#8A5A00" stroke-width="1.4" transform="rotate(15 150 150)"/><circle cx="150" cy="24" r="4.6" fill="#FFE9A3" stroke="#8A5A00" stroke-width="1.4" transform="rotate(30 150 150)"/><circle cx="150" cy="24" r="4.6" fill="#FFE9A3" stroke="#8A5A00" stroke-width="1.4" transform="rotate(45 150 150)"/><circle cx="150" cy="24" r="4.6" fill="#FFE9A3" stroke="#8A5A00" stroke-width="1.4" transform="rotate(60 150 150)"/><circle cx="150" cy="24" r="4.6" fill="#FFE9A3" stroke="#8A5A00" stroke-width="1.4" transform="rotate(75 150 150)"/><circle cx="150" cy="24" r="4.6" fill="#FFE9A3" stroke="#8A5A00" stroke-width="1.4" transform="rotate(90 150 150)"/><circle cx="150" cy="24" r="4.6" fill="#FFE9A3" stroke="#8A5A00" stroke-width="1.4" transform="rotate(105 150 150)"/><circle cx="150" cy="24" r="4.6" fill="#FFE9A3" stroke="#8A5A00" stroke-width="1.4" transform="rotate(120 150 150)"/><circle cx="150" cy="24" r="4.6" fill="#FFE9A3" stroke="#8A5A00" stroke-width="1.4" transform="rotate(135 150 150)"/><circle cx="150" cy="24" r="4.6" fill="#FFE9A3" stroke="#8A5A00" stroke-width="1.4" transform="rotate(150 150 150)"/><circle cx="150" cy="24" r="4.6" fill="#FFE9A3" stroke="#8A5A00" stroke-width="1.4" transform="rotate(165 150 150)"/><circle cx="150" cy="24" r="4.6" fill="#FFE9A3" stroke="#8A5A00" stroke-width="1.4" transform="rotate(180 150 150)"/><circle cx="150" cy="24" r="4.6" fill="#FFE9A3" stroke="#8A5A00" stroke-width="1.4" transform="rotate(195 150 150)"/><circle cx="150" cy="24" r="4.6" fill="#FFE9A3" stroke="#8A5A00" stroke-width="1.4" transform="rotate(210 150 150)"/><circle cx="150" cy="24" r="4.6" fill="#FFE9A3" stroke="#8A5A00" stroke-width="1.4" transform="rotate(225 150 150)"/><circle cx="150" cy="24" r="4.6" fill="#FFE9A3" stroke="#8A5A00" stroke-width="1.4" transform="rotate(240 150 150)"/><circle cx="150" cy="24" r="4.6" fill="#FFE9A3" stroke="#8A5A00" stroke-width="1.4" transform="rotate(255 150 150)"/><circle cx="150" cy="24" r="4.6" fill="#FFE9A3" stroke="#8A5A00" stroke-width="1.4" transform="rotate(270 150 150)"/><circle cx="150" cy="24" r="4.6" fill="#FFE9A3" stroke="#8A5A00" stroke-width="1.4" transform="rotate(285 150 150)"/><circle cx="150" cy="24" r="4.6" fill="#FFE9A3" stroke="#8A5A00" stroke-width="1.4" transform="rotate(300 150 150)"/><circle cx="150" cy="24" r="4.6" fill="#FFE9A3" stroke="#8A5A00" stroke-width="1.4" transform="rotate(315 150 150)"/><circle cx="150" cy="24" r="4.6" fill="#FFE9A3" stroke="#8A5A00" stroke-width="1.4" transform="rotate(330 150 150)"/><circle cx="150" cy="24" r="4.6" fill="#FFE9A3" stroke="#8A5A00" stroke-width="1.4" transform="rotate(345 150 150)"/><circle cx="150" cy="150" r="112" fill="url(#ga)" stroke="#8A5A00" stroke-width="5"/><path d="M122 112 V92 A28 28 0 0 1 178 92 V112" fill="none" stroke="#4A2A00" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M92 108 H208 L218 222 Q150 236 82 222 Z" fill="#14B8C0" stroke="#4A2A00" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M208 108 L218 222 L196 226 L188 108 Z" fill="#0E8E95" stroke="#4A2A00" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path d="M122 122 V98 A28 28 0 0 1 176 98" fill="none" stroke="#4A2A00" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="122" cy="124" r="5" fill="#4A2A00"/><circle cx="174" cy="124" r="5" fill="#4A2A00"/>
+<path d="M137 150 l12 8 l12 -8 l22 0 l-8 26 q-10 20 -26 24 q-16 -4 -26 -24 l-8 -26 z" transform="translate(-10 4)" fill="#F58A2C" stroke="#4A2A00" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M121 180 q9 18 18 24 q9 -6 18 -24 q-12 -4 -18 8 q-6 -12 -18 -8z" fill="#fff"/><circle cx="128" cy="176" r="3.4" fill="#4A2A00"/><circle cx="150" cy="176" r="3.4" fill="#4A2A00"/><circle cx="139" cy="203" r="4" fill="#4A2A00"/><path d="M62 104 A100 100 0 0 1 122 56" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".75"/></symbol>
+  <symbol id="st" viewBox="0 0 24 24"><path d="M12 2.6l2.75 5.9 6.45.75-4.8 4.4 1.3 6.35L12 16.8 6.3 20l1.3-6.35-4.8-4.4 6.45-.75z" stroke-linejoin="round"/></symbol>
+</defs></svg>
+<div class="wrap">
+  <div class="top">
+    <div><a class="zurueck" href="https://frauklugmann.github.io/trainer/klasse6/">← Trainer-Übersicht</a><div class="schule">EMIL-PETRI-SCHULE ARNSTADT – MATHEMATIK KLASSE 6</div><h1>Trainer <span>Dezimalzahlen und Prozentangaben</span></h1></div>
+    <div class="zaehlwerk"><div class="zaehler" id="zaehler" aria-label="Gesammelte Sterne"><svg><use href="#st" fill="url(#gold)" stroke="#b86e00" stroke-width="1.2"/></svg><span id="zahl">0</span></div>
+    <div class="zaehler" id="muenzer" aria-label="Credits"><svg viewBox="0 0 300 300"><use href="#credit"/></svg><span id="mzahl">0</span></div></div>
+  </div>
+  <main id="app"></main>
+  <p class="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p>
+</div>
+
+<script>
+(function(){
+/* ================= Daten ================= */
+const KEY="trainer-k6-dezimalzahlen-v1", CODE_H=1428710757, RUNDE=10, FEHLER_ERLAUBT=2;
+/* Fehlerwahl der Schüler: pro Level 0, 1 oder 2 (S.fehler, Schlüssel = Levelnummer, "m" = Endgegner); ohne Wahl gilt 2. Master-Level: eigene Regel */
+const fehlerWahl=k=>{const w=S.fehler[k];return w===0||w===1||w===2?w:FEHLER_ERLAUBT;};
+const erlaubt=()=>{const w=fehlerWahl(R.id[0]);return R.n<=5?Math.min(1,w):w;}; /* kurze Runden (5 Aufgaben): höchstens 1 Fehler */
+const kurzTextAlt=sp=>{const k=(sp||[]).filter(s=>s.runde&&s.runde<=5);return !k.length?"":k.every(s=>s.name==="Sachaufgaben")?"bei Sachaufgaben nur 1":"bei "+k.map(s=>s.nr).join(", ").replace(/, ([^,]*)$/," und $1")+" nur 1";};
+const kurzText=sp=>{const k=(sp||[]).filter(s=>s.runde&&s.runde<=5);if(k.length>3)return "hier höchstens 1";return k.length?"bei "+k.map(s=>s.nr).join(" und ")+" nur 1":"";};
+const wahlFeld=(k,sp)=>{const kt=kurzText(sp);return `<div class="fwahl" data-fw="${k}"><div class="fwz"><span>Erlaubte Fehler:</span><span class="fwk" role="group" aria-label="Erlaubte Fehler wählen">${[0,1,2].map(i=>`<button type="button" data-f="${i}" aria-pressed="${fehlerWahl(k)===i}">${i}</button>`).join("")}</span></div>${kt?`<small${fehlerWahl(k)===2?"":' class="weg"'}>${kt}</small>`:""}</div>`;};
+const codeHash=t=>{let h=5381;for(const c of t)h=(h*33^c.charCodeAt(0))>>>0;return h;};
+const LEVELS=[{nr:1,name:"Dezimalzahlen verstehen",spiele:[{id:"1a",nr:"1-1",name:"Lesen und schreiben",gen:g1a},{id:"1b",nr:"1-2",name:"Zahlenstrahl",gen:g1b},{id:"1c",nr:"1-3",name:"Vergleichen und ordnen",gen:g1c},{id:"1d",nr:"1-4",name:"Runden",gen:g1d}]},
+{nr:2,name:"Addieren und subtrahieren",spiele:[{id:"2a",nr:"2-1",name:"Im Kopf plus und minus",gen:g2a},{id:"2b",nr:"2-2",name:"Schriftlich addieren",gen:g2b},{id:"2c",nr:"2-3",name:"Schriftlich subtrahieren",gen:g2c},{id:"2d",nr:"2-4",name:"Geschickt und Überschlag",gen:g2d}]},
+{nr:3,name:"Multiplizieren",spiele:[{id:"3a",nr:"3-1",name:"Mit 10, 100 und 1.000",gen:g3a},{id:"3b",nr:"3-2",name:"Im Kopf multiplizieren",gen:g3b},{id:"3c",nr:"3-3",name:"Schriftlich multiplizieren",gen:g3c},{id:"3d",nr:"3-4",name:"Wo sitzt das Komma?",gen:g3d}]},
+{nr:4,name:"Dividieren",spiele:[{id:"4a",nr:"4-1",name:"Durch eine natürliche Zahl",gen:g4a},{id:"4b",nr:"4-2",name:"Weiterrechnen statt Rest",gen:g4b},{id:"4c",nr:"4-3",name:"Durch eine Dezimalzahl",gen:g4c},{id:"4d",nr:"4-4",name:"Preise vergleichen",gen:g4d,runde:5}]},
+{nr:5,name:"Bruch, Dezimalzahl, Prozent",spiele:[{id:"5a",nr:"5-1",name:"Bruch und Dezimalzahl",gen:g5a},{id:"5b",nr:"5-2",name:"Endlich oder periodisch",gen:g5b},{id:"5c",nr:"5-3",name:"Prozent",gen:g5c},{id:"5d",nr:"5-4",name:"Alles vergleichen",gen:g5d}]},
+{nr:6,name:"Alles zusammen",spiele:[{id:"6a",nr:"6-1",name:"Vorrangregeln",gen:g6a},{id:"6b",nr:"6-2",name:"Bruch trifft Dezimalzahl",gen:g6b},{id:"6c",nr:"6-3",name:"Sachaufgaben",gen:g6c,runde:5},{id:"6d",nr:"6-4",name:"Fehlersuche",gen:g6d}]}];
+const ALLE_LEVEL_DA=true; /* auf true setzen, wenn alle Level gebaut sind */
+const ALLE=LEVELS.flatMap(l=>l.spiele||[]);
+const BONUS_PRO_MUENZE=5, HTML=true, STD_EINHEIT="";
+let S={stars:{},bonus:{},fehler:{},topf:0,muenzen:0,mcredit:{},lehrer:false};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r));}catch(e){}
+S.fehler=S.fehler||{};S.bonus=S.bonus||{};S.mcredit=S.mcredit||{};S.topf=S.topf||0;S.muenzen=S.muenzen||0;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+const stars=id=>S.stars[id]||0;
+function offen(sp){if(S.lehrer)return true;const i=ALLE.findIndex(t=>t.id===sp.id);return ALLE.slice(0,i).filter(t=>!t.nurLH1&&!t.lh).every(t=>stars(t.id)>=1);} /* offen erst, wenn ALLE Spiele davor einen Stern haben */
+const bossOffen=()=>ALLE_LEVEL_DA&&(S.lehrer||ALLE.filter(t=>!t.nurLH1&&!t.lh).every(t=>stars(t.id)>=1));
+const summe=()=>Object.values(S.stars).reduce((a,b)=>a+b,0);
+
+/* ================= Hilfen ================= */
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const rund=x=>Math.round(x*1e6)/1e6;
+const dez=x=>Z(x);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const fr=(z,n)=>`<span class="fr"><span>${z}</span><span>${n}</span></span>`;
+const G_=t=>`<b class="cG">${t}</b>`, W_=t=>`<b class="cW">${t}</b>`, P_=t=>`<b class="cP">${t}</b>`;
+function mc(q,svg,correct,wrongs,ex){const w=[...new Set(wrongs.filter(x=>x!==correct&&x!=null))].slice(0,3);const opts=shuffle([correct,...w]);return{q,svg,opts,ans:opts.indexOf(correct),ex};}
+const num=(q,n,unit,ex,svg)=>({q,svg,num:rund(n),unit,ex,loes:unit==="€"&&n%1?eu(Math.round(n*100)):undefined});
+function feld(n){let s='<svg viewBox="0 0 204 204" style="max-width:220px">';for(let k=0;k<100;k++){const r=Math.floor(k/10),c=k%10;
+  s+=`<rect x="${2+c*20}" y="${2+r*20}" width="20" height="20" fill="${k<n?"#7fb89a":"#fff"}" stroke="#555" stroke-width="1"/>`;}return s+'<rect x="2" y="2" width="200" height="200" fill="none" stroke="#000" stroke-width="2.5"/></svg>';}
+
+/* ================= Aufgaben ================= */
+/* Sterne-Regel (Marion, 08.12.2026): Runde 1 (0★ vorher) = ★-Aufgaben (AE I), Runde 2 = ★★ (AE II), Runde 3 = ★★★ (AE III).
+   In jeder Runde kommen alle Aufgabentypen des Spiels vor (reihum), nur die Schwierigkeit steigt. Kein Taschenrechner im ganzen Stoffgebiet. */
+const zahl=s=>{let t=String(s).replace(/[\s\u00a0\u202f]/g,"").replace(/[−–]/g,"-");if(/^[+-]?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t))t=t.replace(/\./g,"");t=t.replace(",",".");
+  const b=t.match(/^([+-]?\d+(?:\.\d+)?)[\/:]([+-]?\d+(?:\.\d+)?)$/);if(b)return parseFloat(b[1])/parseFloat(b[2]);return /^[+-]?(\d+\.?\d*|\.\d+)(°C|°|m|€|km)?$/i.test(t)?parseFloat(t):NaN;};
+let TYP_START=0;
+function typ(i,k){if(i==null)return rnd(0,k-1);if(i===0)TYP_START=rnd(0,k-1);return (i+TYP_START)%k;}
+const tsd=t=>{const [a,b]=t.split(",");return a.replace(/\B(?=(\d{3})+(?!\d))/g,".")+(b!=null?","+b:"");};
+const lang=x=>{x=Math.abs(x);let t=x.toFixed(12).replace(/0+$/,"").replace(/\.$/,"");return tsd(t.replace(".",","));};
+const Z=n=>(n<0?"−":"")+lang(n);
+const ZK=n=>n<0?"("+Z(n)+")":Z(n);
+const nw=t=>`<span class="nw">${t}</span>`;
+const neg=t=>`<b class="cB">${t}</b>`, pos=t=>`<b class="cO">${t}</b>`, erg=t=>`<b class="cP">${t}</b>`;
+const F=n=>n<0?neg(Z(n)):pos(Z(n));                 /* Zahl in Themenfarbe */
+const FK=n=>n<0?neg("("+Z(n)+")"):pos(Z(n));
+const nn=(a,b)=>{let v;do v=rnd(a,b);while(!v);return v;};
+const vz2=()=>pick([1,-1]);
+const plus=n=>(n<0?" − ":" + ")+lang(n);              /* Term anhängen: + 5 bzw. − 5 */
+const ggT=(a,b)=>b?ggT(b,a%b):Math.abs(a);
+const BR=(z,n)=>nw((z*n<0?"−":"")+fr(Math.abs(z),Math.abs(n)));
+const BK=(z,n)=>z*n<0?nw("("+BR(z,n)+")"):BR(z,n);
+const geld=x=>(x<0?"−":"")+(Number.isInteger(rund(x))?lang(x):tsd(Math.abs(x).toFixed(2).replace(".",",")))+" €";
+const hz=(b,e)=>nw(`${b}<sup>${String(e).replace("-","−")}</sup>`);
+/* Eingabe mit mehreren Zahlenfeldern: teile = Text und {s:Lösung,w:Breite} */
+function mehr(q,teile,loes,ex,svg,o){const S_=teile.filter(t=>typeof t==="object");o=o||{};
+  return Object.assign({q,svg,form:`<span class="mform">${teile.map(t=>typeof t==="object"?`<input class="fx zf" style="width:${t.w||4.2}em" autocomplete="off" inputmode="${t.text?"text":"decimal"}" aria-label="Zahl">`:t).join("")}</span>`,
+   sol:S_.map(t=>Z(t.s)),check:v=>v.map((x,i)=>Math.abs(zahl(x)-S_[i].s)<1e-9),loes,ex,kat:loes},o);}
+/* Bruch als Antwort: Zähler und Nenner, jede gleichwertige Schreibweise zählt */
+function bruchA(q,z,n,ex,svg){const g=ggT(z,n)||1;z/=g;n/=g;if(n<0){z=-z;n=-n;}const lo=n===1?Z(z):BR(z,n);
+  return {q,svg,form:`<span class="mform" style="display:inline-flex;align-items:center;gap:8px"><input class="fx zf" style="width:5em" autocomplete="off" inputmode="text" aria-label="Ergebnis"></span><div class="mhilf">Bruch mit Schrägstrich eintippen, z. B. ${pick(["−3/4","−2/5"])} für ${BR(-3,4)} bzw. ${BR(-2,5)}. Eine ganze Zahl oder eine passende Kommazahl zählt auch.</div>`,
+   sol:[n===1?Z(z):Z(z)+"/"+n],check:v=>[Math.abs(zahl(v[0])-z/n)<1e-9],loes:lo,ex,kat:lo};}
+/* ---------- Zahlengerade ---------- */
+/* o: a,b (Rand), st (Strichabstand), lb (Beschriftung alle …), lab (eigene Liste), pts [[x,"A",farbe]], pf [[von,nach,farbe,text]] */
+function zg(o){const W=640,L=30,k=(W-60)/(o.b-o.a),X=x=>L+(x-o.a)*k,y=o.pf?92:58,H=y+34;let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" class="${o.cls||""}" data-a="${o.a}" data-k="${k}" data-st="${o.st}" data-y="${y}"><path d="M12 ${y}H${W-14}" stroke="#000" stroke-width="2.4"/><path d="M${W-14} ${y-6}l11 6-11 6z"/>`;
+  const n=Math.round((o.b-o.a)/o.st);for(let i=0;i<=n;i++){const x=rund(o.a+i*o.st),gr=o.lab?o.lab.includes(x):Math.abs(x/o.lb-Math.round(x/o.lb))<1e-6;
+    s+=`<path d="M${X(x).toFixed(1)} ${y-(gr?9:5)}v${gr?18:10}" stroke="#000" stroke-width="${gr?2:1.2}"/>`;if(gr)s+=`<text x="${X(x).toFixed(1)}" y="${y+27}" font-size="16" text-anchor="middle" fill="${"#000"}" font-weight="bold" font-family="Arial">${Z(x)}</text>`;}
+  (o.pts||[]).forEach(p=>{s+=`<circle cx="${X(p[0]).toFixed(1)}" cy="${y}" r="6.5" fill="${p[2]||"#6A1B9A"}"/><text x="${X(p[0]).toFixed(1)}" y="${y-14}" font-size="18" font-weight="bold" text-anchor="middle" fill="${p[2]||"#6A1B9A"}" font-family="Arial">${p[1]}</text>`;});
+  (o.pf||[]).forEach((p,i)=>{const x1=X(p[0]),x2=X(p[1]),yy=y-20-i*26,d=x2>x1?1:-1,c=p[2]||(d>0?"#C2410C":"#1565C0");s+=`<path d="M${x1.toFixed(1)} ${yy}H${(x2-d*8).toFixed(1)}" stroke="${c}" stroke-width="4"/><path d="M${x2.toFixed(1)} ${yy}l${-d*12} -7v14z" fill="${c}"/><circle cx="${x1.toFixed(1)}" cy="${yy}" r="4" fill="${c}"/><path d="M${x2.toFixed(1)} ${yy}V${y}" stroke="${c}" stroke-width="1.4" stroke-dasharray="4 4"/>`+(p[3]?`<text x="${((x1+x2)/2).toFixed(1)}" y="${yy-7}" font-size="15" font-weight="bold" text-anchor="middle" fill="${c}" font-family="Arial">${p[3]}</text>`:"");});
+  return s+"</svg>";}
+/* ---------- Koordinatensystem: 2 Kästchen = 1 LE ---------- */
+function ks(o){o=o||{};const u=15,E=5,W=(4*E+3)*u,m=W/2,X=x=>m+x*2*u,Y=y=>m-y*2*u;let s=`<svg viewBox="0 0 ${W} ${W}" width="${W}" class="${o.tap?"ktap":""}" data-m="${m}" data-u="${2*u}" data-r="${o.st||1}" ${o.tap?'style="cursor:pointer;touch-action:manipulation"':""}><g stroke="#c9d8e6" stroke-width="1">`;
+  for(let i=-2*E-1;i<=2*E+1;i++)s+=`<path d="M${m+i*u} ${u*.5}V${W-u*.5}M${u*.5} ${m+i*u}H${W-u*.5}"/>`;
+  s+=`</g><path d="M4 ${m}H${W-8}M${m} ${W-4}V8" stroke="#000" stroke-width="2"/><path d="M${W-10} ${m-5}l9 5-9 5zM${m-5} 10l5-9 5 9z"/><text x="${W-9}" y="${m-9}" font-size="15" font-style="italic" font-family="Arial">x</text><text x="${m+9}" y="14" font-size="15" font-style="italic" font-family="Arial">y</text>`;
+  if(o.poly)s+=`<polygon points="${o.poly.map(p=>X(p[0])+","+Y(p[1])).join(" ")}" fill="rgba(46,125,50,.14)" stroke="#2E7D32" stroke-width="2.4"/>`;
+  if(o.weg)s+=`<polyline points="${o.weg.map(p=>X(p[0])+","+Y(p[1])).join(" ")}" fill="none" stroke="#2E7D32" stroke-width="2.4"/>`;
+  for(let i=-E;i<=E;i++)if(i)s+=`<path d="M${X(i)} ${m-4}v8M${m-4} ${Y(i)}h8" stroke="#000" stroke-width="1.5"/><text x="${X(i)-(i<0?3:0)}" y="${m+17}" font-size="12" stroke="#fff" stroke-width="3" paint-order="stroke" text-anchor="middle" font-family="Arial">${Z(i)}</text><text x="${m-7}" y="${Y(i)+4}" font-size="12" stroke="#fff" stroke-width="3" paint-order="stroke" text-anchor="end" font-family="Arial">${Z(i)}</text>`;
+  /* Buchstaben so setzen, dass sie weder Zahlen, Achsen, Linien noch andere Punkte berühren */
+  const st=[],seg=L=>L.slice(1).forEach((q,k)=>{for(let t=0;t<=1;t+=.04)st.push([X(L[k][0]+(q[0]-L[k][0])*t),Y(L[k][1]+(q[1]-L[k][1])*t),2]);});if(o.poly)seg([...o.poly,o.poly[0]]);if(o.weg)seg(o.weg);
+  for(let i=-E;i<=E;i++)if(i){st.push([X(i)-3,m+13,7],[X(i)+4,m+13,7],[m-11,Y(i),7],[m-17,Y(i),7]);}for(let t=0;t<=W;t+=6)st.push([t,m,2],[m,t,2]);st.push([W-9,m-13,8],[m+13,9,8]);(o.pts||[]).forEach(p=>st.push([X(p[0]),Y(p[1]),6]));
+  (o.pts||[]).forEach(p=>{const c=p[3]||"#6A1B9A",x=X(p[0]),y=Y(p[1]);let b=null;for(const r of [15,19,24])for(const [dx,dy] of [[1,-1],[-1,-1],[1,1],[-1,1],[0,-1.1],[1.1,0],[-1.1,0],[0,1.1]]){const lx=x+dx*r*.85,ly=y+dy*r*.85;let s=r*.02;if(lx<9||ly<9||lx>W-9||ly>W-9)s+=50;for(const q of st){const ax=Math.abs(q[0]-lx)-q[2]-7,ay=Math.abs(q[1]-ly)-q[2]-7;if(ax<0&&ay<0)s+=q[2]>2?4:1;}if(!b||s<b[0]-1e-9)b=[s,lx,ly];}
+    st.push([b[1],b[2],8]);s+=`<path d="M${x-5} ${y-5}l10 10m0-10l-10 10" stroke="${c}" stroke-width="3"/><text x="${b[1].toFixed(1)}" y="${(b[2]+6).toFixed(1)}" text-anchor="middle" font-size="17" font-weight="bold" fill="${c}" stroke="#fff" stroke-width="3" paint-order="stroke" font-family="Arial">${p[2]}</text>`;});
+  return s+`<g class="mk"></g></svg>`;}
+const PT=(x,y,n)=>nw(`${n||""}(${Z(x)} | ${Z(y)})`);
+/* Punkt im Koordinatensystem antippen */
+function tippP(q,x,y,ex,o,name){o=o||{};name=name||"P";return{q,tp:[x,y],form:`<div class="fig">${ks(Object.assign({tap:true},o))}</div><span class="mform">Dein Punkt: <input class="fx lese" style="width:9em" readonly tabindex="-1" placeholder="antippen" aria-label="Dein Punkt"></span>`,
+  check:v=>[v[0].replace(/\s/g,"")===`(${Z(x)}|${Z(y)})`],loes:PT(x,y,name),ex,kat:Z(x)+"|"+Z(y),nach:()=>{const g=app.querySelector("svg.ktap"),f=app.querySelector(".lese"),m=+g.dataset.m,u=+g.dataset.u,r=+g.dataset.r,V=m*2;
+   g.addEventListener("click",e=>{if(f.disabled)return;const b=g.getBoundingClientRect(),k=V/b.width,R=t=>{const v=Math.max(-5,Math.min(5,Math.round(t/r)*r));return v===0?0:v;};const px=R(((e.clientX-b.left)*k-m)/u),py=R((m-(e.clientY-b.top)*k)/u);
+    f.value=`(${Z(px)} | ${Z(py)})`;f.classList.remove("gelb");const X=m+px*u,Y=m-py*u;g.querySelector(".mk").innerHTML=`<circle cx="${X}" cy="${Y}" r="10" fill="none" stroke="#C62828" stroke-width="3"/><path d="M${X-5} ${Y-5}l10 10m0-10l-10 10" stroke="#C62828" stroke-width="3"/>`;});}};}
+/* Zahl auf der Zahlengeraden antippen */
+function tippZ(q,x,o,ex){return{q,tz:x,form:`<div class="fig">${zg(Object.assign({cls:"ztap"},o))}</div><span class="mform">Deine Stelle: <input class="fx lese" style="width:7em" readonly tabindex="-1" placeholder="antippen" aria-label="Deine Stelle"></span>`,
+  check:()=>{const g=app.querySelector("svg.ztap");return[g.dataset.w!=null&&Math.abs(+g.dataset.w-x)<1e-9];},loes:Z(x),ex:ex+`<div class="fig">${zg(Object.assign({},o,{pts:[[x,Z(x),"#2E7D32"]]}))}</div>`,kat:Z(x),nach:()=>{const g=app.querySelector("svg.ztap"),f=app.querySelector(".lese"),a=+g.dataset.a,k=+g.dataset.k,st=+g.dataset.st,y=+g.dataset.y;g.style.cursor="pointer";
+   const mk=document.createElementNS("http://www.w3.org/2000/svg","g");g.appendChild(mk);
+   g.addEventListener("click",e=>{if(f.disabled)return;const b=g.getBoundingClientRect(),xx=((e.clientX-b.left)*640/b.width-30)/k,w=Math.max(a,Math.min(a+580/k,rund(a+Math.round(xx/st)*st)));g.dataset.w=w;f.value="✓ markiert";f.classList.remove("gelb");mk.innerHTML=`<circle cx="${30+(w-a)*k}" cy="${y}" r="9" fill="#C62828"/><path d="M${30+(w-a)*k} ${y-34}v20m-7-8l7 9 7-9" stroke="#C62828" stroke-width="3" fill="none"/>`;});}};}
+/* Zahlen der Reihe nach antippen: L = [[Wert,Anzeige]] */
+function ordne(q,L,auf,ex){const M=shuffle(L),S_=L.slice().sort((a,b)=>auf?a[0]-b[0]:b[0]-a[0]),zei=auf?" &lt; ":" > ";
+  return{q,ord:S_.map(s=>s[0]),form:`<div class="karten">${M.map(m=>`<button type="button" data-w="${m[0]}">${m[1]}</button>`).join("")}</div><div class="reihe" aria-live="polite"></div><input class="fx lese" style="position:absolute;opacity:0;width:1px;height:1px;padding:0;border:0" readonly tabindex="-1"><div class="mhilf">Tippe die Zahlen der Reihe nach an. Nochmal tippen nimmt eine Zahl wieder heraus.</div>`,
+   check:v=>[v[0]===S_.map(s=>s[0]).join(";")],loes:nw(S_.map(s=>s[1]).join(zei)),ex,kat:S_.map(s=>s[0]).join(),nach:()=>{const f=app.querySelector(".lese"),re=app.querySelector(".reihe"),B=[...app.querySelectorAll(".karten button")];let w=[];
+    const upd=()=>{B.forEach((b,i)=>{b.classList.toggle("an",w.includes(i));b.dataset.n=w.includes(i)?w.indexOf(i)+1:"";});re.innerHTML=w.map(i=>nw(M[i][1])).join(zei)||"&nbsp;";f.value=w.length===M.length?w.map(i=>M[i][0]).join(";"):"";};upd();
+    B.forEach((b,i)=>b.addEventListener("click",()=>{if(f.disabled)return;w.includes(i)?w=w.filter(x=>x!==i):w.push(i);upd();}));}};}
+
+/* ================= Aufgaben: Rechnen mit natürlichen Zahlen ================= */
+const NAMEN=["Mia","Ben","Lea","Tom","Emma","Noah","Lina","Paul","Ella","Finn","Jule","Max"];
+const KA2='<span class="ka">?</span>';
+const versch=(k,a,b)=>{const s=new Set();while(s.size<k)s.add(rnd(a,b));return shuffle([...s]);};
+const ziff=(k,ohne0)=>{let n=rnd(1,9);for(let i=1;i<k;i++)n=n*10+rnd(ohne0?1:0,9);return n;};
+const rd=(n,s)=>Math.floor((n+s/2)/s)*s;
+const zif=n=>String(n).split("");
+/* ---------- Kästchenraster ---------- */
+/* Zellen: "7" fest · {e:1} Ergebnis · {r:1} Rest · {n:1} freies Nebenrechnen (wird nicht geprüft) · {n:1,k:1} kleiner Übertrag · null leer. strich = Zeilen mit Strich darunter [zeile,von,bis] */
+function rasterH(Zl,st,fest){return `<table class="rkt">${Zl.map((z,i)=>{const kl=z.some(c=>c&&c.k);return `<tr${kl?' class="kl"':""}>${z.map((c,j)=>{const s=st.some(x=>x[0]===i&&j>=x[1]&&j<=x[2])?' class="us"':"";
+  return c==null?`<td${s}></td>`:typeof c==="object"?(fest?`<td${s}></td>`:`<td${s}><input class="zk ${c.e?"ze":c.r?"zr":"zn"}" inputmode="numeric" autocomplete="off" aria-label="${c.e?"Ergebnis":c.r?"Rest":c.k?"Übertrag":"Nebenrechnung"}"></td>`):`<td${s}>${c}</td>`;}).join("")}</tr>`;}).join("")}</table>`;}
+function raster(q,Zl,st,soll,rest,ex,rl,hilf){const mitR=rest!=null;
+ return {q,erg:soll,rest,form:`<div class="rkw">${rasterH(Zl,st)}</div><input class="fx lese hid" readonly tabindex="-1" aria-hidden="true">${mitR?'<input class="fx lese hid" readonly tabindex="-1" aria-hidden="true">':""}<div class="mhilf">${hilf||"Geprüft werden nur die gelben Kästchen."}</div>`,
+  check:v=>{const ok=[Number(v[0])===soll];if(mitR)ok.push(Number(v[1])===rest);
+    [["ze",ok[0]],["zr",ok[1]]].forEach(([k,o])=>app.querySelectorAll("."+k).forEach(z=>{z.classList.remove("gelb");z.classList.add(o?"gut":"gelb");if(o)z.dataset.ok=1;}));return ok;},
+  loes:nw(Z(soll)+(mitR?" Rest "+rest:"")),ex,kat:soll+"r"+rest,
+  nach:()=>{const F_=[...app.querySelectorAll(".hid")],A=[...app.querySelectorAll(".zk")],tr=[...app.querySelectorAll(".rkt tr")].map(t=>[...t.children].map(d=>d.querySelector("input")));
+   const lies=()=>{F_[0].value=[...app.querySelectorAll(".ze")].map(z=>z.value).join("");if(mitR)F_[1].value=[...app.querySelectorAll(".zr")].map(z=>z.value).join("");};
+   A.forEach(z=>{z.addEventListener("focus",()=>z.select());z.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();document.getElementById("pruefBtn").click();}
+      const i=tr.findIndex(r=>r.includes(z)),j=tr[i].indexOf(z),geh=(a,b)=>{let x=i+a,y=j+b;while(tr[x]&&y>=0&&y<tr[x].length){if(tr[x][y]){tr[x][y].focus();e.preventDefault();return;}x+=a;y+=b;}};
+      if(e.key==="ArrowLeft")geh(0,-1);if(e.key==="ArrowRight")geh(0,1);if(e.key==="ArrowUp")geh(-1,0);if(e.key==="ArrowDown")geh(1,0);if(e.key==="Backspace"&&!z.value)geh(0,-(z.classList.contains("ze")?rl||1:1));});
+    z.addEventListener("input",()=>{if(F_[0].disabled){z.value=z.dataset.v||"";return;}z.value=z.value.replace(/\D/g,"").slice(-1);z.dataset.v=z.value;z.classList.remove("gelb","gut");lies();
+      if(z.value&&!z.classList.contains("zr")){const i=tr.findIndex(r=>r.includes(z)),j=tr[i].indexOf(z),d=z.classList.contains("ze")?rl||1:-1,n=tr[i][j+d];if(n&&n.classList.contains(z.classList.contains("ze")?"ze":"zn")&&!n.value)n.focus({preventScroll:true});}});});
+   const E_=[...app.querySelectorAll(".ze")];(rl===-1?E_[E_.length-1]:E_[0]).focus({preventScroll:true});}};}
+const rechts=(n,w)=>Array(w-zif(n).length).fill(null).concat(zif(n));
+/* Addition, Subtraktion */
+function addR(q,L,ex){const s=L.reduce((a,b)=>a+b,0),w=Math.max(zif(s).length,...L.map(x=>zif(x).length))+1;
+ return raster(q,[...L.map((x,i)=>[i?"+":null,...rechts(x,w-1)]),[null,...Array(w-1).fill(0).map(()=>({n:1,k:1}))],[null,...Array(w-1).fill(0).map(()=>({e:1}))]],[[L.length,0,w-1]],s,null,ex||addEx(L),-1,"Beginne hinten. Geprüft werden nur die gelben Kästchen, die kleinen sind für den Übertrag.");}
+function addEx(L){const s=L.reduce((a,b)=>a+b,0),w=Math.max(zif(s).length,...L.map(x=>zif(x).length)),u=Array(w).fill(null);let c=0;for(let i=0;i<w;i++){const t=c+L.reduce((a,x)=>a+Math.floor(x/10**i)%10,0);c=Math.floor(t/10);if(c&&i<w-1)u[w-2-i]=c;}
+ return rasterH([...L.map((x,i)=>[i?"+":null,...rechts(x,w)]),Object.assign([null,...u.map(x=>x==null?null:`<small>${x}</small>`)]),[null,...rechts(s,w).map(x=>x&&erg(x))]],[[L.length,0,w]],1);}
+function subR(q,a,b){const w=zif(a).length+1;return raster(q,[[null,...rechts(a,w-1)],["−",...rechts(b,w-1)],[null,...Array(w-1).fill(0).map(()=>({n:1,k:1}))],[null,...Array(w-1).fill(0).map(()=>({e:1}))]],[[2,0,w-1]],a-b,null,subEx(a,b),-1,"Ergänze von unten nach oben, beginne hinten. Kästchen vorn dürfen leer bleiben.");}
+function subEx(a,b){const w=zif(a).length,u=Array(w).fill(null);let c=0;for(let i=0;i<w;i++){const x=Math.floor(a/10**i)%10,y=Math.floor(b/10**i)%10+c;c=y>x?1:0;if(c&&i<w-1)u[w-2-i]="<small>1</small>";}
+ return rasterH([[null,...rechts(a,w)],["−",...rechts(b,w)],[null,...u],[null,...rechts(a-b,w).map(x=>x&&erg(x))]],[[2,0,w]],1);}
+/* Multiplikation: erster Faktor · zweiter Faktor, Teilprodukte unter der jeweiligen Ziffer */
+function mulT(a,b,loes){const A=zif(a),B=zif(b),w=A.length+1+B.length+1,Zl=[[null,...A,"·",...B]],p=a*b;
+ if(B.length>1){B.forEach((d,i)=>{const end=A.length+2+i,t=zif(a*d),r=Array(w).fill(null);if(+d===0&&loes){r[end]="0";}else for(let k=0;k<A.length+1;k++){const c=end-k;if(c>=0)r[c]=loes?(t[t.length-1-k]||null):{n:1};}Zl.push(r);});}
+ const e=Array(w).fill(null),n=zif(p).length;for(let k=0;k<(loes?n:n+1);k++)if(w-1-k>=0)e[w-1-k]=loes?erg(zif(p)[n-1-k]):{e:1};Zl.push(e);return [Zl,[[0,0,w-1],...(B.length>1?[[B.length,0,w-1]]:[])]];}
+function mulR(q,a,b){const [Zl,st]=mulT(a,b),[L2,s2]=mulT(a,b,1);return raster(q,Zl,st,a*b,null,rasterH(L2,s2,1),-1,zif(b).length>1?"Beginne mit der vorderen Ziffer. Geprüft werden nur die gelben Kästchen.":"Beginne hinten. Geprüft werden nur die gelben Kästchen.");}
+/* Division */
+function divT(a,b,loes,mitR){const A=zif(a),B=zif(b),q=Math.floor(a/b),r=a%b,Q=zif(q),kopf=[null,...A,":",...B,"="],w0=kopf.length;
+ const ql=loes?Q.map(x=>erg(x)):Array(Q.length+(Q.length<A.length?1:0)).fill(0).map(()=>({e:1}));kopf.push(...ql);if(mitR)kopf.push("R",...(loes?zif(r).map(x=>erg(x)):Array(zif(b).length).fill(0).map(()=>({r:1}))));
+ const w=kopf.length,Zl=[kopf],st=[];let i=0,cur=0;while(i<A.length&&cur<b&&!(cur*10+ +A[i]>=b)&&i<A.length-1){cur=cur*10+ +A[i];i++;}
+ for(;i<A.length;i++){cur=cur*10+ +A[i];const d=Math.floor(cur/b),p=d*b,z=Array(w).fill(null),t=zif(p),lc=zif(cur).length,L=Math.max(lc,t.length);
+  for(let k=0;k<L;k++)z[i+1-k]=loes?(t[t.length-1-k]||null):{n:1};z[i+1-L]="−";Zl.push(z);st.push([Zl.length-1,i+1-L,i+1]);cur-=p;
+  const y=Array(w).fill(null),nx=i<A.length-1?cur*10+ +A[i+1]:cur,u=zif(nx),ende=i<A.length-1?i+2:i+1,nl=Math.max(u.length,i<A.length-1&&cur===0?2:u.length);for(let k=0;k<nl;k++)y[ende-k]=loes?(k<u.length?u[u.length-1-k]:"0"):{n:1};Zl.push(y);}
+ return [Zl,st];}
+function divR(q,a,b,mitR){mitR=!!mitR;const [Zl,st]=divT(a,b,0,mitR),[L2,s2]=divT(a,b,1,mitR);
+ return raster(q,Zl,st,Math.floor(a/b),mitR?a%b:null,rasterH(L2,s2,1)+`<div>Probe: ${nw(`${Z(Math.floor(a/b))} · ${b}${a%b?` + ${a%b}`:""} = ${Z(a)}`)}</div>`,1,"Geprüft werden nur die gelben Kästchen. Ein gelbes Kästchen darf leer bleiben.");}
+/* ---------- Terme eintippen: jede gleichwertige Schreibweise zählt ---------- */
+const TERM=v=>{let s=String(v).toLowerCase().replace(/\s+/g,"").replace(/[−–]/g,"-").replace(/[·×]/g,"*").replace(/[:÷]/g,"/").replace(/²/g,"^2").replace(/€/g,"").replace(/n/g,"x");
+ if(!s||!/^[0-9x+\-*/().^]+$/.test(s))return null;const ops=(s.replace(/^-/,"").match(/[+\-*/^]|\dx|\)x|[\dx)]\(/g)||[]).length;
+ s=s.replace(/(\d|x|\))(?=x|\()/g,"$1*").replace(/([x)])(?=\d)/g,"$1*").replace(/\^/g,"**");
+ try{const f=new Function("x","return ("+s+")"),w=[3,7,12,20].map(f);return w.every(Number.isFinite)?{ops,w}:null;}catch(e){return null;}};
+const gleichT=(v,t)=>{const a=TERM(v),b=TERM(t);return !!a&&!!b&&a.ops>=Math.min(1,b.ops)&&a.w.every((x,i)=>Math.abs(x-b.w[i])<1e-9);};
+const termA=(q,t,ex,br,vor)=>({q,term:t,form:`<span class="mform">${vor||"Term:"} <input class="fx zf" style="width:${br||9}em" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" aria-label="Term"></span><span class="mtast">${["·",":","+","−","(",")",...(/[xn]/.test(t)?[t.includes("n")?"n":"x"]:[])].map(k=>`<button type="button" tabindex="-1">${k}</button>`).join("")}</span>`,check:v=>[gleichT(v[0],t)],loes:nw(t),ex,kat:t,
+  nach:()=>{const f=app.querySelector(".fx");app.querySelectorAll(".mtast button").forEach(b=>{b.addEventListener("pointerdown",e=>e.preventDefault());b.addEventListener("click",()=>{if(f.disabled)return;const s=f.selectionStart??f.value.length,e=f.selectionEnd??s;f.value=f.value.slice(0,s)+b.textContent+f.value.slice(e);f.focus();f.setSelectionRange(s+1,s+1);f.dispatchEvent(new Event("input",{bubbles:true}));});});}});
+document.addEventListener("input",e=>{const f=e.target;if(f.matches&&f.matches("input")&&f.value.includes("*")){const p=f.selectionStart;f.value=f.value.replace(/\*/g,"·");try{f.setSelectionRange(p,p);}catch(x){}}},true);
+const wf=(q,ok,ex)=>mc(q,"",ok?"stimmt":"stimmt nicht",[ok?"stimmt nicht":"stimmt"],ex);
+const nn2=(a,b,no)=>{let v;do v=rnd(a,b);while(no(v));return v;};
+
+let KOLL=false;
+/* mehrere Karten antippen */
+function tippM(q,pool,ok,ex,o){o=o||{};const P=o.fest?pool:shuffle(pool),L=o.lab||(x=>nw(Z(x))),S_=ok.slice().sort((a,b)=>a-b);
+ return{q,tm:ok,pool:P,form:`<div class="karten wm${o.fest?" zehn":""}">${P.map((x,i)=>`<button type="button" data-w="${i}" data-n="✓">${L(x)}</button>`).join("")}</div><input class="fx lese" style="position:absolute;opacity:0;width:1px;height:1px;padding:0;border:0" readonly tabindex="-1"><div class="mhilf">${o.hilf||"Tippe alle passenden Karten an. Nochmal tippen nimmt eine Karte wieder weg."}</div>`,
+  check:()=>{const w=[...app.querySelectorAll(".karten button.an")].map(b=>P[+b.dataset.w]);return[w.length===ok.length&&w.every(x=>ok.includes(x))];},loes:S_.map(L).join("; "),ex,kat:S_.join(),
+  nach:()=>{const f=app.querySelector(".lese");app.querySelectorAll(".karten button").forEach(b=>b.addEventListener("click",()=>{if(f.disabled)return;b.classList.toggle("an");f.value=app.querySelector(".karten button.an")?"x":"";}));}};}
+const jn=(q,ok,ex)=>mc(q,"",ok?"Ja":"Nein",["Ja","Nein"],ex);
+/* ================= Aufgaben: Rechnen mit Brüchen ================= */
+const KGV=(a,b)=>a*b/ggT(a,b);
+const B=(z,n)=>fr(z,n), Bf=(z,n)=>`<span class="fr"><span class="zo">${z}</span><span class="nb">${n}</span></span>`, M=(g,z,n)=>nw(g+B(z,n)), Mf=(g,z,n)=>nw(g+Bf(z,n));
+const alsG=(z,n)=>z%n===0?Z(z/n):z<n?Bf(z,n):Mf(Math.floor(z/n),z%n,n);
+const LZ='<span class="lz"></span>';
+const zieh=(n,f,k,no)=>{const s=new Set((no||[]).map(String)),r=[];let i=0;while(r.length<n&&i++<4000){const x=f();if(x==null)continue;const q=String(x);if(!s.has(q)&&(!k||k(x))){s.add(q);r.push(x);}}return r;};
+const ech=(a,b,mi)=>{let z,n;do{n=rnd(a,b);z=rnd(mi||1,n-1);}while(z<(mi||1)||ggT(z,n)>1);return[z,n];};
+const VK=(p,q)=>{const K=KGV(p,q),[g,k]=p>q?[p,q]:[q,p],L=n=>`V<sub>${n}</sub> = {`+Array.from({length:K/n},(_,i)=>(i+1)*n===K?`<span class="rund">${K}</span>`:(i+1)*n).join("; ")+"; …}";return g===k?`Der Nenner ${K} ist schon gemeinsam.`:`Fang mit dem größeren Nenner an: ${L(g)}, ${L(k)}. Gemeinsamer Nenner: ${K}`;};
+const kz=(z,n)=>{const g=ggT(z,n);return[z/g,n/g];};
+/* Bilder */
+const OF="#F6B26B",svgT=(w,h,s,px)=>`<svg viewBox="0 0 ${w} ${h}" width="${px||w}" role="img" aria-label="Zeichnung zur Aufgabe">${s}</svg>`;
+const kst=(x,y,w,h,f)=>`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${f?OF:"#fff"}" stroke="#111" stroke-width="2"/>`;
+const strf=(n,k,w)=>{w=w||420;let s="";for(let i=0;i<n;i++)s+=kst(3+i*w/n,3,w/n,44,k instanceof Set?k.has(i):i<k);return svgT(w+6,50,s);};
+const strU=(W,k,w)=>{w=w||360;const g=W.reduce((a,b)=>a+b,0);let x=3,s="";W.forEach((b,i)=>{s+=kst(x,3,b/g*w,50,i<k);x+=b/g*w;});return svgT(w+6,56,s);};
+const gitt=(c,r,S,u)=>{u=u||32;let s="";for(let i=0;i<c*r;i++)s+=kst(3+i%c*u,3+Math.floor(i/c)*u,u,u,S.has(i));return svgT(c*u+6,r*u+6,s);};
+const kr1=(cx,cy,R,n,k)=>{let s="";const p=a=>[cx+R*Math.sin(a),cy-R*Math.cos(a)];for(let i=0;i<n;i++){const a=p(i/n*2*Math.PI),b=p((i+1)/n*2*Math.PI);s+=`<path d="M${cx} ${cy}L${a[0].toFixed(1)} ${a[1].toFixed(1)}A${R} ${R} 0 0 1 ${b[0].toFixed(1)} ${b[1].toFixed(1)}Z" fill="${i<k?OF:"#fff"}" stroke="#111" stroke-width="2"/>`;}return s;};
+const krs=(n,k)=>{const g=Math.ceil(k/n);let s="";for(let i=0;i<g;i++)s+=kr1(52+i*102,50,45,n,Math.min(n,k-i*n));return svgT(g*102+2,100,s);};
+const wo=(n,k)=>new Set(shuffle([...Array(n).keys()]).slice(0,k));
+/* Zahlenstrahl: je Einheit n Teile, Punkte [[k,"A"]] */
+const zst=(a,b,n,P)=>{const W=640,X=v=>30+(v-a)/(b-a)*(W-70);let s=`<path d="M10 58H${W-14}" stroke="#000" stroke-width="2.4"/><path d="M${W-14} 52l11 6-11 6z"/>`;for(let i=a*n;i<=b*n;i++){const g=i%n===0;s+=`<path d="M${X(i/n).toFixed(1)} ${g?47:52}v${g?22:12}" stroke="#000" stroke-width="${g?2.6:1.3}"/>`;if(g)s+=`<text x="${X(i/n).toFixed(1)}" y="88" font-size="17" text-anchor="middle" font-weight="bold" font-family="Arial">${i/n}</text>`;}(P||[]).forEach(p=>{const x=X(p[0]/n).toFixed(1);s+=`<path d="M${x} 26V58" stroke="#C2410C" stroke-width="4"/><text x="${x}" y="20" font-size="18" font-weight="bold" text-anchor="middle" fill="#C2410C" font-family="Arial">${p[1]}</text>`;});return svgT(W,96,s);};
+/* Eingabe: jeder gleichwertige Bruch zählt */
+const FI=`<input class="fx zf" style="width:3.4em" autocomplete="off" inputmode="numeric" aria-label="`;
+function bru(q,z,n,ex,svg,o){o=o||{};const w=z/n,k=kz(z,n);return{q,svg,form:`<span class="mform">${o.vor||""}<span class="fr ein2"><span>${FI}Zähler"></span><span>${FI}Nenner"></span></span>${o.nach||""}</span>`,sol:[String(z),String(n)],check:v=>{const a=zahl(v[0]),b=zahl(v[1]);if(o.voll){const x=a===k[0],y=b===k[1];return[x,y];}if(o.genau)return[a===z,b===n];const ok=b>0&&Math.abs(a/b-w)<1e-9;return[ok,ok];},loes:(o.vor||"")+Bf(z,n)+(o.nach||""),ex,kat:z+"/"+n};}
+/* Lücke im Bruch: t = Text mit "Z:3/8" (Zähler gesucht) oder "N:3/8" */
+const lue=(q,vor,z,n,wo_,ex,svg,nach)=>mehr(q,wo_==="z"?[`${vor}<span class="fr ein2"><span>`,{s:z,w:3.4},`</span><span>${n}</span></span>${nach||""}`]:[`${vor}<span class="fr ein2"><span>${z}</span><span>`,{s:n,w:3.4},`</span></span>${nach||""}`],vor+Bf(z,n)+(nach||""),ex,svg);
+const gemE=(q,P_,n,ex,svg,vor)=>{const g=Math.floor(P_/n),r=P_%n;return mehr(q,[vor||"",{s:g,w:3},`&nbsp;<span class="fr ein2"><span>`,{s:r,w:3},`</span><span>${n}</span></span>`],alsG(P_,n),ex,svg);};
+const tippB=(q,L,ok,ex,hilf)=>{const P=shuffle(L.map((x,i)=>[x,i<ok]));return Object.assign(tippM(q,P.map((_,i)=>i),P.map((x,i)=>x[1]?i:-1).filter(i=>i>=0),ex,{lab:i=>P[i][0],hilf}),{kat:P.filter(x=>x[1]).map(x=>x[0]).sort().join()});};
+/* Kästchen färben */
+function faer(q,c,r,soll,ex,u){return{q,fa:soll,form:`<div class="fgit" style="grid-template-columns:repeat(${c},${u||44}px)">${Array.from({length:c*r},(_,i)=>`<button type="button" aria-label="Kästchen ${i+1}"></button>`).join("")}</div><input class="fx lese" style="position:absolute;opacity:0;width:1px;height:1px;padding:0;border:0" readonly tabindex="-1"><div class="mhilf">Tippe die Kästchen an. Nochmal tippen macht sie wieder weiß.</div>`,check:()=>[app.querySelectorAll(".fgit .an").length===soll],loes:soll+" Kästchen",ex,kat:c+"x"+r+":"+soll,nach:()=>{const f=app.querySelector(".lese");app.querySelectorAll(".fgit button").forEach(b=>b.addEventListener("click",()=>{if(f.disabled)return;b.classList.toggle("an");f.value=app.querySelector(".fgit .an")?"x":"";}));}};}
+/* Zeichen zwischen zwei Zahlen */
+const ZEI=["&lt;","=","&gt;"],vz=(q,x,y,wx,wy,ex)=>{const w=wx<wy-1e-9?0:wx>wy+1e-9?2:1,o=mc(q+` ${nw(x+" "+LZ+" "+y)}`,"",ZEI[w],ZEI.filter((_,i)=>i!==w),ex);o.opts=ZEI.slice();o.ans=w;return o;};
+/* Marke auf dem Zahlenstrahl setzen */
+const tipS=(q,b,n,k,ex)=>Object.assign(tippZ(q,rund(k/n),{a:0,b,st:1/n,lb:1},""),{loes:alsG(k,n),ex:ex+`<div class="fig">${zst(0,b,n,[[k,"▼"]])}</div>`,kat:k+"/"+n});
+const NN_={2:["Halbes","Halbe"],3:["Drittel","Drittel"],4:["Viertel","Viertel"],5:["Fünftel","Fünftel"],6:["Sechstel","Sechstel"],7:["Siebtel","Siebtel"],8:["Achtel","Achtel"],9:["Neuntel","Neuntel"],10:["Zehntel","Zehntel"],11:["Elftel","Elftel"],12:["Zwölftel","Zwölftel"],15:["Fünfzehntel","Fünfzehntel"],20:["Zwanzigstel","Zwanzigstel"],100:["Hundertstel","Hundertstel"]},ZW=["","ein","zwei","drei","vier","fünf","sechs","sieben","acht","neun","zehn","elf","zwölf","dreizehn","vierzehn","fünfzehn"];
+const wort=(z,n)=>`${ZW[z]} ${NN_[n][z===1?0:1]}`;
+
+/* ---------------- Rechnen mit Brüchen als Paaren [Zähler, Nenner] ---------------- */
+const kzp=(z,n)=>{const g=ggT(z,n)||1;return[z/g,n/g];},pl=(a,b)=>kzp(a[0]*b[1]+b[0]*a[1],a[1]*b[1]),mi=(a,b)=>kzp(a[0]*b[1]-b[0]*a[1],a[1]*b[1]),ma=(a,b)=>kzp(a[0]*b[0],a[1]*b[1]),du=(a,b)=>kzp(a[0]*b[1],a[1]*b[0]);
+const we=a=>a[0]/a[1],gl=(a,b)=>a[0]*b[1]===b[0]*a[1],un=(g,b)=>[g*b[1]+b[0],b[1]],gz=k=>[k,1];
+const E=a=>B(a[0],a[1]),Ef=a=>Bf(a[0],a[1]),Q=a=>a[0]%a[1]===0?Z(a[0]/a[1]):a[0]<a[1]?B(a[0],a[1]):M(Math.floor(a[0]/a[1]),a[0]%a[1],a[1]),Qf=a=>alsG(a[0],a[1]);
+const KL=(x,y,o)=>nw(`<span class="kla">(</span>${x} ${o||"+"} ${y}<span class="kla">)</span>`);
+/* Erweitern: kleine Zahl über dem Gleichheitszeichen (Marions Regel) */
+const EW=(a,N)=>a[1]===N?Ef(a):nw(`${Ef(a)}<span class="ew"><small>· ${N/a[1]}</small>=</span>${Bf(a[0]*N/a[1],N)}`);
+const VMe=(n,k)=>{const L=[];for(let i=n;i<=k;i+=n)L.push(i===k?`<span class="kr">${i}</span>`:i);return nw(`V<sub>${n}</sub> = {${L.length>5?L.slice(0,2).join("; ")+"; … ; "+L.slice(-2).join("; ")+"; …":L.join("; ")+"; …"}}`);};
+const hnW=(...N)=>{const k=N.reduce(KGV),U=[...new Set(N)].sort((a,b)=>b-a);return U.length===1?"":`${U.map(n=>VMe(n,k)).join(", ")}. Hauptnenner: <b>${k}</b><br>`;};
+/* Ergebnis: aus z/n gekürzt und als gemischte Zahl */
+const erG=(z,n)=>{const r=kzp(z,n);return`${Bf(z,n)}${ggT(z,n)>1||z>=n?" = "+erg(Qf(r)):""}`;};
+const adW=(a,b,op)=>{const N=KGV(a[1],b[1]),x=a[0]*N/a[1],y=b[0]*N/b[1];return hnW(a[1],b[1])+(a[1]===b[1]?"":[a,b].filter(q=>q[1]!==N).map(q=>EW(q,N)).join(" &emsp; ")+"<br>")+nw(`${Bf(x,N)} ${op>0?"+":"−"} ${Bf(y,N)} = ${erG(op>0?x+y:x-y,N)}`);};
+const muW=(a,b)=>nw(`${a[1]===1?a[0]:Ef(a)} · ${b[1]===1?b[0]:Ef(b)} = ${Bf(b[1]===1&&0?"":`${a[0]} · ${b[0]}`,a[1]===1?b[1]:b[1]===1?a[1]:`${a[1]} · ${b[1]}`)} = ${erG(a[0]*b[0],a[1]*b[1])}`);
+const diW=(a,b)=>nw(`${a[1]===1?a[0]:Ef(a)} : ${b[1]===1?b[0]:Ef(b)} = ${a[1]===1?a[0]:Ef(a)} · ${Bf(b[1],b[0])} = ${erG(a[0]*b[1],a[1]*b[0])}`);
+const umW=L=>{const T=L.filter(a=>a[0]>a[1]&&a[1]>1).map(a=>nw(`${Qf(a)} = ${Ef(a)}`));return T.length?"Umwandeln: "+T.join(", ")+"<br>":"";};
+/* Eingabe: Ganze und Bruch, jede gleich große Schreibweise zählt */
+function misch(q,a,ex,svg,o){o=o||{};a=kzp(a[0],a[1]);const w=we(a),g=Math.floor(a[0]/a[1]),r=a[0]%a[1],F_=(l,s)=>`<input class="fx zf frei" style="width:${s}em" autocomplete="off" inputmode="numeric" aria-label="${l}">`;
+ return{q,svg,form:`<span class="mform">${o.vor||""}${F_("Ganze",3)}&nbsp;<span class="fr ein2"><span>${F_("Zähler",3.2)}</span><span>${F_("Nenner",3.2)}</span></span>${o.nach?" "+o.nach:""}</span><div class="mhilf">Felder, die du nicht brauchst, bleiben leer.</div>`,sol:[g?String(g):"",r?String(r):"",r?String(a[1]):""],
+  check:v=>{const T=v.map(x=>x.trim()),G_=T[0]?zahl(T[0]):0,b=T[1]||T[2]?(zahl(T[2])>0?zahl(T[1])/zahl(T[2]):NaN):0,ok=Math.abs(G_+b-w)<1e-9;return[ok,ok,ok];},loes:Qf(a)+(o.nach?" "+o.nach:""),ex,kat:a.join("/")};}
+/* Ergebnis abfragen: echter Bruch, natürliche Zahl oder gemischte Zahl */
+const erB=(q,a,ex,svg,o)=>{o=o||{};a=kzp(a[0],a[1]);return o.m||a[0]>=a[1]?misch(q,a,ex,svg,o):bru(q,a[0],a[1],ex,svg,{nach:o.nach?" "+o.nach:"",vor:o.vor,voll:o.voll});};
+const HM=[24,40,60];
+const zweiB=(lv,k,o)=>{o=o||{};for(;;){const a=ech(...[[2,6],[3,10],[4,15]][lv]),b=ech(...[[2,8],[3,12],[4,18]][lv]),N=KGV(a[1],b[1]);if(a[1]===b[1]||N>HM[lv])continue;if(lv===0?N!==Math.max(a[1],b[1])&&N>12:N===Math.max(a[1],b[1]))continue;if(k&&!k(a,b))continue;return[a,b];}};
+const gem_=(lv,g)=>un(rnd(...(g||[[1,3],[1,5],[2,8]][lv])),ech(...[[2,5],[3,8],[4,10]][lv]));
+const bt=(x,y,a,s,f)=>{s=s||20;const g=a[0]>=a[1]&&a[1]>1?Math.floor(a[0]/a[1]):0,z=a[0]-g*a[1],T=(X,Y,t)=>`<text x="${X}" y="${Y}" font-size="${s}" font-weight="bold" text-anchor="middle" fill="${f||"#111"}" font-family="Arial">${t}</text>`;if(a[1]===1)return T(x,y+s*.35,a[0]);const X=x+(g?s*.5:0);return(g?T(x-s*.45,y+s*.35,g):"")+T(X,y-s*.25,z)+T(X,y+s*.95,a[1])+`<path d="M${X-s*.65} ${y}H${X+s*.65}" stroke="${f||"#111"}" stroke-width="2.2"/>`;};
+const kart=(L,s)=>nw(L.join(" "+s+" "));
+const DN={"kg":"kg","m":"m","km":"km","h":"h","l":"l"};
+
+/* ===== Dezimalzahlen: Helfer ===== */
+const KM='<i class="km">,</i>',d_=(n,k)=>rund(n/10**k),fx=(n,k)=>{if(!k)return lang(n);const s=String(Math.abs(n)).padStart(k+1,"0");return tsd(s.slice(0,-k)+","+s.slice(-k));};
+const ok0=(a,b,n)=>{let v;do v=rnd(a,b);while(v%10===0||(n&&n(v)));return v;};      /* Zahl ohne Endnull */
+const eu=c=>g2(c),g2=c=>fx(c,2)+" €",EUR=c=>c%100?g2(c):lang(c/100)+" €";
+const ovl=t=>`<span class="ovl">${t}</span>`,per=(v,p)=>nw(`0,${v}${ovl(p)}`),dik=t=>nw(`<b>${t}</b>`);
+const n1=(q,v,u,ex,svg)=>Object.assign(num(q,v,u,ex,svg),u==="€"?{loes:geld(v)}:{});
+/* Rechenraster mit Ergebnisfeld: Kästchen sind freie Nebenrechnung, geprüft wird nur das Feld darunter */
+const N_0=()=>({n:1});
+function rasK(q,Zl,st,v,ex,o){o=o||{};return{q,rk:1,form:`<div class="rkw">${rasterH(Zl,st)}</div><span class="mform">Ergebnis: <input class="fx zf" style="width:6.5em" autocomplete="off" inputmode="decimal" aria-label="Ergebnis"> ${o.eh||""}</span><div class="mhilf">${o.hilf||"Rechne in den Kästchen oder auf einem Zettel."} Geprüft wird nur das Ergebnis.</div>`,
+  sol:[Z(v)],check:w=>[Math.abs(zahl(w[0])-v)<1e-9],loes:nw(o.eh==="€"?geld(v):Z(v)+(o.eh?" "+o.eh:"")),ex,kat:Z(v),
+  nach:()=>{const T=[...app.querySelectorAll(".rkt tr")].map(t=>[...t.children].map(d=>d.querySelector("input")));T.flat().filter(Boolean).forEach(z=>{z.addEventListener("focus",()=>z.select());
+   z.addEventListener("keydown",e=>{const i=T.findIndex(r=>r.includes(z)),j=T[i].indexOf(z),geh=(a,b)=>{let x=i+a,y=j+b;while(T[x]&&y>=0&&y<T[x].length){if(T[x][y]){T[x][y].focus();e.preventDefault();return;}x+=a;y+=b;}};if(e.key==="ArrowLeft")geh(0,-1);if(e.key==="ArrowRight")geh(0,1);if(e.key==="ArrowUp")geh(-1,0);if(e.key==="ArrowDown")geh(1,0);});
+   z.addEventListener("input",()=>{z.value=z.value.replace(/\D/g,"").slice(-1);if(z.value){const i=T.findIndex(r=>r.includes(z)),j=T[i].indexOf(z),n=T[i][j-1];if(n&&!n.value)n.focus({preventScroll:true});}});});}};}
+/* Zahl [n,k] in Spalten: iv Stellen vor, kv Stellen nach dem Komma */
+const spal=([n,k],iv,kv,leer)=>{const s=String(n).padStart(k+1,"0"),I=s.slice(0,s.length-k),F_=k?s.slice(-k):"";return[...Array(iv-I.length).fill(null),...I.split("").map((c,i)=>i===I.length-1&&(k||leer)?c+KM:c),...F_.split(""),...Array(kv-F_.length).fill(0).map(()=>leer?leer():null)];};
+function strichR(L,op){const kv=Math.max(...L.map(x=>x[1])),W=x=>x[0]*10**(kv-x[1]),e=op>0?L.reduce((a,x)=>a+W(x),0):W(L[0])-L.slice(1).reduce((a,x)=>a+W(x),0),iv=Math.max(String(Math.floor(e/10**kv)).length,...L.map(x=>String(Math.floor(x[0]/10**x[1])).length)),w=iv+kv;
+  const Zl=L.map((x,i)=>[i?(op>0?"+":"−"):null,...spal(x,iv,kv,N_0)]),ue=[null,...Array(w).fill(0).map(()=>({n:1,k:1}))],er=[null,...Array(w).fill(0).map(N_0)];
+  const u=Array(w).fill(null);let c=0;for(let i=0;i<w;i++){const S=L.map(x=>Math.floor(W(x)/10**i)%10);if(op>0){c=Math.floor((S.reduce((a,b)=>a+b,0)+c)/10);}else{const y=S.slice(1).reduce((a,b)=>a+b,0)+c;c=y>S[0]?1:0;}if(c&&i<w-1)u[w-2-i]=`<small>${c}</small>`;}
+  const Lo=[...L.map((x,i)=>[i?(op>0?"+":"−"):null,...spal(x,iv,kv,()=>'<span class="cB">0</span>')]),[null,...u],[null,...spal([e,kv],iv,kv).map(x=>x&&erg(x))]];
+  return{Zl:[...Zl,ue,er],st:[[L.length,0,w]],v:d_(e,kv),lo:rasterH(Lo,[[L.length,0,w]],1)};}
+const addK=(q,L,o)=>{const r=strichR(L,1);return rasK(q,r.Zl,r.st,r.v,"Komma unter Komma, leere Stellen mit Nullen füllen:"+r.lo,o);};
+const subK=(q,L,o)=>{const r=strichR(L,-1);return rasK(q,r.Zl,r.st,r.v,"Komma unter Komma, leere Stellen mit Nullen füllen, dann ergänzen:"+r.lo,o);};
+const mitK=(n,k)=>{const s=String(n).padStart(k+1,"0");return s.split("").map((c,i)=>k&&i===s.length-k-1?c+KM:c);};
+function mulK(q,a,b,o){const f=l=>{const A=mitK(...a),B_=mitK(...b),w=1+A.length+1+B_.length,Zl=[[null,...A,"·",...B_]],st=[[0,1,w-1]],bz=String(b[0]).padStart(b[1]+1,"0").split("").map(Number),NZ_=bz.map((d,i)=>[d,i]).filter(x=>x[0]);
+   if(NZ_.length>1){NZ_.forEach(([d,i])=>{const end=A.length+2+i,t=zif(a[0]*d),r=Array(w).fill(null);for(let k=0;k<A.length+1;k++)if(end-k>=0)r[end-k]=l?(t[t.length-1-k]||null):{n:1};Zl.push(r);});st.push([Zl.length-1,0,w-1]);}
+   const p=a[0]*b[0],kk=a[1]+b[1],e=mitK(p,kk),ze=Array(w).fill(null);if(l){const off=w-e.length;e.forEach((c,i)=>{if(off+i>=0)ze[off+i]=erg(c);});}else for(let i=1;i<w;i++)ze[i]={n:1};Zl.push(ze);return[Zl,st];},[Z1,s1]=f(0),[Z2,s2]=f(1),kk=a[1]+b[1];
+  return rasK(q,Z1,s1,d_(a[0]*b[0],kk),`Rechne ohne Komma. Zusammen ${kk===1?"ist es 1 Stelle":`sind es ${kk} Stellen`} nach dem Komma:`+rasterH(Z2,s2,1),o);}
+/* a = [n,k] durch natürliche Zahl b; Nullen im Dividenden ergänzt man selbst */
+function divK(q,a,b,o){let n=a[0],k=a[1],ex=0;while(n%b&&ex<4){n*=10;k++;ex++;}const D=String(n).padStart(k+1,"0").split("").map(Number),iv=D.length-k,alt=D.length-ex,BZ=zif(b);
+  const f=l=>{const kopf=[null,...D.map((c,i)=>i>=alt?(l?`<span class="cB">0</span>`:N_0()):c+(i===iv-1&&k?KM:"")),":",...BZ,"="];if(l)kopf.push(...(()=>{const s=String(n/b).padStart(k+1,"0");return s.split("").map((c,i)=>erg(c+(k&&i===s.length-k-1?KM:"")));})());
+   const w=kopf.length,Zl=[kopf],st=[];let i=0,cur=0;while(i<D.length-1&&cur*10+D[i]<b){cur=cur*10+D[i];i++;}
+   for(;i<D.length;i++){cur=cur*10+D[i];const p=Math.floor(cur/b)*b,z=Array(w).fill(null),t=zif(p),L=Math.max(zif(cur).length,t.length);for(let j=0;j<L;j++)z[i+1-j]=l?(t[t.length-1-j]||null):{n:1};if(i+1-L>=0)z[i+1-L]="−";Zl.push(z);st.push([Zl.length-1,Math.max(0,i+1-L),i+1]);cur-=p;
+     const y=Array(w).fill(null),mehr_=i<D.length-1,nx=mehr_?cur*10+D[i+1]:cur,u=zif(nx),e=mehr_?i+2:i+1,nl=Math.max(u.length,mehr_&&cur===0?2:u.length);for(let j=0;j<nl;j++)y[e-j]=l?(j<u.length?u[u.length-1-j]:"0"):{n:1};Zl.push(y);}return[Zl,st];},[Z1,s1]=f(0),[Z2,s2]=f(1);
+  const kl=Math.floor(a[0]/10**a[1])<b;return Object.assign(rasK(q,Z1,s1,rund(n/10**k/b),(k?(kl?`Die ${b} passt in die ${Math.floor(a[0]/10**a[1])} nullmal. Deshalb schreiben wir „0,“. `:"Wenn wir links das Komma überspringen, schreiben wir es rechts. "):"")+(ex?"Bleibt ein Rest, holen wir eine Null. ":"")+rasterH(Z2,s2,1),o),{});}
+const wert_=s=>zahl(String(s).replace(/<[^>]+>/g,""));
+const ZT=["Zehntel","Hundertstel","Tausendstel"];
+const STW=["null","eins","zwei","drei","vier","fünf","sechs","sieben","acht","neun","zehn","elf","zwölf"];
+const zk_=(s,sep)=>s.join(sep||", ");
+const DB=[[1,2],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5]],D2=[[1,2],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[3,10],[7,10],[9,10],[3,20],[7,20],[9,20],[11,20],[13,20],[17,20],[19,20]],D3=[[3,20],[7,20],[13,20],[17,20],[3,25],[7,25],[8,25],[11,25],[12,25],[16,25],[18,25],[21,25],[7,50],[13,50],[23,50],[31,50]],DP=[DB,D2,D3];
+const zh=a=>a[0]*100/a[1];                                                         /* Hundertstel */
+const zuH=a=>a[1]===100?Ef(a):EW(a,100);
+
+/* ===== Level 1: Dezimalzahlen verstehen ===== */
+function g1a(lv,i){const t=typ(i,5),k=[2,3,3][lv];
+ if(t===0){if(lv===2){const e=rnd(1,8),z=rnd(11,19),h=rnd(1,9),v=e*100+z*10+h;return num(`Welche Zahl ist das? <b>${e} Einer, ${z} Zehntel und ${h} Hundertstel</b>`,v/100,"",`${z} Zehntel sind 1 Einer und ${z-10} Zehntel. Zusammen ${dik(fx(v,2))}`);}
+  const D=[rnd(1,9),rnd(1,9),rnd(1,9),rnd(1,9)],W=["Einer",...ZT].slice(0,k+1),no=lv?rnd(1,2):-1;if(no>=0)D[no]=0;const n=D.slice(0,k+1).reduce((a,x)=>a*10+x,0);return num(`Welche Zahl ist das? <b>${(lv?shuffle:x=>x)(W.map((w,j)=>j===no?null:`${D[j]} ${w}`).filter(Boolean)).join(", ")}</b>`,d_(n,k),"",`Nach der Stellenwerttafel ordnen${no>=0?`, bei den ${W[no].replace("Zehntel","Zehnteln").replace("Hundertstel","Hundertsteln")} steht 0`:""}: ${dik(fx(n,k))}`);}
+ if(t===1){const s=lv+1<2?2:3,n=rnd(10**(s+(lv?1:0)),10**(s+1+(lv?1:0))-1),T=fx(n,s),j=rnd(1,s),z=T.split(",")[1][j-1];return num(`Welche Ziffer steht in <b>${T}</b> an der <b>${ZT[j-1]}stelle</b>?`,+z,"",`Nach dem Komma kommen ${ZT.slice(0,s).join(", ")}. An der ${ZT[j-1]}stelle steht ${erg(z)}.`);}
+ if(t===2){let n,s;if(lv===0){s=rnd(1,2);n=s===1?rnd(1,9):ok0(11,99);}else if(lv===1){s=rnd(2,3);n=s===2?rnd(1,9):ok0(11,999);}else{s=rnd(2,3);const g=rnd(1,9),r=s===2?rnd(1,9):ok0(3,99);return num(`Schreibe als Dezimalzahl: ${M(g,r,lang(10**s))}`,g+r/10**s,"",`${g} Ganze und ${r} ${ZT[s-1]}: ${dik(fx(g*10**s+r,s))}`);}
+  return num(`Schreibe als Dezimalzahl: ${B(n,lang(10**s))}`,d_(n,s),"",`${lang(10**s)} hat ${s} ${s===1?"Null":"Nullen"}, also ${s} ${s===1?"Stelle":"Stellen"} nach dem Komma: ${dik(fx(n,s))}`);}
+ if(t===3){const s=[pick([1,2]),2,3][lv],n=lv===0?(s===1?rnd(1,9):ok0(11,99)):lv===1?ok0(1,99):ok0(3,999);return bru(`Schreibe <b>${fx(n,s)}</b> als Bruch.`,n,10**s,`Die letzte Ziffer steht bei den ${ZT[s-1]+"n"}: ${Bf(n,lang(10**s))}`);}
+ const g=rnd(0,12),D=Array.from({length:[2,3,3][lv]},()=>rnd(0,9));D[D.length-1]=rnd(1,9);if(lv)D[rnd(0,1)]=0;const n=+(g+D.join(""));return num(`Schreibe als Zahl: <b>${STW[g]} Komma ${D.map(x=>STW[x]).join(" ")}</b>`,d_(n,D.length),"",`Hinter dem Komma wird jede Ziffer einzeln gelesen: ${dik(fx(n,D.length))}`);}
+function g1b(lv,i){const t=typ(i,5),s=[1,2,2][lv],f=[.1,.01,.002][lv];
+ const G=()=>{const a=lv===0?rnd(0,12):rnd(3,95)/10,b=lv===0?a+2:rund(a+.1);return lv===0?{a,b,st:.1,lb:1}:lv===1?{a:rund(a),b,st:.01,lb:.1}:{a:rund(Math.round(a*100)/100),b:rund(Math.round(a*100)/100+.04),st:.002,lb:.02};};
+ if(t<=1){const o=G(),n=Math.round((o.b-o.a)/o.st);let j;do j=rnd(1,n-1);while(Math.abs((o.a+j*o.st)/o.lb-Math.round((o.a+j*o.st)/o.lb))<1e-6);const x=rund(o.a+j*o.st),ex=`Ein kleiner Schritt ist ${Z(o.st)}. `;
+  if(t===0)return num("Welche Zahl gehört zu <b>A</b>?",x,"",ex+`A liegt bei ${dik(Z(x))}`,zg(Object.assign({pts:[[x,"A"]]},o)));return tippZ(`Tippe <b>${Z(x)}</b> auf dem Zahlenstrahl an.`,x,o,ex);}
+ if(t===2){const n=ok0([111,111,1111][lv],[999,1999,9999][lv]),k=[2,2,3][lv],z=10**(k-(lv===2?2:1)),u=Math.floor(n/z)*z,w=k-Math.log10(z),P=q=>`${fx(q/z,w)} und ${fx(q/z+1,w)}`;return mc(`Zwischen welchen beiden <b>${ZT[w-1]+"n"}</b> liegt ${fx(n,k)}?`,"",P(u),[P(u+z),P(u-z),`${fx(Math.floor(n/10**k)*10**w,w)} und ${fx((Math.floor(n/10**k)+1)*10**w,w)}`],`${dik(fx(u/z,w)+" < "+fx(n,k)+" < "+fx(u/z+1,w))}`);}
+ if(t===3){const k=[1,1,2][lv],a=rnd(...[[2,60],[5,90],[20,900]][lv]),d=[2,1,rnd(1,3)][lv]*(lv===0?rnd(1,3):1),b=a+d;return num(`Welche Zahl liegt <b>genau in der Mitte</b> zwischen ${fx(a,k)} und ${fx(b,k)}?`,(a+b)/2/10**k,"",`Von ${fx(a,k)} bis ${fx(b,k)} sind es ${Z(d_(d,k))}, die Hälfte davon ist ${Z(rund(d/2/10**k))}. Mitte: ${dik(Z(rund((a+b)/2/10**k)))}`);}
+ const k=[1,2,2][lv],sch=[pick([1,2]),1,pick([2,3,4,5])][lv],z=lv===0?rnd(1,9)*10:rnd(1,9)*100+(lv===2?rnd(0,9)*10:rnd(0,9)*10),r=lv<2&&rnd(0,1)?-1:1,st=z+10*(r>0?1:0)-r*sch*3,L=[0,1,2].map(j=>st+r*sch*j),w=st+r*sch*3;return num(`Wie geht es weiter? <b>${L.map(x=>Z(d_(x,k))).join("; ")}; …</b>`,d_(w,k),"",`Es ${r>0?"kommen":"gehen"} immer ${Z(d_(sch,k))} ${r>0?"dazu":"weg"}: ${dik(Z(d_(w,k)))}`);}
+function paar(lv){const g=rnd(0,12),z=rnd(1,8);if(lv===0){const a=g*10+z,b=a+pick([1,2,-1]);return[[a,1],[b,1]];}if(lv===1)return pick([[[g*10+z,1],[g*100+z*10-rnd(1,9),2]],[[g*10+z+1,1],[g*100+z*10+rnd(1,9),2]],[[g*100+z*10,2],[g*10+z,1]]]);return pick([[[g*100+z*10+3,2],[g*1000+z*100+rnd(1,29),3]],[[g*1000+z*10+rnd(1,9),3],[g*100+z,2]],[[g*10+z,1],[g*1000+z*100-rnd(1,9),3]],[[g*1000+z*100+50,3],[g*100+z*10+5,2]]]);}
+const V_=x=>d_(x[0],x[1]),T_=x=>fx(x[0],x[1]);
+const glS=L=>{const k=Math.max(...L.map(x=>x[1]));return L.map(x=>fx(x[0]*10**(k-x[1]),k));};
+function g1c(lv,i){const t=typ(i,5);
+ if(t===0){const [a,b]=shuffle(paar(lv));return vz("Welches Zeichen gehört in das Kästchen?",T_(a),T_(b),V_(a),V_(b),`Mit gleich vielen Stellen: ${nw(glS([a,b]).join(V_(a)<V_(b)?" &lt; ":V_(a)>V_(b)?" > ":" = "))}`);}
+ const viele=(n,g)=>{for(;;){const z=rnd(1,8),P=[[g*10+z,1],[g*100+z*10+rnd(1,9),2],[g*100+rnd(1,9),2],[g*10+z+1,1],...(lv?[[g*1000+z*100+rnd(1,99),3],[g*100+z*10+rnd(1,9),2]]:[[g*10+rnd(0,9),1]]),...(lv===2?[[g*1000+rnd(1,99),3],[g*1000+z*100-rnd(1,9),3]]:[])],L=shuffle(P).slice(0,n);if(new Set(L.map(V_)).size===n)return L;}};
+ if(t===1){const L=viele([3,4,5][lv],rnd(0,12)),auf=rnd(0,2)>0;return ordne(`Ordne die Zahlen. Beginne mit der <b>${auf?"kleinsten":"größten"}</b>.`,L.map(x=>[V_(x),T_(x)]),auf,"Ergänze Nullen, bis alle Zahlen gleich viele Stellen nach dem Komma haben.");}
+ if(t===2){const L=viele(4,rnd(0,12)),gr=rnd(0,1),S_=L.slice().sort((a,b)=>(V_(b)-V_(a))*(gr?1:-1));return mc(`Welche Zahl ist am <b>${gr?"größten":"kleinsten"}</b>?`,"",T_(S_[0]),S_.slice(1).map(T_),`Mit gleich vielen Stellen: ${nw(glS(S_).join(gr?" > ":" &lt; "))}`);}
+ if(t===3){const g=rnd(0,12),z=rnd(2,8),R=g*10+z,o=zieh(rnd(2,3),()=>{const k=[1,2,3][rnd(lv?1:0,lv+(lv<2?1:0))]||2;return fx(R*10**(k-1)+rnd(1,Math.min(9,10**(k-1)*(10-z))||1),k);},x=>wert_(x)>R/10+1e-9),f=zieh(6-o.length,()=>{const k=pick(lv===2?[2,3]:[2]);return pick([fx(R*10**(k-1)-rnd(1,9),k),fx(g*10**k+rnd(1,9),k),fx((R-1)*10**(k-1)+rnd(1,9),k)]);},x=>wert_(x)<R/10-1e-9);return tippB(`Welche Zahlen sind <b>größer als ${fx(R,1)}</b>?`,[...o,...f],o.length,`Vergleiche zuerst die Zehntel mit ${fx(R,1)}. Länger heißt nicht größer.`);}
+ const a=rnd(1,9),b=rnd(2,8),c=lv?rnd(1,9):null,kl=rnd(0,1);if(lv===0)return num(`Welche <b>größte Ziffer</b> passt? ${nw(`${a},${LZ} &lt; ${a},${b}`)}`,b-1,"",`${a},${b-1} ist gerade noch kleiner als ${a},${b}.`);
+ const z2=lv===2?`${a},${b}${c}`:`${a},${b}`,c1=rnd(1,9),w=lv===2?(kl?(c1<c?b:b-1):(c1>c?b:b+1)):(kl?b-1:b);if(w<0||w>9)return g1c(lv,i);return num(`Welche <b>${kl?"größte":"kleinste"} Ziffer</b> passt? ${nw(`${a},${LZ}${c1} ${kl?"&lt;":"&gt;"} ${z2}`)}`,w,"",`${dik(`${a},${w}${c1} ${kl?"&lt;":"&gt;"} ${z2}`)}, aber ${a},${kl?w+1:w-1<0?0:w-1}${c1} passt nicht mehr.`);}
+const ru=(n,k,s)=>Math.floor(n/10**(k-s)+.5+1e-9);      /* n/10^k auf s Stellen gerundet, als ganze Zahl */
+const ruW=(n,k,s)=>{const T=fx(n,k),z=T.replace(/\./g,"").split(",")[1][s];return`Entscheidend ist die ${ZT[s]}stelle: ${z}. Also ${+z>4?"aufrunden":"abrunden"}: ${nw(T+" ≈ "+erg(fx(ru(n,k,s),s)))}`;};
+function g1d(lv,i){const t=typ(i,5),A=["Ganze","Zehntel","Hundertstel"];
+ if(t<=1){const s=t===0?1:lv?2:0,k=Math.max(s+1,[2,3,3][lv]);let n=rnd(10**k,10**(k+1)*(lv?3:1));if(lv===2&&rnd(0,1))n=Math.floor(n/10**(k-s+1))*10**(k-s+1)+9*10**(k-s)+rnd(5,9)*10**(k-s-1);if(n%10===0)n++;return num(`Runde <b>${fx(n,k)}</b> auf <b>${A[s]}</b>.`,d_(ru(n,k,s),s),"",ruW(n,k,s));}
+ if(t===2){const s=lv===0?0:lv===1?1:rnd(1,2),R=rnd(11,98),k=s+(lv===2?rnd(1,2):1),h=10**(k-s),o=zieh(rnd(2,3),()=>fx(R*h+rnd(-Math.floor(h/2),Math.ceil(h/2)-1),k),x=>ru(Math.round(wert_(x)*10**k),k,s)===R),f=zieh(6-o.length,()=>fx(R*h+pick([rnd(Math.ceil(h/2),h),-rnd(Math.floor(h/2)+1,h)]),k),x=>ru(Math.round(wert_(x)*10**k),k,s)!==R);return tippB(`Welche Zahlen ergeben auf ${A[s]} gerundet <b>${fx(R,s)}</b>?`,[...o,...f],o.length,`Schau immer auf die ${ZT[s]}stelle: 0 bis 4 abrunden, 5 bis 9 aufrunden.`);}
+ if(t===3){const S=pick([[`Eine Playlist ist ${"#"} h lang.`,1,"h"],[`Ein Meerschweinchen wiegt ${"#"} kg.`,1,"kg"],[`Die Schrittzähler-App zeigt ${"#"} km.`,1,"km"],[`Ein Liter Benzin kostet ${"#"} €.`,2,"€"],[`Der Weitsprung war ${"#"} m weit.`,1,"m"]]),s=lv?S[1]:0,k=s+(lv===2?2:1);const n=ok0(10**k,6*10**k);return num(`${S[0].replace("#",fx(n,k))} Runde auf <b>${A[s]}</b>.`,d_(ru(n,k,s),s),S[2],ruW(n,k,s));}
+ const s=lv?rnd(1,2):1,k=s+(lv===0?1:lv===1?1:2);let n=ok0(10**k,9*10**k);if(lv===2&&rnd(0,2))n=Math.floor(n/100)*100+45+rnd(0,4);const w=ru(n,k,s),ok=rnd(0,1);let f=lv===2&&Math.floor(n/10)%10===4&&n%10>4?w+1:w+(n%10**(k-s)*2>=10**(k-s)?-1:1);return wf(`Stimmt das? ${nw(`${fx(n,k)} ≈ ${fx(ok?w:f,s)}`)} (auf ${A[s]} gerundet)`,ok,ruW(n,k,s)+(!ok&&f===w+1&&lv===2?" Nicht Schritt für Schritt runden!":""));}
+
+/* ===== Level 2: Addieren und subtrahieren ===== */
+function g2a(lv,i){const t=typ(i,5);
+ const z=()=>lv===0?[rnd(2,9),1]:lv===1?pick([[ok0(11,59),1],[ok0(3,29),2]]):[ok0(12,299),2];
+ if(t===0){let a=z(),b=z();if(lv===1&&a[1]===b[1])b=[ok0(3,29),3-a[1]];const k=Math.max(a[1],b[1]),s=a[0]*10**(k-a[1])+b[0]*10**(k-b[1]);return num(`Berechne im Kopf: <b>${T_(a)} + ${T_(b)}</b>`,d_(s,k),"",lv===0?`${a[0]} Zehntel + ${b[0]} Zehntel = ${s} Zehntel = ${erg(Z(d_(s,k)))}`:`${nw(glS([a,b]).join(" + ")+" = "+erg(Z(d_(s,k))))}`);}
+ if(t===1){let a,b,k,s;do{a=lv===0?[rnd(11,18),1]:z();b=lv===0?[rnd(3,9),1]:z();k=Math.max(a[1],b[1]);s=a[0]*10**(k-a[1])-b[0]*10**(k-b[1]);}while(s<=0||(lv===1&&a[1]===b[1]));return num(`Berechne im Kopf: <b>${T_(a)} − ${T_(b)}</b>`,d_(s,k),"",lv===0?`${a[0]} Zehntel − ${b[0]} Zehntel = ${s} Zehntel = ${erg(Z(d_(s,k)))}`:nw(glS([a,b]).join(" − ")+" = "+erg(Z(d_(s,k)))));}
+ if(t===2){const G=[1,pick([1,10]),pick([5,10,20])][lv],k=[1,2,2][lv],n=ok0(1,G*10**k-1);return num(`Wie viel fehlt von <b>${fx(n,k)}</b> bis <b>${G}</b>?`,d_(G*10**k-n,k),"",nw(`${G} − ${fx(n,k)} = ${erg(Z(d_(G*10**k-n,k)))}`));}
+ if(t===3){const k=[1,1,2][lv],a=ok0(2,[9,49,199][lv]),b=ok0(2,[9,49,199][lv]),p=rnd(0,1);return p?num(`Welche Zahl fehlt? <b>${LZ} + ${fx(b,k)} = ${Z(d_(a+b,k))}</b>`,d_(a,k),"",`Umkehroperation: ${nw(`${Z(d_(a+b,k))} − ${fx(b,k)} = ${erg(fx(a,k))}`)}`):num(`Welche Zahl fehlt? <b>${LZ} − ${fx(b,k)} = ${fx(a,k)}</b>`,d_(a+b,k),"",`Umkehroperation: ${nw(`${fx(a,k)} + ${fx(b,k)} = ${erg(Z(d_(a+b,k)))}`)}`);}
+ const N=pick(NAMEN),k=[1,1,2][lv],a=ok0(...[[12,29],[15,59],[205,890]][lv]),b=ok0(...[[3,9],[6,14],[35,199]][lv]),S=pick([[`Der Akkuroller ist heute ${fx(a,k)} km gefahren, dann noch einmal ${fx(b,k)} km. Wie viele Kilometer sind das zusammen?`,1,"km"],[`Der Schulrucksack von ${N} wiegt ${fx(a,k)} kg. Das Sportzeug mit ${fx(b,k)} kg kommt heraus. Wie schwer ist er jetzt?`,-1,"kg"],[`${N} springt ${fx(a,k)} m weit und verbessert sich um ${fx(b,k)} m. Wie weit ist der neue Sprung?`,1,"m"],[`Ein Download ist ${fx(a,k)} GB groß. ${fx(b,k)} GB sind schon geladen. Wie viel fehlt noch?`,-1,"GB"]]);return num(S[0],d_(a+S[1]*b,k),S[2],nw(`${fx(a,k)} ${S[2]} ${S[1]>0?"+":"−"} ${fx(b,k)} ${S[2]} = ${erg(Z(d_(a+S[1]*b,k))+" "+S[2])}`));}
+const AT=[()=>[[ok0(105,899),2],[ok0(105,899),2]],()=>{const a=[ok0(105,8999),2],b=[ok0(15,899),1];return shuffle([a,b]);},()=>shuffle([[ok0(1105,9899),3],[ok0(105,2899),pick([1,2])]])];
+function g2b(lv,i){const t=typ(i,5);
+ if(t<=1){const L=AT[t===1?Math.min(2,lv+1):lv]();return addK(`Berechne schriftlich: <b>${L.map(T_).join(" + ")}</b>`,L);}
+ if(t===2){let a,b;do{a=[ok0(105,899),2];b=[ok0(15,lv?999:99),1];}while(String(Math.floor(b[0]/10)).length===String(b[0]).length);const kv=2,iv=2,za=(v,x,o)=>rasterH([[null,...x],["+",...v]],[[1,0,x.length]],1),X=spal(a,3,2),ri=za(spal(b,3,2),X),bd=String(b[0]),re=Array(5-bd.length).fill(null).concat(bd.split("").map((c,j)=>j===bd.length-2?c+KM:c)),f1=za(re,X),li=[...bd.split("").map((c,j)=>j===bd.length-2?c+KM:c)];const o1=li.concat(Array(5-li.length).fill(null)),f2=za([null].concat(o1).slice(0,5),X);const F_=[f1,f2].filter(x=>x!==ri);return mc(`Welche Zahlen stehen <b>richtig untereinander</b>? ${T_(a)} + ${T_(b)}`,"",ri,F_,"Komma unter Komma: Einer unter Einer, Zehntel unter Zehntel.");}
+ if(t===3){const L=lv===0?[[ok0(105,499),2],[ok0(105,499),2]]:lv===1?[[ok0(105,999),2],[ok0(15,99),1],[ok0(105,999),2]]:shuffle([[ok0(1105,9899),3],[ok0(15,299),1],[ok0(105,2999),2]]);return addK(`Berechne schriftlich: <b>${L.map(T_).join(" + ")}</b>`,L);}
+ const pr=()=>rnd(1,[4,9,14][lv])*100+pick([19,29,39,45,49,59,79,89,95,99]),n=[2,3,3][lv],P=Array.from({length:n},pr),S=pick(["Im Kiosk kaufst du Dinge für","Im Schwimmbad bezahlst du für Eis und Pommes","Für das Klassenfest kosten die Zutaten","In der Spiele-App kosten die Extras"]);return addK(`${S} <b>${P.map(g2).join(", ").replace(/, ([^,]*,[^,]*)$/," und $1")}</b>. Wie viel ist das zusammen?`,P.map(p=>[p,2]),{eh:"€"});}
+function g2c(lv,i){const t=typ(i,5);
+ if(t===0){let a,b;do{a=ok0(...[[305,989],[1205,9899],[2105,9899]][lv]);b=ok0(...[[105,689],[305,8999],[1105,8999]][lv]);}while(a-b<30);const k=[2,2,3][lv];return subK(`Berechne schriftlich: <b>${fx(a,k)} − ${fx(b,k)}</b>`,[[a,k],[b,k]]);}
+ if(t===1){let a,b,ka,kb;do{ka=lv===2?rnd(1,2):1;kb=lv===2?3:2;a=ok0(31*10**(ka-1),[99,299,99*10**(ka-1)][lv]);b=ok0(105*10**(kb-2),899*10**(kb-2));}while(a*10**(kb-ka)-b<20);return subK(`Berechne schriftlich: <b>${fx(a,ka)} − ${fx(b,kb)}</b>`,[[a,ka],[b,kb]]);}
+ if(t===2){const G=rnd(...[[5,9],[10,30],[20,90]][lv]),k=[1,2,rnd(2,3)][lv],b=ok0(12*10**(k-1),(G-1)*10**k);return subK(`Berechne schriftlich: <b>${G} − ${fx(b,k)}</b>`,[[G,0],[b,k]]);}
+ if(t===3){const S=pick([[`Du bezahlst mit einem ${"G"}-€-Schein. Der Einkauf kostet #.`,"Wie viel bekommst du zurück?","€",[5,10,20,50]],["Der Schwimmkurs geht über G km. Du bist schon # km geschwommen.","Wie viele Kilometer fehlen noch?","km",[2,3,5]],["Auf dem Tablet sind G GB frei. Ein Spiel braucht # GB.","Wie viel Speicher ist danach noch frei?","GB",[8,16,32]]]),G=pick(S[3]),k=2,b=ok0(Math.max(35,G*30),G*95);if(lv===0&&S[2]==="€"){}const e=S[2]==="€";return subK(`${S[0].replace("G",G).replace("#",e?g2(b):fx(b,k))} ${S[1]}`,[[G,0],[b,k]],{eh:S[2]});}
+ const k=[1,2,2][lv];let a,b;do{a=ok0(...[[31,99],[305,999],[1105,9999]][lv]);b=ok0(...[[12,79],[105,899],[305,8999]][lv]);}while(a-b<10||(a%10)>=(b%10));const ok=rnd(0,1),w=a-b,f=w+pick([10,2*((b%10)-(a%10))]);return wf(`Prüfe mit der Probe: ${nw(`${fx(a,k)} − ${fx(b,k)} = ${fx(ok?w:f,k)}`)}`,ok,`Probe: ${nw(`${fx(ok?w:f,k)} + ${fx(b,k)} = ${fx((ok?w:f)+b,k)}`)}. ${ok?"Das passt.":`Richtig ist ${erg(fx(w,k))}.`}`);}
+function g2d(lv,i){const t=typ(i,5),k=[1,1,2][lv],Z10=10**k;
+ const gt=()=>{let a,b,c;do{a=ok0(11,[59,99,499][lv]);b=(Z10-a%Z10)+Z10*rnd(1,[3,6,4][lv]);c=ok0(12,[69,99,499][lv]);}while((c+a)%Z10===0||(c+b)%Z10===0||a===b);return[a,b,c];};
+ if(t===0){const [a,b,c]=gt();const L=lv===2?shuffle([a,c,b]):[a,c,b],s=a+b+c;return num(`Rechne geschickt: <b>${L.map(x=>fx(x,k)).join(" + ")}</b>`,d_(s,k),"",`${nw(`${fx(a,k)} + ${fx(b,k)} = ${Z((a+b)/Z10)}`)}, dann ${nw(`${Z((a+b)/Z10)} + ${fx(c,k)} = ${erg(Z(d_(s,k)))}`)}`);}
+ if(t===1){const [a,b,c]=gt(),f=x=>fx(x,k);return mc(`${nw(`<b>${f(a)} + ${f(c)} + ${f(b)}</b>`)}<br>Welche beiden rechnest du zuerst zusammen?`,"",`${f(a)} und ${f(b)}`,[`${f(a)} und ${f(c)}`,`${f(c)} und ${f(b)}`],`${f(a)} + ${f(b)} = ${Z((a+b)/Z10)}, das ist eine ganze Zahl.`);}
+ if(t===2){const n=[2,3,3][lv],mk=()=>{const g=rnd(2,[9,19,39][lv]);return g*100+pick([-9,-12,-18,8,13,17,21]);},m=lv&&rnd(0,1),P=Array.from({length:m?2:n},mk);if(m)P.sort((x,y)=>y-x);const R_=P.map(x=>Math.round(x/100)),e=m?R_[0]-R_[1]:R_.reduce((a,b)=>a+b,0);if(e<2)return g2d(lv,i);const op=m?" − ":" + ";return mc(`Welcher <b>Überschlag</b> passt zu ${nw(P.map(x=>fx(x,2)).join(op))}?`,"",`≈ ${e}`,[`≈ ${e*10}`,`≈ ${e+[4,6,9][lv]}`,`≈ ${e>5?e-4:Math.round(e*2+3)}`],`Auf ganze Zahlen runden: ${nw(R_.join(op)+" = "+erg(e))}`);}
+ if(t===3){const G=pick([[5,10],[10,20],[20,50]][lv]),n=[2,3,4][lv];let P,s;do{P=Array.from({length:n},()=>rnd(Math.floor(G*12/n*2),Math.floor(G*150/n)));s=P.reduce((a,b)=>a+b,0);}while(Math.abs(s-G*100)<G*3||Math.abs(s-G*100)>G*30||P.some(x=>x<79||x%10===0)||Math.ceil(0)>0||(s<G*100&&P.reduce((a,x)=>a+Math.ceil(x/100),0)>G));return jn(`Du hast <b>${G} €</b>. Du möchtest Dinge für <b>${P.map(g2).join(", ")}</b> kaufen. Reicht das Geld?`,s<=G*100,`${s<=G*100?`Jeden Preis aufrunden: ${P.map(x=>Math.ceil(x/100)+" €").join(" + ")} = ${P.reduce((a,x)=>a+Math.ceil(x/100),0)} €. Das reicht sicher.`:`Zusammen sind es ${g2(s)}. Das ist mehr als ${G} €.`}`);}
+ const N=pick(NAMEN),a=ok0(...[[12,49],[115,389],[205,789]][lv]),b=ok0(...[[12,39],[105,389],[205,589]][lv]),k2=lv?2:1,G=Math.ceil((a+b)/10**k2)+rnd(1,3),S=pick([[`Die Klettertour ist ${G} km lang. Vormittags schafft ${N} ${fx(a,k2)} km, nachmittags ${fx(b,k2)} km. Wie viele Kilometer fehlen noch?`,"km"],[`Auf dem Handy sind ${G} GB frei. ${N} lädt ein Spiel mit ${fx(a,k2)} GB und ein Video mit ${fx(b,k2)} GB. Wie viel Speicher bleibt frei?`,"GB"],[`Ein Paket darf ${G} kg wiegen. Darin liegen schon ${fx(a,k2)} kg Bücher und ${fx(b,k2)} kg Spielzeug. Wie viel darf noch hinein?`,"kg"]]),r=G*10**k2-a-b;return num(S[0],d_(r,k2),S[1],`${nw(`${fx(a,k2)} ${S[1]} + ${fx(b,k2)} ${S[1]} = ${Z(d_(a+b,k2))} ${S[1]}`)}, dann ${nw(`${G} ${S[1]} − ${Z(d_(a+b,k2))} ${S[1]} = ${erg(Z(d_(r,k2))+" "+S[1])}`)}`);}
+
+/* ===== Level 3: Multiplizieren ===== */
+const zp=lv=>pick([[10,100],[10,100,1000],[10,100,1000]][lv]);
+function g3a(lv,i){const t=typ(i,5),p=zp(lv),nu=String(p).length-1,k=[rnd(1,2),2,rnd(1,3)][lv],n=ok0(...[[11,999],[105,9999],[3,9999]][lv]),st=`${nu} ${nu===1?"Null":"Nullen"}, also ${nu} ${nu===1?"Stelle":"Stellen"}`;
+ if(t===0)return num(`Berechne: <b>${fx(n,k)} · ${lang(p)}</b>`,d_(n,k)*p,"",`${lang(p)} hat ${st} nach rechts: ${erg(Z(rund(d_(n,k)*p)))}`);
+ if(t===1){const K=lv===0?rnd(0,1):rnd(0,2),m=lv===0&&K===0?ok0(11,999):n;if(K+nu>5)return g3a(lv,i);return num(`Berechne: <b>${Z(d_(m,K))} : ${lang(p)}</b>`,rund(m/10**K/p),"",`${lang(p)} hat ${st} nach links: ${erg(Z(rund(m/10**K/p)))}`);}
+ if(t===2){const mal=rnd(0,1),a=d_(n,k),e=mal?rund(a*p):rund(a/p);if(!mal&&k+nu>5)return g3a(lv,i);return mc(`Welche Zahl fehlt? <b>${Z(a)} ${mal?"·":":"} ${LZ} = ${Z(e)}</b>`,"",lang(p),[10,100,1000,10000].filter(x=>x!==p).map(lang),`Das Komma ist ${nu} ${nu===1?"Stelle":"Stellen"} gewandert, also ${erg(lang(p))}.`);}
+ if(t===3){const c=ok0(...[[12,89],[105,899],[1005,9899]][lv]),k2=[1,2,3][lv],S=pick([[`Ein Blatt Papier ist ${fx(ok0(8,12),2)} mm dick.`,0],[`Ein Bonbon wiegt # g.`,"g","Wie viel wiegen @ Bonbons?"],[`Eine Runde auf der Rennstrecke ist # km lang.`,"km","Wie lang sind @ Runden?"],[`Ein Sticker ist # cm breit.`,"cm","Wie lang ist eine Reihe aus @ Stickern?"],[`Ein Känguru springt mit jedem Sprung # m weit.`,"m","Wie weit kommt es mit @ Sprüngen?"]].slice(1));return num(`${S[0].replace("#",fx(c,k2))} ${S[2].replace("@",lang(p))}`,rund(d_(c,k2)*p),S[1],`${nw(`${lang(p)} · ${fx(c,k2)} ${S[1]} = ${erg(Z(rund(d_(c,k2)*p))+" "+S[1])}`)}`);}
+ if(lv===0){const a=d_(ok0(11,99),1);return num(`Welche Zahl fehlt? <b>${LZ} · 10 = ${Z(rund(a*10))}</b>`,a,"",`Rückwärts: ${nw(`${Z(rund(a*10))} : 10 = ${erg(Z(a))}`)}`);}
+ const q=pick([10,100,1000].filter(x=>x!==p)),a=d_(n,2),e=rund(a*p/q);if(Math.abs(e*1e5-Math.round(e*1e5))>1e-6)return g3a(lv,i);return num(`Berechne: <b>${Z(a)} · ${lang(p)} : ${lang(q)}</b>`,e,"",`${nw(`${Z(a)} · ${lang(p)} = ${Z(rund(a*p))}`)}, dann ${nw(`: ${lang(q)} = ${erg(Z(e))}`)}`);}
+function g3b(lv,i){const t=typ(i,5),x=rnd(2,9),y=rnd(2,9),kx=[0,1,rnd(1,2)][lv],ky=[1,1,2][lv],nk=kx+ky,w=()=>`Ohne Komma: ${x} · ${y} = ${x*y}. Zusammen ${nk===1?"1 Stelle":nk+" Stellen"} nach dem Komma: ${erg(Z(d_(x*y,nk)))}`;
+ if(t<=1){const v=t===1&&lv===0?1:0;if(v){const a=ok0(11,45);return num(`Berechne im Kopf: <b>${y} · ${fx(a,1)}</b>`,d_(a*y,1),"",`${y} · ${a} Zehntel = ${a*y} Zehntel = ${erg(Z(d_(a*y,1)))}`);}const [A,C]=rnd(0,1)?[fx(x,kx),fx(y,ky)]:[fx(y,ky),fx(x,kx)];return num(`Berechne im Kopf: <b>${A} · ${C}</b>`,d_(x*y,nk),"",w());}
+ if(t===2){const a=rnd(2,9),b=rnd(2,9),k=lv===2?2:1,N=10**(1+k);return mc(`Welche Rechnung passt zu <b>0,${a} · ${fx(b,k)}</b>?`,"",nw(`${B(a,10)} · ${B(b,10**k)} = ${B(a*b,lang(N))}`),[nw(`${B(a,10)} · ${B(b,10**k)} = ${B(a*b,lang(N/10))}`),nw(`${B(a,10)} · ${B(b,10**k)} = ${B(a+b,lang(N))}`),nw(`${B(10,a)} · ${B(b,10**k)} = ${B(10*b,a*10**k)}`)],`Zähler mal Zähler, Nenner mal Nenner: ${nw(`${Bf(a*b,lang(N))} = ${erg(Z(d_(a*b,1+k)))}`)}`);}
+ if(t===3){const k1=[1,1,2][lv],kb=[0,1,1][lv];return num(`Welche Zahl fehlt? <b>${LZ} · ${fx(y,kb)} = ${Z(d_(x*y,k1+kb))}</b>`,d_(x,k1),"",`${x} · ${y} = ${x*y}. Es ${k1===1?"fehlt noch eine Stelle":"fehlen noch zwei Stellen"} nach dem Komma: ${erg(fx(x,k1))}`);}
+ const S=pick(lv===0?[["Ein Kaugummi kostet 0,# €. Wie viel kosten @ Kaugummis?","€"],["Ein Becher fasst 0,# l. Wie viel Liter passen in @ Becher?","l"],["Eine Runde ist 0,# km lang. Wie weit sind @ Runden?","km"]]:[["Ein Beet ist 0,# m lang und 0,@ m breit. Wie groß ist die Fläche?","m²"],["1 kg Kräuter kostet # €. Wie viel kosten 0,@ kg?","€"],["Ein Meter Band wiegt 0,# g. Wie viel wiegen 0,@ m?","g"]]),dz=/0,#/.test(S[0])?1:0,d2=/0,@/.test(S[0])?1:0;return n1(S[0].replace("#",x).replace("@",y),d_(x*y,dz+d2),S[1],`${x} · ${y} = ${x*y}, ${dz+d2===1?"eine Stelle":dz+d2+" Stellen"} nach dem Komma: ${erg(S[1]==="€"?geld(d_(x*y,dz+d2)):Z(d_(x*y,dz+d2))+" "+S[1])}`);}
+const MF=lv=>{let a,b;do{a=[[ok0(105,489),2],[ok0(12,98),1],[ok0(105,898),2]][lv];b=[[rnd(3,9),0],[ok0(12,48),1],[ok0(12,78),1]][lv];}while(a[0]*b[0]%10===0);return[a,b];};
+function g3c(lv,i){const t=typ(i,5);
+ if(t<=1){const [a,b]=MF(t===1&&lv===0?0:lv);return mulK(`Berechne schriftlich: <b>${T_(a)} · ${T_(b)}</b>`,a,b);}
+ if(t===2){let a,b;do{a=ok0(12,[39,69,98][lv]);b=ok0(12,[29,59,98][lv]);}while(a*b%10===0);const ka=[0,1,rnd(1,3)][lv],kb=[1,1,rnd(1,2)][lv];return num(`Du weißt: ${a} · ${b} = ${lang(a*b)}. Wie viel ist dann <b>${fx(a,ka)} · ${fx(b,kb)}</b>?`,d_(a*b,ka+kb),"",`Zusammen ${ka+kb===1?"1 Stelle":ka+kb+" Stellen"} nach dem Komma: ${erg(Z(d_(a*b,ka+kb)))}`);}
+ if(t===3){const ka=rnd(lv===2?1:0,[1,2,3][lv]),kb=rnd(1,[2,2,3][lv]),a=[3,7,9,13,17,21,33][rnd(0,6)]+(ka>1?200:0),b=[3,7,9,11,23,27][rnd(0,5)]+(kb>1?400:0);return num(`Wie viele <b>Stellen nach dem Komma</b> hat das Ergebnis von ${nw(`${fx(a,ka)} · ${fx(b,kb)}`)}?`,ka+kb,"",`${ka} + ${kb} = ${erg(ka+kb)}`);}
+ let a,p;do{a=ok0(...[[2,6],[12,38],[115,289]][lv]);p=ok0(...[[105,489],[12,48],[12,48]][lv]);}while(a*p%10===0);const S=pick([["Eine Bahnfahrt mit dem Autoscooter kostet","€"]]);if(lv===0)return mulK(`Ein Comic kostet <b>${g2(p)}</b>. Wie viel kosten <b>${a} Comics</b>?`,[p,2],[a,0],{eh:"€"});const X=pick([[`Ein Teppich ist ${fx(a,lv)} m lang und ${fx(p,1)} m breit. Wie groß ist der Flächeninhalt?`,"m²"],[`Eine Runde um den See ist ${fx(p,1)} km lang. Der Fuchs fährt ${fx(a,lv)} Runden mit dem Roller. Wie weit ist das?`,"km"]]);return mulK(X[0],[a,lv],[p,1],{eh:X[1]});}
+function g3d(lv,i){const t=typ(i,5);let a,b,ka,kb,A,C;do{ka=[1,1,rnd(1,2)][lv];kb=[0,1,rnd(1,2)][lv];a=ok0(ka===1?18:205,ka===1?[69,98,98][lv]:989);b=kb===0?rnd(3,9):ok0(kb===1?12:105,kb===1?98:989);A=Math.round(a/10**ka);C=Math.round(b/10**kb);}while(a*b%10===0||A<2||C<2||Math.abs(A*C/(a*b/10**(ka+kb))-1)>.2);const P=a*b,k=ka+kb,X=nw(`${fx(a,ka)} · ${fx(b,kb)}`),ue=`Überschlag: ${nw(`${A} · ${C} = ${A*C}`)}`;
+ if(t===0)return mc(`Du rechnest ${a} · ${b} = ${lang(P)}. Wo sitzt das Komma bei <b>${X}</b>?`,"",fx(P,k),[fx(P,k+1),k>1?fx(P,k-1):lang(P*10),k>1?lang(P):fx(P,k+2)],`${ue}, also ${erg(fx(P,k))}`);
+ if(t===1){const ok=rnd(0,1),f=pick([k-1,k+1]);return wf(`Prüfe mit einem Überschlag: ${nw(`${X} = ${fx(P,ok?k:f)}`)}`,ok,`${ue}. ${ok?"Das passt.":"Richtig ist "+erg(fx(P,k))+"."}`);}
+ if(t===2){const g=ok0(12,98),kl=rnd(0,1),f=kl?[rnd(2,9),1]:lv===0?[rnd(2,9),0]:[ok0(11,29),1];if(lv===2&&rnd(0,1)){f[0]=kl?ok0(91,99):ok0(101,109);f[1]=2;}const gr=rnd(0,1);return jn(`Ohne zu rechnen: Ist das Ergebnis von ${nw(`${fx(g,1)} · ${T_(f)}`)} <b>${gr?"größer":"kleiner"} als ${fx(g,1)}</b>?`,gr?V_(f)>1:V_(f)<1,`${T_(f)} ist ${V_(f)<1?"kleiner":"größer"} als 1, also wird das Ergebnis ${V_(f)<1?"kleiner":"größer"} als ${fx(g,1)}.`);}
+ if(t===3)return mc(`Welcher <b>Überschlag</b> passt zu ${X}?`,"",nw(`${A} · ${C} = ${A*C}`),[nw(`${A*10} · ${C} = ${A*C*10}`),nw(`${A} · ${C+3} = ${A*(C+3)}`),nw(`${A} + ${C} = ${A+C}`)],"Runde beide Zahlen auf ganze Zahlen.");
+ const G=pick([[12,24,18],[24,36,48],[36,48,72]][lv]),T=[...Array(G).keys()].slice(2).filter(x=>G%x===0),k2=[1,2,2][lv],o=zieh(rnd(2,3),()=>{const x=pick(T),j=rnd(0,k2);return nw(`${fx(x,j)} · ${fx(G/x,k2-j)}`);}),f=zieh(6-o.length,()=>{const x=pick(T),j=rnd(0,1);return nw(`${fx(x,j)} · ${fx(G/x,k2-j+1)}`);});return tippB(`Welche Rechnungen ergeben <b>${fx(G,k2)}</b>?`,[...o,...f],o.length,`Das Ergebnis braucht genau ${k2===1?"eine Stelle":k2+" Stellen"} nach dem Komma.`);}
+
+/* ===== Level 4: Dividieren ===== */
+const DN_=lv=>{let b,q,a;do{b=rnd(...[[2,6],[3,9],[4,12]][lv]);q=ok0(...[[111,289],[105,489],[205,899]][lv]);a=q*b;}while(a%10===0||a<b*100||b===10);return[[a,2],b];};
+function g4a(lv,i){const t=typ(i,5);
+ if(t===0){const b=rnd(2,9),q=rnd(2,9),k=[1,rnd(1,2),rnd(2,3)][lv];return num(`Berechne im Kopf: <b>${fx(b*q,k)} : ${b}</b>`,d_(q,k),"",`${b*q} ${ZT[k-1]} : ${b} = ${q} ${ZT[k-1]} = ${erg(fx(q,k))}`);}
+ if(t===1){const [a,b]=DN_(lv);return divK(`Berechne schriftlich: <b>${T_(a)} : ${b}</b>`,a,b);}
+ if(t===2){let b,q,a;do{b=rnd(...[[3,6],[4,9],[6,12]][lv]);q=ok0(12,[89,98,98][lv]);a=q*b;}while(a%10===0||a>=b*100||a<100||b===10);return divK(`Berechne schriftlich: <b>${fx(a,2)} : ${b}</b>`,[a,2],b);}
+ if(t===3){const [a,b]=DN_(lv),q=a[0]/b;return mc(`Welches Ergebnis kann stimmen? <b>${T_(a)} : ${b}</b>`,"",fx(q,2),[fx(q,1),fx(q,3),fx(q+200+rnd(1,9),2)],`Überschlag: ${T_(a)} : ${b} ist ungefähr ${Math.round(q/100)}. Probe: ${nw(`${b} · ${fx(q,2)} = ${T_(a)}`)}`);}
+ let b,q;do{b=rnd(...[[2,5],[3,8],[6,12]][lv]);q=ok0(...[[105,289],[115,489],[215,689]][lv]);}while(q*b%10===0&&lv<2||b===10);const S=pick([`<b>${b} Kinokarten</b> kosten zusammen <b>${g2(b*q)}</b>. Wie viel kostet eine Karte?`,`<b>${b} Kinder</b> teilen sich die Rechnung von <b>${g2(b*q)}</b> gerecht. Wie viel zahlt jedes Kind?`,`Ein Pack mit <b>${b} Heften</b> kostet <b>${g2(b*q)}</b>. Wie viel kostet ein Heft?`]);return divK(S,[b*q,2],b,{eh:"€"});}
+function g4b(lv,i){const t=typ(i,5);
+ if(t===0){const b=pick([[2,4,5],[4,8],[8,12,16]][lv]);let a;do a=rnd(b+1,[29,59,95][lv]);while(a%b===0||(a*1000)%b||(lv===2&&(a*10)%b===0));return divK(`Rechne nach dem Komma weiter: <b>${a} : ${b}</b>`,[a,0],b);}
+ if(t===1){const b=pick([[4,5,8],[8],[12,16,24]][lv]);let a;do a=rnd(1,b-1);while((a*1000)%b||a*10%b===0&&lv);return divK(`Rechne nach dem Komma weiter: <b>${a} : ${b}</b>`,[a,0],b);}
+ if(t===2){const X=pick([[[1,2],[1,4],[3,2],[1,5],[3,4],[2,5]],[[1,4],[3,4],[3,5],[5,4],[1,8],[7,2],[9,4]],[[1,8],[3,8],[5,8],[7,8],[7,4],[11,8],[13,4]]][lv]);return num(`Berechne im Kopf: <b>${X[0]} : ${X[1]}</b>`,X[0]/X[1],"",nw(`${X[1]} · ${Z(X[0]/X[1])} = ${X[0]}`)+`, also ${erg(Z(X[0]/X[1]))}`);}
+ if(t===3){const b=pick([[2,4,5],[4,6,8],[8,12,15]][lv]);let a;do a=ok0(b*10+3,[99,199,399][lv]);while(a%b===0||(a*100)%b);return divK(`Berechne schriftlich: <b>${fx(a,1)} : ${b}</b>`,[a,1],b);}
+ const b=pick([[2,4,5],[4,5,8],[8,12,16]][lv]);let a;do a=rnd(1,[19,39,60][lv]);while(a%b===0||a*1000%b);const S=pick([["# l Apfelschorle werden auf @ Kannen verteilt. Wie viel Liter kommen in jede Kanne?","l"],["Ein # m langes Seil wird in @ gleich lange Stücke geschnitten. Wie lang ist ein Stück?","m"],["Die Staffel läuft # km. Alle @ Kinder laufen gleich weit. Wie weit läuft jedes Kind?","km"]]);return divK(S[0].replace("#",a).replace("@",b),[a,0],b,{eh:S[1]});}
+const RE_="Im <b>Divisor</b> darf kein Komma mehr stehen! ";
+function dDZ(lv){for(;;){const kb=[1,rnd(1,2),2][lv],b=lv===0?rnd(2,9):lv===1?(kb===1?rnd(2,9):pick([2,3,4,5,6,8,15,25])):pick([4,6,8,12,15,24,25,35]),q=rnd(...[[2,30],[3,60],[12,95]][lv]),kq=[0,rnd(0,1),rnd(0,1)][lv],a=b*q,ka=kb+kq;if(b%10===0||q%10===0&&kq||a%10===0&&kq||q<2)continue;return{a:[a,ka],b:[b,kb],q:d_(q,kq),S:[a,kq]};}}
+const dzT=D=>{let n=D.a[0],k=D.a[1];while(k&&n%10===0){n/=10;k--;}return`${fx(n,k)} : ${T_(D.b)}`;},dzW=D=>`${RE_}Beide Kommas ${D.b[1]} ${D.b[1]===1?"Stelle":"Stellen"} nach rechts: ${nw(`${Z(V_(D.S))} : ${D.b[0]} = ${erg(Z(D.q))}`)}`;
+function g4c(lv,i){const t=typ(i,5),D=dDZ(lv);
+ if(t===0){const b=rnd(2,9),q=rnd(2,9),k=[1,1,2][lv],kq=lv===2?rnd(0,1):0;return num(`Berechne im Kopf: <b>${Z(d_(b*q,k+kq))} : ${fx(b,k)}</b>`,d_(q,kq),"",dzW({a:[b*q,k+kq],b:[b,k],q:d_(q,kq),S:[b*q,kq]}));}
+ if(t===1)return mehr("Verschiebe bei beiden Zahlen das Komma. Berechne dann.",[nw(`${dzT(D)} = `),{s:V_(D.S),w:4.6},` : ${D.b[0]} = `,{s:D.q,w:4.2}],nw(`${Z(V_(D.S))} : ${D.b[0]} = ${Z(D.q)}`),dzW(D));
+ if(t===2){const u=ok0(12,98),v=rnd(2,9),j=[1,2,2][lv],w=(x,y)=>nw(`${Z(rund(x))} : ${Z(rund(y))}`),x=u/10,y=v/10**j,o=shuffle([w(x*10,y*10),w(x*100,y*100),w(x/10,y/10),w(x*1000,y*1000)]).slice(0,rnd(2,3)),f=shuffle([w(x,y*10),w(x*10,y),w(x*100,y*10),w(x/10,y*10),w(x*10,y*100)]).slice(0,6-o.length);return tippB(`Welche Divisionen haben <b>dasselbe Ergebnis</b> wie ${nw(`<b>${w(x,y)}</b>`)}?`,[...o,...f],o.length,"Das Ergebnis bleibt gleich, wenn das Komma bei beiden Zahlen gleich weit in dieselbe Richtung wandert.");}
+ if(t===3){if(rnd(0,1)||lv===0)return mc(`Womit rechnest du weiter? <b>${dzT(D)}</b>`,"",nw(`${Z(V_(D.S))} : ${D.b[0]}`),[nw(`${Z(V_(D.a))} : ${D.b[0]}`),nw(`${Z(rund(V_(D.S)*10))} : ${D.b[0]}`),nw(`${Z(V_(D.S))} : ${T_(D.b)}`)],dzW(D));let a,b;do{b=rnd(3,9);a=ok0(b*12,b*98);}while(a%b||a%10===0);const kb=lv,kq=1;return Object.assign(divK(`Berechne schriftlich: <b>${fx(a,kb+kq)} : ${fx(b,kb)}</b>`,[a,kq],b,{hilf:`Das Komma ist schon bei beiden Zahlen ${kb} ${kb===1?"Stelle":"Stellen"} nach rechts gewandert.`}));}
+ const kb=[1,2,2][lv],b=pick([[2,3,4,5,6],[15,25,20,30],[12,15,24,35,45]][lv]),q=rnd(...[[4,18],[6,24],[12,36]][lv]),A=Z(d_(b*q,kb)),C=Z(d_(b,kb)),S=pick([["# kg Gummibärchen werden in Tüten zu je @ kg gefüllt. Wie viele Tüten werden das?","kg"],["Aus # l Limo werden Gläser mit je @ l eingeschenkt. Wie viele Gläser werden voll?","l"],["Ein # m langes Brett wird in Stücke zu je @ m gesägt. Wie viele Stücke werden das?","m"]]);return num(S[0].replace("#",A).replace("@",C),q,"",`${nw(`${A} ${S[1]} : ${C} ${S[1]}`)}. Kommas verschieben: ${nw(`${b*q} : ${b} = ${erg(q)}`)}`);}
+const PR=lv=>{for(;;){const m=pick([[2,4,5],[2,4,5,8,12,15],[3,4,6,8,12,15,18,25]][lv]),p=rnd(...[[11,39],[21,98],[23,149]][lv])*(lv===0?20:10);if(m*p%100||m===10)continue;return{m,p,c:m*p/10};}};
+function g4d(lv,i){const t=typ(i,4),W=pick(["Nüsse","Käse","Weintrauben","Gummibärchen","Müsli"]),X=PR(lv),kg=x=>`${fx(x.m,1)} kg`,we_=x=>`${nw(`${EUR(x.c)} : ${fx(x.m,1)}`)}, Kommas verschieben: ${nw(`${Z(rund(x.c/10))} : ${x.m} = ${Z(x.p/100)}`)}`;
+ if(t===0)return n1(`<b>${kg(X)}</b> ${W} kosten <b>${g2(X.c)}</b>. Wie viel kostet <b>1 kg</b>?`,X.p/100,"€",we_(X)+`, also ${erg(g2(X.p))}`);
+ if(t===1||t===3){let Y,z=0;do Y=PR(lv);while(z++<400&&(Y.m===X.m||Y.p===X.p||Math.abs(Y.p-X.p)>[200,150,90][lv]||(X.c<Y.c)===(X.p<Y.p)&&z<200));const [a,b]=X.p<Y.p?[X,Y]:[Y,X],T=x=>`${kg(x)} für ${g2(x.c)}`;
+  if(t===1)return mc(`Zwei Packungen ${W}. Welche ist <b>je Kilogramm günstiger</b>?`,"",T(a),[T(b)],`1 kg kostet bei ${T(a)}: ${erg(g2(a.p))}, bei ${T(b)}: ${g2(b.p)}`);
+  return n1(`Packung A: ${T(X)}. Packung B: ${T(Y)}. Wie viel ist <b>1 kg</b> bei der günstigeren Packung <b>billiger</b>?`,(b.p-a.p)/100,"€",`1 kg kostet ${g2(a.p)} oder ${g2(b.p)}. Unterschied: ${erg(g2(b.p-a.p))}`);}
+ const n=rnd(...[[4,9],[6,15],[8,24]][lv]),p=ok0(...[[35,95],[45,189],[115,345]][lv]),r=lv===2?rnd(5,Math.min(95,p-1)):0,w=pick(["Fahrten auf dem Rummel","Sticker-Päckchen","Kugeln Eis","Lose"]);return num(`Du hast <b>${g2(n*p+r)}</b>. Es kostet jeweils <b>${g2(p)}</b>. Wie viele ${w} kannst du bezahlen?`,n,"",`${nw(`${g2(n*p+r)} : ${g2(p)}`)}. Kommas verschieben: ${nw(`${lang(n*p+r)} : ${p} = ${erg(n)}${r?" Rest "+r:""}`)}`);}
+
+/* ===== Level 5: Bruch, Dezimalzahl, Prozent ===== */
+const BDP=a=>`${zuH(a)} = ${erg(Z(zh(a)/100))}`;
+function g5a(lv,i){const t=typ(i,5),a=pick(DP[lv]);
+ if(t===0)return num(`Schreibe als Dezimalzahl: ${E(a)}`,a[0]/a[1],"",a[1]===2||a[1]===5?`${EW(a,10)} = ${erg(Z(a[0]/a[1]))}`:BDP(a));
+ if(t===1){const s=lv===0?1:2,n=lv===0?rnd(1,9):lv===1?zh(pick(D2)):zh(pick(D3)),x=lv===0?n:n;return bru(`Schreibe <b>${Z(d_(x,s))}</b> als Bruch${lv?". Kürze <b>vollständig</b>.":"."}`,...(lv?kz(x,10**s):[x,10**s]),`${Bf(x,10**s)}${ggT(x,10**s)>1?` = ${erg(Q(kz(x,10**s)))}`:""}`,"",lv?{voll:1}:{});}
+ if(t===2){const N=lv===0?pick([10,100]):100,b=lv===0?pick(N===10?[[1,2],[1,5],[2,5],[3,5],[4,5]]:[[1,4],[3,4],[7,10],[1,2]]):a;return lue(`Erweitere oder kürze auf <b>${N===10?"Zehntel":"Hundertstel"}</b>.`,`${E(b)} = `,b[0]*N/b[1],N,"z",`${b[1]} · ${N/b[1]} = ${N}, also auch den Zähler mit ${N/b[1]} multiplizieren.`);}
+ if(t===3){const d=Math.round(zh(a))+pick(lv===0?[-20,10,0]:lv===1?[-5,4,0,-10]:[-1,2,0,1]);if(d<=0||d>=100)return g5a(lv,i);return vz("Welches Zeichen gehört in das Kästchen?",E(a),Z(d/100),a[0]/a[1],d/100,`${E(a)} = ${Z(zh(a)/100)}`);}
+ const o=zieh(rnd(2,3),()=>{const x=pick(DP[lv]);return`${E(x)} = ${Z(zh(x)/100)}`;}),f=zieh(6-o.length,()=>{const x=pick(DP[lv]),y=pick([zh(x)/1000,(x[0]*10+x[1])/100,zh(x)/100+.1,x[0]*10/100]);return Math.abs(y-x[0]/x[1])<1e-9||y>=1.3?null:`${E(x)} = ${Z(rund(y))}`;});return tippB("Was stimmt?",[...o.map(nw),...f.map(nw)],o.length,"Schreibe jeden Bruch zuerst mit dem Nenner 10 oder 100.");}
+const PF=[[1,3,"","3"],[2,3,"","6"],[1,6,"1","6"],[5,6,"8","3"],[1,9,"","1"],[2,9,"","2"],[4,9,"","4"],[5,9,"","5"],[7,9,"","7"],[8,9,"","8"],[1,11,"","09"],[2,11,"","18"],[3,11,"","27"],[6,11,"","54"],[9,11,"","81"],[1,15,"0","6"],[2,15,"1","3"],[1,12,"08","3"],[5,12,"41","6"],[11,12,"91","6"]],EF_=[[1,2],[1,4],[3,4],[2,5],[1,8],[3,8],[5,8],[7,8],[7,20],[9,25],[3,16],[11,20],[7,40]];
+const pT=p=>per(p[2],p[3]),pfL=lv=>pick(PF.slice(0,[5,14,20][lv]));
+function g5b(lv,i){const t=typ(i,5);
+ if(t===0){const e=rnd(0,1),a=e?pick(EF_.slice(0,[7,11,13][lv])):pfL(lv);let z=a[0],n=a[1];if(lv===2&&rnd(0,1)){z*=3;n*=3;}return mc(`Du rechnest ${nw(`${B(z,n)} = ${z} : ${n}`)}. Wie ist die Dezimalzahl?`,"",e?"endlich":"periodisch",[e?"periodisch":"endlich"],`${nw(`${a[0]} : ${a[1]} = ${erg(e?Z(rund(a[0]/a[1])):pT(a))}`)}${z>a[0]?`, denn ${B(z,n)} = ${E(a)}`:""}`);}
+ if(t===1){const a=pick([[[1,4],[3,4],[1,8],[1,5],[3,5]],[[3,8],[5,8],[7,8],[9,20],[7,4]],[[3,16],[7,40],[5,16],[11,8],[13,40]]][lv]);return divK(`Schreibe ${E(a)} als Dezimalzahl. Dividiere dazu <b>${a[0]} : ${a[1]}</b>.`,[a[0],0],a[1]);}
+ if(t===2){const p=pfL(lv),v=p[2],q=p[3],F_=[v?per("",v+q):q.length>1?per(q[0],q[1]):per(q,q==="9"?"8":String((+q+1)%10)),`0,${v}${q}`,q.length>1?per("",q[1]+q[0]):per(v+"0",q)].map(nw);return mc(`Welche Schreibweise ist richtig für ${nw(`${p[0]} : ${p[1]} = 0,${(v+q.repeat(6)).slice(0,6)}…`)}`,"",pT(p),F_,"Der Strich steht nur über den Ziffern, die sich immer wiederholen.");}
+ if(t===3){const p=lv<2?pick(PF.slice(0,2)):pick(PF.slice(4,10));if(lv===2)return bru(`Schreibe ${per("",p[3])} als Bruch.`,p[0],p[1],`${per("","1")} = ${Bf(1,9)}, also ${per("",p[3])} = ${erg(E([p[0],p[1]]))}`);const g=rnd(0,lv?3:0);return g?misch(`Schreibe ${nw(`${g},${ovl(p[3])}`)} als gemischte Zahl.`,[g*3+p[0],3],`${per("",p[3])} = ${E([p[0],3])}, also ${erg(M(g,p[0],3))}`):bru(`Schreibe ${per("",p[3])} als Bruch.`,p[0],3,`Auswendig: ${per("","3")} = ${Bf(1,3)} und ${per("","6")} = ${Bf(2,3)}`);}
+ const p=lv===0?pick(PF.slice(0,2)):pfL(Math.min(1,lv)),s=(p[2]+p[3].repeat(4)),k=lv===2?3:lv===1?2:1,r=+s.slice(0,k),d=r+pick([0,1]);const L=shuffle([[pT(p),p[0]/p[1]],[fx(d,k),d/10**k]]);return vz("Welches Zeichen gehört in das Kästchen?",L[0][0],L[1][0],L[0][1],L[1][1],`${pT(p)} = 0,${s.slice(0,4)}… und ${fx(d,k)} = ${fx(d*10**(4-k),4)}`);}
+function g5c(lv,i){const t=typ(i,5),a=pick(DP[lv]),h=zh(a);
+ if(t===0){const n=[rnd(1,9)*10,ok0(11,95),ok0(11,97)][lv],w=lv===2;return num(w?"Wie viel <b>Prozent</b> sind <b>weiß</b>?":"Wie viel <b>Prozent</b> sind grün?",w?100-n:n,"%",`${w?100-n:n} von 100 Kästchen: ${nw(`${Bf(w?100-n:n,100)} = ${erg((w?100-n:n)+" %")}`)}`,feld(n));}
+ if(t===1)return num(`Schreibe ${E(a)} in <b>Prozent</b>.`,h,"%",`${zuH(a)} = ${erg(h+" %")}`);
+ if(t===2){const p=[rnd(1,9)*10+pick([0,5]),pick([ok0(1,9),ok0(11,99)]),pick([rnd(1,9),ok0(101,189),rnd(11,99)+.5])][lv];return num(`Schreibe <b>${Z(p)} %</b> als Dezimalzahl.`,p/100,"",`Prozent heißt Hundertstel: ${nw(`${Z(p)} % = ${erg(Z(rund(p/100)))}`)}`);}
+ if(t===3){const [n,k]=[[ok0(11,99),2],pick([[rnd(1,9),1],[rnd(1,9),2]]),pick([[ok0(101,199),2],[ok0(105,895),3],[rnd(1,9),2]])][lv];return num(`Schreibe <b>${fx(n,k)}</b> in <b>Prozent</b>.`,rund(n/10**k*100),"%",`${nw(`${fx(n,k)} = ${k===1?fx(n*10,2):fx(n,k)}`)}, das sind ${erg(Z(rund(n/10**k*100))+" %")}`);}
+ const m=rnd(1,[2,3,3][lv]),z=a[0]*m,n=a[1]*m,S=pick(["Von # Elfmetern gehen @ ins Tor. Wie viel Prozent sind das?","In der Klasse haben @ von # Kindern ein Haustier. Wie viel Prozent sind das?","Von # Losen sind @ Gewinne. Wie viel Prozent sind das?","@ von # Followern haben das Bild gelikt. Wie viel Prozent sind das?"]);return num(S.replace("#",n).replace("@",z),h,"%",`${nw(`${Bf(z,n)}`)} = ${m>1?E(a)+" = ":""}${Bf(h,100)} = ${erg(h+" %")}`);}
+const AG=(lv)=>{const v=pick([()=>{const a=pick(DP[lv]);return[zh(a),E(a)];},()=>{const n=lv===0?rnd(1,9)*10:ok0(11,95);return[n,n+" %"];},()=>{const [n,k]=lv===0?[rnd(1,9),1]:pick([[ok0(11,95),2],[rnd(1,9),1],...(lv===2?[[ok0(105,895),3]]:[])]);return[rund(n/10**k*100),fx(n,k)];}])();return v;};
+function g5d(lv,i){const t=typ(i,5),viele=n=>{for(;;){const L=Array.from({length:n},()=>AG(lv)),w=L.map(x=>x[0]);if(new Set(w).size===n&&new Set(L.map(x=>/%/.test(x[1])?1:/fr/.test(x[1])?2:3)).size>=Math.min(3,n)&&Math.max(...w)-Math.min(...w)<[90,60,35][lv])return L;}},hin=L=>L.map(x=>`${x[1]} = ${Z(rund(x[0]/100))}`).join(", &nbsp;");
+ if(t===0){const L=viele(lv===2?4:3);return ordne("Ordne von klein nach groß.",L,true,"Alles als Dezimalzahl: "+hin(L));}
+ if(t===1){let L;do L=viele(2);while(0);return vz("Welches Zeichen gehört in das Kästchen?",L[0][1],L[1][1],L[0][0],L[1][0],"Alles als Dezimalzahl: "+hin(L));}
+ if(t===2){const a=pick(DP[lv]),h=zh(a),o=shuffle([h+" %",E(a),Z(h/100),fx(h,2),B(a[0]*3,a[1]*3),B(h,100)].filter((x,j,A)=>A.indexOf(x)===j)).slice(0,3),f=zieh(3,()=>pick([(h/10)+" %",B(a[1]-a[0],a[1]),Z(rund(h/1000)),`${a[0]},${a[1]}`,a[1]+" %",B(h,"1.000")].map(x=>String(x).replace(/(\d)\.(\d %)/,"$1,$2"))),x=>!(x===h+" %"||x===E(a)));const F_=f.filter(x=>!(a[1]-a[0]===a[0]&&x===B(a[1]-a[0],a[1])));return tippB(`Was ist genauso groß wie <b>${pick([h+" %",Z(h/100)])}</b>?`,[...o,...F_],o.length,`${nw(`${h} % = ${Z(h/100)}`)} = ${E(a)}`);}
+ if(t===3){const L=viele(3),g=rnd(0,1),S_=L.slice().sort((x,y)=>g?y[0]-x[0]:x[0]-y[0]);return mc(`Was ist am <b>${g?"meisten":"wenigsten"}</b>?`,"",S_[0][1],S_.slice(1).map(x=>x[1]),"Alles als Dezimalzahl: "+hin(L));}
+ const N=shuffle(NAMEN).slice(0,3);let L;do{L=Array.from({length:3},()=>{const a=pick(DP[lv].filter(x=>x[1]>4)),m=lv?pick([1,2]):pick([1,2,4]);return[zh(a),a[0]*m,a[1]*m];});}while(new Set(L.map(x=>x[0])).size<3||new Set(L.map(x=>x[2])).size<(lv?3:2)||Math.max(...L.map(x=>x[0]))-Math.min(...L.map(x=>x[0]))>[60,40,25][lv]);const b=L.map((x,j)=>j).sort((x,y)=>L[y][0]-L[x][0]);return mc(`Beim Basketball trifft ${N.map((n,j)=>`<b>${n} ${L[j][1]} von ${L[j][2]}</b>`).join(", ")} Würfen. Wer trifft <b>am besten</b>?`,"",N[b[0]],[N[b[1]],N[b[2]]],`In Prozent: ${N.map((n,j)=>`${n} ${L[j][0]} %`).join(", ")}`);}
+
+/* ===== Level 6: Alles zusammen ===== */
+function g6a(lv,i){const t=typ(i,5),k=1;
+ if(t<=1){let a,b,c,mi_;do{a=lv===0?rnd(1,9)*5:ok0(21,99);b=lv===0?rnd(2,9):ok0(...[[0],[2,29],[12,49]][lv]);c=lv===0?rnd(2,5):rnd(2,9);mi_=rnd(0,1);}while((t===0?mi_&&a*(lv?10:1)<=b*c*(1)+2:mi_&&a<=b+1));
+  const kc=lv===2||lv===1&&t===0?1:0,op=mi_?"−":"+",s=mi_?-1:1;if(t===0){const p=b*c,kp=1+kc,e=a*10**(kp-1)+s*p;if(e<=0)return g6a(lv,i);return num(`Berechne: <b>${fx(a,1)} ${op} ${fx(b,1)} · ${fx(c,kc)}</b>`,d_(e,kp),"",`Punktrechnung zuerst: ${nw(`${fx(b,1)} · ${fx(c,kc)} = ${Z(d_(p,kp))}`)}, dann ${nw(`${fx(a,1)} ${op} ${Z(d_(p,kp))} = ${erg(Z(d_(e,kp)))}`)}`);}
+  const S_=a+s*b;return num(`Berechne: <b>(${fx(a,1)} ${op} ${fx(b,1)}) · ${fx(c,kc)}</b>`,d_(S_*c,1+kc),"",`Klammer zuerst: ${nw(`${fx(a,1)} ${op} ${fx(b,1)} = ${Z(S_/10)}`)}, dann ${nw(`${Z(S_/10)} · ${fx(c,kc)} = ${erg(Z(d_(S_*c,1+kc)))}`)}`);}
+ if(t===2){const a=fx(ok0(21,99),1),b=fx(ok0(12,19),1),c=[rnd(2,9),fx(rnd(2,9),1),fx(rnd(2,9),1)][lv],d=fx(ok0(11,29),1),K=rnd(0,1),X=K?pick([[`(${a} + ${b}) · ${c}`,`${a} + ${b}`,[`${b} · ${c}`,`${a} · ${c}`],"Die Klammer kommt zuerst."],[`${a} − (${d} + ${c})`,`${d} + ${c}`,[`${a} − ${d}`,`${a} − ${c}`],"Die Klammer kommt zuerst."]]):pick([[`${a} − ${b} · ${c}`,`${b} · ${c}`,[`${a} − ${b}`,`${a} · ${c}`],"Punktrechnung geht vor Strichrechnung."],[`${a} + ${d} : ${c}`,`${d} : ${c}`,[`${a} + ${d}`,`${a} : ${c}`],"Punktrechnung geht vor Strichrechnung."]]);return mc(`Was rechnest du bei <b>${nw(X[0])}</b> <b>zuerst</b>?`,"",nw(X[1]),X[2].map(nw),X[3]);}
+ if(t===3){const P=pick([[25,1,4,0,10],[5,1,2,0,1],[125,2,8,0,10],[2,1,5,0,1],[25,2,4,0,1],[4,1,25,0,10]].slice(0,[2,5,6][lv]+0)),x=ok0(...[[12,49],[13,98],[105,989]][lv]),kx=lv===2?2:1;if(lv&&rnd(0,1)){const c=ok0(12,79),r=rnd(3,9),s=10-r;return num(`Rechne geschickt: <b>${fx(c,1)} · ${fx(r,1)} + ${fx(c,1)} · ${fx(s,1)}</b>`,c/10,"",`Ausklammern: ${nw(`${fx(c,1)} · (${fx(r,1)} + ${fx(s,1)}) = ${fx(c,1)} · 1 = ${erg(fx(c,1))}`)}`);}
+  return num(`Rechne geschickt: <b>${fx(P[0],P[1])} · ${fx(x,kx)} · ${P[2]}</b>`,rund(P[4]*x/10**kx),"",`${nw(`${fx(P[0],P[1])} · ${P[2]} = ${P[4]}`)}, dann ${nw(`${P[4]} · ${fx(x,kx)} = ${erg(Z(rund(P[4]*x/10**kx)))}`)}`);}
+ const n=rnd(3,9),a=ok0(12,39)*10,b=ok0(41,89)*10,A=Z(a/100)+" €",C=Z(b/100)+" €",a_=Z(a/100),b_=Z(b/100),T=[`${n} · ${a_} + ${b_}`,`${n} · (${a_} + ${b_})`,`${b_} − ${a_} : ${n}`,`(${b_} − ${a_}) · ${n}`],Q_=[[`${n} Kinder kaufen je ein Eis für ${g2(a)}. Dazu kommt eine Tüte Popcorn für ${g2(b)} für alle.`,0],[`${n} Kinder kaufen je ein Eis für ${g2(a)} und eine Tüte Popcorn für ${g2(b)}.`,1],[`Ein Ticket kostet normal ${g2(b)}, für Kinder ${g2(a)} weniger. ${n} Kinder gehen hinein.`,3]],w=pick(Q_);return mc(`${w[0]} Welcher <b>Term</b> gibt den Gesamtpreis an?`,"",nw(T[w[1]]),T.filter((_,j)=>j!==w[1]).map(nw),["Nur das Eis gibt es mehrmals.","Beides gibt es für jedes Kind, deshalb die Klammer.","","Zuerst den Kinderpreis ausrechnen, dann multiplizieren."][w[1]]);}
+function g6b(lv,i){const t=typ(i,5),a=pick([DB,DB,D2][lv]),h=zh(a);
+ if(t===0){const n=lv===0?rnd(1,9):ok0(...[[0],[12,49],[105,389]][lv]),k=lv===2?2:1,mi_=lv&&rnd(0,1)&&n/10**k>a[0]/a[1],v=rund(n/10**k+(mi_?-1:1)*a[0]/a[1]);return num(`Berechne: ${mi_?nw(`${fx(n,k)} − ${E(a)}`):nw(`${E(a)} + ${fx(n,k)}`)}`,v,"",`${E(a)} = ${Z(h/100)}. ${nw(mi_?`${fx(n,k)} − ${Z(h/100)} = ${erg(Z(v))}`:`${Z(h/100)} + ${fx(n,k)} = ${erg(Z(v))}`)}`);}
+ if(t===1){const b=pick([DB.slice(0,1).concat([[1,4],[1,5]]),DB,DB][lv]),q=rnd(2,[9,12,19][lv]),n=b[1]*q,k=[1,1,2][lv];return num(`Berechne: ${nw(`${E(b)} · ${Z(d_(n,k))}`)}`,rund(n/10**k*b[0]/b[1]),"",`${nw(`${Z(d_(n,k))} : ${b[1]} = ${Z(d_(q,k))}`)}${b[0]>1?`, dann ${nw(`· ${b[0]} = ${erg(Z(d_(q*b[0],k)))}`)}`:`, also ${erg(Z(d_(q,k)))}`}`);}
+ if(t===2){const dr=pick([[1,3],[2,3],[1,6],[5,6],[2,9],[3,7]]),d=rnd(1,9),e=rnd(0,1),x=e?pick(lv===2?D3.slice(0,8):DB):dr,g=ok0(11,49);const W=["alles als Dezimalzahl","alles als Bruch"];return mc(`${nw(`${E(x)} + 0,${d}`)}: Welche Schreibweise führt zu einem <b>genauen Ergebnis ohne Periode</b>?`,"",e?"beide":W[1],e?[W[0],W[1]]:[W[0],"beide"],e?`${E(x)} = ${Z(zh(x)/100)} ist endlich. Beides geht, die Dezimalzahl ist hier bequemer.`:`${E(x)} ergibt eine periodische Dezimalzahl. Rechne deshalb mit ${nw(`0,${d} = ${B(d,10)}`)}.`);}
+ if(t===3){const x=pick([[[1,3]],[[1,3],[2,3]],[[2,3],[1,6],[5,6]]][lv]),d=x[1]*rnd(1,[3,3,1][lv]);const n=x[1]===6?6:d,v=ma(x,[n,10]);return bru(`Rechne mit Brüchen: ${nw(`${E(x)} · 0,${n}`)}`,v[0],v[1],`0,${n} = ${E([n,10])}. ${muW(x,[n,10])}`);}
+ const S=pick([["Im Krug sind # l Saft. Dazu kommen noch @ l Wasser. Wie viel Liter sind es zusammen?","l",1],["Der Weg zum Freibad ist @ km lang. # km bist du schon gefahren. Wie viele Kilometer fehlen noch?","km",-1],["Eine Tafel Kuchenglasur wiegt # kg, die Butter @ kg. Wie viel Kilogramm sind das zusammen?","kg",1]]),n=S[2]<0?ok0(...[[11,29],[15,59],[125,489]][lv]):ok0(...[[2,9],[3,19],[105,289]][lv]),k=lv===2?2:1,v=rund(n/10**k+S[2]*a[0]/a[1]);if(v<=0)return g6b(lv,i);return num(S[0].replace("#",E(a)).replace("@",fx(n,k)),v,S[1],`${E(a)} ${S[1]} = ${Z(h/100)} ${S[1]}. Ergebnis: ${erg(Z(v)+" "+S[1])}`);}
+function g6c(lv,i){const t=typ(i,5),N=pick(NAMEN),p=(a,b)=>rnd(a,b)*100+pick([19,29,49,59,79,89,95]);
+ if(t===0){let n,a,m,b,s,G;do{n=rnd(2,[3,5,8][lv]);a=p(1,3);m=rnd(1,[1,3,5][lv]);b=p(1,4);s=n*a+m*b;G=[10,20,50].find(x=>x*100>s);}while(!G);return n1(`${N} kauft ${n} Pizzaschnecken zu je <b>${g2(a)}</b> und ${m===1?"einen Smoothie":m+" Smoothies"} zu${m>1?" je":""} <b>${g2(b)}</b>. Bezahlt wird mit einem ${G}-€-Schein. Wie viel <b>Rückgeld</b> gibt es?`,(G*100-s)/100,"€",`${nw(`${n} · ${g2(a)} = ${g2(n*a)}`)}, ${nw(`${m} · ${g2(b)} = ${g2(m*b)}`)}, zusammen ${g2(s)}. Rückgeld: ${nw(`${G} € − ${g2(s)} = ${erg(g2(G*100-s))}`)}`);}
+ if(t===1){const r=ok0(12,[19,28,38][lv]),d=rnd(3,5),z=rnd(...[[1,1],[3,9],[12,45]][lv]),e=r*d+z*(lv?1:10),x=lv?z:z*10;return num(`${N} läuft an <b>${d} Tagen</b> je <b>${fx(r,1)} km</b> und am Wochenende noch einmal <b>${Z(x/10)} km</b>. Wie viele Kilometer sind das zusammen?`,(r*d+x)/10,"km",`${nw(`${d} · ${fx(r,1)} km = ${Z(r*d/10)} km`)}, dazu ${Z(x/10)} km: ${erg(Z((r*d+x)/10)+" km")}`);}
+ if(t===2){let n,g,e,k;do{n=rnd(...[[4,6],[5,9],[6,12]][lv]);e=p(3,8);k=rnd(5,[15,18,25][lv])*100/2;g=n*e-k;}while(g<=0||g%5&&lv===0||g%n===0&&lv===2);const G=Math.round(g/10)*10,d=n*e-G;return n1(`Einzelkarten für die Eishalle kosten <b>${g2(e)}</b>. Eine Gruppenkarte für <b>${n} Kinder</b> kostet <b>${g2(G)}</b>. Wie viel <b>spart</b> die Gruppe mit der Gruppenkarte?`,d/100,"€",`${nw(`${n} · ${g2(e)} = ${g2(n*e)}`)}, dann ${nw(`${g2(n*e)} − ${g2(G)} = ${erg(g2(d))}`)}`);}
+ if(t===3){let m,v,w,c,x;do{c=pick([[2,4,5],[2,3,4,5],[15,25,30,35]][lv]);const kc=lv===2?2:1;x=rnd(...[[5,12],[8,18],[8,24]][lv]);w=ok0(5,29);v=c*x/10**(kc-1)+w;m=kc;}while(v%1||v%10===0&&0||v<20);const u=pick([["Im Spender sind # l Eistee. @ l sind schon getrunken. Wie viele Becher zu je ~ l werden noch voll?","l"],["Von # kg Teig sind @ kg schon verbacken. Wie viele Brötchen zu je ~ kg gibt der Rest?","kg"]]);return num(u[0].replace("#",Z(v/10)).replace("@",fx(w,1)).replace("~",Z(d_(c,m))),x,"",`Rest: ${nw(`${Z(v/10)} ${u[1]} − ${fx(w,1)} ${u[1]} = ${Z(rund((v-w)/10))} ${u[1]}`)}. ${nw(`${Z(rund((v-w)/10))} : ${Z(d_(c,m))} = ${erg(x)}`)}`);}
+ const a=pick([DB,D2,D3][lv].filter(x=>x[1]>=4)),n=a[1]*rnd(...[[2,4],[1,3],[1,2]][lv]),T=n*a[0]/a[1],S=pick([[`Beim Müllsammeln findet die Klasse <b>${n} Flaschen</b>. Davon sind <b>${T} aus Plastik</b>. Wie viel <b>Prozent</b> sind das?`,zh(a)],[`In der Straße parken <b>${n} Autos</b>. <b>${T}</b> davon fahren elektrisch. Wie viel <b>Prozent</b> fahren <b>nicht</b> elektrisch?`,100-zh(a)]]);return num(S[0],S[1],"%",`${nw(`${Bf(T,n)}`)} = ${E(a)} = ${Bf(zh(a),100)} = ${zh(a)} %${S[1]!==zh(a)?`, also ${erg(S[1]+" %")} nicht`:""}`);}
+/* Fehler: [Rechnung, falsches, richtiges Ergebnis, Fehlerart] */
+const FA=["Das Komma im Ergebnis sitzt falsch.","Komma nicht unter Komma geschrieben.","Zehntel und Einer nicht richtig übertragen.","Komma nur bei einer Zahl verschoben.","Strichrechnung vor Punktrechnung gerechnet."];
+function feh(lv){for(;;){const o=rnd(0,4);let s,f,r;if(o===0){const a=rnd(2,9),b=rnd(2,9);r=d_(a*b,2);f=d_(a*b,1);s=`0,${a} · 0,${b}`;if(lv){const c=ok0(12,59),k=rnd(1,2);r=d_(c*b,k+1);f=d_(c*b,k);s=`${fx(c,k)} · 0,${b}`;}}else if(o===1){const a=ok0(12,lv?99:49),b=ok0(105,lv===2?899:489);r=d_(a*10+b,2);f=d_(a+b,2);s=`${fx(a,1)} + ${fx(b,2)}`;}else if(o===2){const a=rnd(3,9),b=rnd(11-a,9),g=lv?rnd(1,6):0;r=d_(g*10+a+b,1);f=g?d_(g*100+a+b,2):d_(a+b,2);s=`${fx(g*10+a,1)} + 0,${b}`;}else if(o===3){const b=rnd(2,9),q=rnd(2,lv?15:9),k=lv===2?2:1;r=q;f=d_(q,k);s=`${Z(d_(b*q,k))} : ${fx(b,k)}`;}else{const a=ok0(12,lv?49:29),b=rnd(2,9)*(lv===2?1:5),c=rnd(2,9);if(b%10===0)continue;r=rund((a+b*c)/10);f=rund((a+b)*c/10);s=`${fx(a,1)} + ${fx(b,1)} · ${c}`;}if(Math.abs(r-f)<1e-9)continue;return[s,f,r,FA[o],o];}}
+function g6d(lv,i){const t=typ(i,5),x=feh(lv),lo=nw(`${x[0]} = ${erg(Z(x[2]))}`);
+ if(t===0){const ok=rnd(0,1);return wf(`Stimmt das? ${nw(`${x[0]} = ${Z(ok?x[2]:x[1])}`)}`,ok,ok?`Richtig gerechnet: ${lo}`:`${x[3]} Richtig ist ${lo}`);}
+ if(t===1)return mc(`${pick(NAMEN)} rechnet ${nw(`${x[0]} = ${Z(x[1])}`)}. Welcher Fehler steckt darin?`,"",x[3],shuffle([x[4]!==0&&/ · /.test(x[0])&&x[4]!==4?null:x[4]===4?FA[1]:null,...FA.filter((y,j)=>y!==x[3]&&!(j===0&&(x[4]===3||x[4]===2))&&!(j===2&&x[4]===1)&&!(j===1&&x[4]===2)&&!(j===0&&x[4]===1))].filter(Boolean).filter((y,j,A)=>A.indexOf(y)===j)).slice(0,3),`Richtig ist ${lo}`);
+ if(t===2){const ok=rnd(2,3),P=[];let z=0;while(P.length<6&&z++<200){const y=feh(lv),s=nw(`${y[0]} = ${Z(P.length<ok?y[2]:y[1])}`);if(!P.some(q=>q.split(" = ")[0]===s.split(" = ")[0]))P.push(s);}return tippB("Welche Rechnungen <b>stimmen</b>?",P,ok,"Überschlage jede Rechnung und achte auf das Komma.");}
+ if(t===3){let a,b,ka,kb,A,C;do{ka=rnd(1,lv?2:1);kb=1;a=ok0(ka===1?21:205,ka===1?98:989);b=ok0(12,98);A=Math.round(a/10**ka);C=Math.round(b/10);}while(a*b%10===0||A<2||C<2);const P=a*b;return mc(`Der Taschenrechner von ${pick(NAMEN)} hat keine Kommataste. Welches Ergebnis passt zu <b>${fx(a,ka)} · ${fx(b,1)}</b>?`,"",fx(P,ka+kb),[fx(P,ka+kb+1),fx(P,ka+kb-1),lang(P)],`Überschlag: ${nw(`${A} · ${C} = ${A*C}`)}`);}
+ return num(`Hier steckt ein Fehler: ${nw(`${x[0]} = ${Z(x[1])}`)}. Wie heißt das <b>richtige Ergebnis</b>?`,x[2],"",`${x[3]} ${lo}`);}
+
+/* ================= Master-Level ================= */
+function gm1(){const t=rnd(0,2);
+ if(t===0){const e=rnd(1,4),z=2*e,h=rnd(0,9),s=e+z+h,n=e*100+z*10+h;if(h===0)return gm1();return num(`Meine Zahl hat eine Stelle vor dem Komma und zwei Stellen danach. Die Zehntelziffer ist doppelt so groß wie die Einerziffer <b>${e}</b>. Die <b>Quersumme</b> ist ${s}. Wie heißt die Zahl?`,n/100,"",`Zehntelziffer ${z}, Hundertstelziffer ${s} − ${e} − ${z} = ${h}: ${dik(fx(n,2))}`);}
+ if(t===1){const a=ok0(12,79),d=rnd(3,30)*2,s=2*a+d;return num(`Zwei Zahlen sind zusammen <b>${Z(s/10)}</b>. Die eine ist um <b>${Z(d/10)}</b> größer als die andere. Wie heißt die <b>kleinere</b> Zahl?`,a/10,"",`${nw(`${Z(s/10)} − ${Z(d/10)} = ${Z(2*a/10)}`)}, die Hälfte davon ist ${erg(fx(a,1))}.`);}
+ const a=rnd(2,9),b=nn2(2,9,v=>v===a);return num(`Zwei Zahlen haben beide genau eine Stelle nach dem Komma und sind kleiner als 1. Ihre Summe ist <b>${Z((a+b)/10)}</b>, ihr Produkt ist <b>${Z(d_(a*b,2))}</b>. Wie heißt die <b>größere</b> Zahl?`,Math.max(a,b)/10,"",`${nw(`0,${Math.min(a,b)} + 0,${Math.max(a,b)} = ${Z((a+b)/10)}`)} und ${nw(`0,${Math.min(a,b)} · 0,${Math.max(a,b)} = ${Z(d_(a*b,2))}`)}`);}
+function gm2(){const t=rnd(0,2),z=rnd(1,8),zz=nn2(12,87,v=>v%11===0);if(t===0)return bru(`${per("","1")} = ${B(1,9)}. Schreibe ${per("",z)} als Bruch.`,z,9,`${z} · ${Bf(1,9)} = ${Bf(z,9)}`);if(t===1)return bru(`${per("","01")} = ${B(1,99)}. Schreibe ${per("",zz)} als Bruch.`,zz,99,`${zz} · ${Bf(1,99)} = ${Bf(zz,99)}`);const a=rnd(1,4),b=rnd(1,8-a);return bru(`Rechne mit Neunteln: ${nw(`${per("",a)} + ${per("",b)}`)}. Gib einen Bruch an.`,a+b,9,`${Bf(a,9)} + ${Bf(b,9)} = ${Bf(a+b,9)}`);}
+function gm3(){let a,b;do{a=ok0(12,98);b=ok0(12,98);}while(a*b%10===0);const P=a*b,t=rnd(0,1),kb=rnd(1,3),kp=rnd(kb,4),ka=kp-kb;if(ka<0||ka>3)return gm3();if(t)return num(`Du weißt: ${a} · ${b} = ${lang(P)}. Welche Zahl fehlt? <b>${LZ} · ${fx(b,kb)} = ${fx(P,kp)}</b>`,d_(a,ka),"",`${fx(P,kp)} hat ${kp} Stellen nach dem Komma, ${fx(b,kb)} hat ${kb}. Es ${ka===1?"fehlt 1 Stelle":`fehlen ${ka} Stellen`}: ${erg(fx(a,ka))}`);const kq=rnd(0,2);return num(`Du weißt: ${a} · ${b} = ${lang(P)}. Berechne damit <b>${fx(P,kb+kq)} : ${fx(b,kb)}</b>.`,d_(a,kq),"",`${fx(b,kb)} · ${erg(fx(a,kq))} = ${fx(P,kb+kq)}`);}
+function gm4(){const t=rnd(0,2);
+ if(t===0){const x=ok0(12,98),m=rnd(2,6),p=ok0(11,79),e=x*m+p;return num(`Ich denke mir eine Zahl, multipliziere sie mit <b>${m}</b> und addiere <b>${fx(p,1)}</b>. Ich erhalte <b>${Z(e/10)}</b>. Welche Zahl war es?`,x/10,"",`Rückwärts: ${nw(`${Z(e/10)} − ${fx(p,1)} = ${Z(x*m/10)}`)}, dann ${nw(`: ${m} = ${erg(fx(x,1))}`)}`);}
+ if(t===1){const x=ok0(12,98),d=pick([2,4,5]),p=rnd(3,29),e=rund(x/10/(d/10)-p/10);if(e<=0||p%10===0)return gm4();return num(`Ich denke mir eine Zahl, dividiere sie durch <b>0,${d}</b> und subtrahiere <b>${fx(p,1)}</b>. Ich erhalte <b>${Z(e)}</b>. Welche Zahl war es?`,x/10,"",`Rückwärts: ${nw(`${Z(e)} + ${fx(p,1)} = ${Z(rund(e+p/10))}`)}, dann ${nw(`· 0,${d} = ${erg(fx(x,1))}`)}`);}
+ const G=rnd(4,20)*100,a=pick([[1,4],[1,5],[2,5],[3,10],[1,2]]),r=G*(a[1]-a[0])/a[1],b=ok0(105,Math.max(150,Math.min(r-50,900)));if(r-b<30)return gm4();return n1(`Der Fuchs gibt ${E(a)} seines Geldes für Nüsse aus und danach noch <b>${g2(b)}</b> für Saft. Jetzt hat er noch <b>${g2(r-b)}</b>. Wie viel Geld hatte er am Anfang?`,G/100,"€",`Vor dem Saft: ${nw(`${g2(r-b)} + ${g2(b)} = ${g2(r)}`)}. Das sind ${E([a[1]-a[0],a[1]])} vom Ganzen, also ${erg(EUR(G))}`);}
+const KS=[["Beim Multiplizieren wird das Ergebnis immer größer.",0,"Gegenbeispiel: 8 · 0,5 = 4"],["Beim Dividieren kann das Ergebnis größer werden als die erste Zahl.",1,"3 : 0,5 = 6"],["0,"+ovl("9")+" ist genauso groß wie 1.",1,"Ein Drittel ist 0,"+ovl("3")+". Drei Drittel sind 0,"+ovl("9")+" und auch 1."],["Zwischen 0,3 und 0,4 liegen genau neun Dezimalzahlen.",0,"0,31 bis 0,39 sind nur die mit zwei Stellen. Es gibt unendlich viele, zum Beispiel 0,3111."],["Die Zahl mit mehr Stellen nach dem Komma ist immer größer.",0,"Gegenbeispiel: 0,125 < 0,5"],["Eine Null ganz am Ende hinter dem Komma ändert die Zahl nicht.",1,"0,7 = 0,70"],["Eine Null direkt hinter dem Komma ändert die Zahl nicht.",0,"0,7 und 0,07 sind verschieden."],["Mal 0,1 ist dasselbe wie durch 10.",1,"5 · 0,1 = 0,5 und 5 : 10 = 0,5"],["Durch 0,5 ist dasselbe wie mal 2.",1,"3 : 0,5 = 6 und 3 · 2 = 6"],["Mal 0,25 ist dasselbe wie durch 4.",1,"8 · 0,25 = 2 und 8 : 4 = 2"],["Brüche mit dem Nenner 7 ergeben manchmal eine endliche Dezimalzahl, zum Beispiel 14 Siebtel.",1,"14 : 7 = 2"],["Jeder Bruch ergibt entweder eine endliche oder eine periodische Dezimalzahl.",1,"Beim Dividieren gibt es nur endlich viele Reste. Irgendwann kommt 0 oder ein Rest zum zweiten Mal."],["100 % und die Zahl 1 sind gleich groß.",1,"100 % sind 100 Hundertstel, also 1."],["0,5 % und 0,5 sind gleich groß.",0,"0,5 % = 0,005"],["Das Produkt von zwei Zahlen zwischen 0 und 1 ist kleiner als beide Zahlen.",1,"Zum Beispiel 0,6 · 0,7 = 0,42"],["Runden auf Zehntel und dann auf Ganze ergibt immer dasselbe wie sofort auf Ganze.",0,"3,47 ≈ 3,5 ≈ 4, aber 3,47 ≈ 3"]];
+function gm5(){const w=pick(KS);return mc("Stimmt das? "+w[0],"",w[1]?"Ja, das stimmt.":"Nein, das stimmt nicht.",["Ja, das stimmt.","Nein, das stimmt nicht."],w[2]);}
+const MASTER=[{id:"m1",nr:"M1",name:"Zahlenrätsel",gen:gm1,runde:5},{id:"m2",nr:"M2",name:"Neuntel-Trick",gen:gm2,runde:5},{id:"m3",nr:"M3",name:"Komma-Detektiv",gen:gm3,runde:5},{id:"m4",nr:"M4",name:"Rückwärts rechnen",gen:gm4,runde:5},{id:"m5",nr:"M5",name:"Stimmt das?",gen:gm5,runde:5}];
+
+/* Aufgaben mit überlappenden Maßen neu würfeln; Zahl und Einheit nie trennen */
+const NB=x=>typeof x==="string"&&!x.startsWith("<svg")?x.replace(/(\d) (?=(?:[kdcm]?m²?|ha|a|€)(?![a-zäöüA-Z]))/g,"$1\u00a0"):x;
+let KZ=0;[...ALLE,...MASTER].forEach(s=>{const g=s.gen;s.gen=(lv,i)=>{let a,k=0;do{KOLL=false;a=g(lv,i);}while(KOLL&&++k<150);if(KOLL)KZ++;a.q=NB(a.q);return a;};});
+const masterSichtbar=()=>MASTER.length>0&&(S.lehrer||stars("m")>=3);
+const mfertig=id=>!!S.mcredit[id];
+function masterOffen(sp){if(S.lehrer)return true;if(stars("m")<3)return false;const i=MASTER.indexOf(sp);return MASTER.slice(0,i).every(t=>mfertig(t.id));}
+const CREDIT_KL=`<svg viewBox="0 0 300 300"><use href="#credit"/></svg>`;
+function masterHTML(){
+  if(!masterSichtbar())return `<section class="lv master zu"><div class="badge">🔒</div><div class="lvkopf"><div><div class="tag">VIP-LOUNGE</div><h2>Master-Level</h2></div><div class="klein">erscheint, wenn der Endgegner 3 Sterne hat</div></div></section>`;
+  const n=MASTER.length,hat=MASTER.filter(t=>mfertig(t.id)).length;let reihe0=0;for(const t of MASTER){if(mfertig(t.id))reihe0++;else break;}
+  const fill=Math.min(reihe0,n-1)/(n-1)*100;
+  let h=`<section class="lv master aktiv"><div class="badge">💎</div><div class="lvkopf"><div><div class="tag">VIP-LOUNGE</div><h2>Master-Level</h2><div class="klein">Knifflige Aufgaben · je Spiel eine Runde mit 5 Aufgaben · geschafft = 1 Credit</div></div>
+    <div class="zahl">${CREDIT_KL.replace("<svg","<svg style=\"width:24px;height:24px\"")} ${hat} von ${n} Credits</div></div><div class="bahn"><div class="linie"><i style="width:${fill}%"></i></div>`;
+  for(const s of MASTER){const o=masterOffen(s),f=mfertig(s.id),cls=!o?"zu":f?"fertig":"jetzt";
+    h+=`<div class="node ${cls}"><button class="kreis" data-play="${s.id}" ${o?"":"disabled"} aria-label="${s.name}${o?"":" (gesperrt)"}">${o?s.nr:"🔒"}</button><b>${s.name}</b>
+      ${cls==="jetzt"?`<button class="btn" data-play="${s.id}">▶ Spielen</button>`:f?`<div class="mcred" title="Credit verdient">${CREDIT_KL} ✓</div>`:""}</div>`;}
+  return h+`</div></section>`;
+}
+function masterEnde(){
+  const rot=R.res.filter(x=>x===false).length,gelb=R.res.filter(x=>x==="gelb").length,geschafft=rot===0&&gelb<=2;
+  const vorher=MASTER.filter(masterOffen).length,alleVorher=MASTER.every(t=>mfertig(t.id));
+  let neu=false;
+  if(geschafft&&!mfertig(R.id)){S.mcredit[R.id]=true;S.muenzen++;neu=true;save();}
+  const zt=gelb?` und ${gelb} ${gelb===1?"Zweitversuch":"Zweitversuchen"}`:"";
+  const txt=geschafft?(neu?`Master-Runde geschafft${gelb?" mit "+gelb+" "+(gelb===1?"Zweitversuch":"Zweitversuchen"):" – fehlerfrei"}! Du bekommst einen Credit.`:`Geschafft! Den Credit für dieses Master-Spiel hast du schon verdient.`):
+    `Diesmal nicht: ${rot} ${rot===1?"Fehler":"Fehler"}${zt}. Für den Credit brauchst du 0 Fehler und höchstens 2 Zweitversuche. Versuch es gleich noch einmal!`;
+  const neuSpiel=MASTER.filter(masterOffen).length>vorher,alle=!alleVorher&&MASTER.every(t=>mfertig(t.id));
+  const banner=alle?`<div class="banner">💎 Du hast alle Master-Spiele geschafft – echter Master!</div>`:neuSpiel?`<div class="banner">🔓 Ein neues Master-Spiel ist freigeschaltet!</div>`:"";
+  app.innerHTML=kopf()+`<section class="card ende"><div class="mgross" style="${mfertig(R.id)?"":"opacity:.25;filter:grayscale(1)"}">${CREDIT_KL}</div><p class="frage">${txt}</p>${banner}
+    <div class="row"><button class="btn" id="noch">Noch eine Runde ▶</button><button class="btn hell" id="heim" style="color:#1b2559;background:#eef0f7;box-shadow:0 5px 0 #b9c0dc">Zur Übersicht</button></div></section>`;
+  document.getElementById("abbr").addEventListener("click",home);
+  document.getElementById("noch").addEventListener("click",()=>start(R.id));
+  document.getElementById("heim").addEventListener("click",home);
+  mzahl.textContent=S.muenzen-(neu?1:0);
+  if(neu)muenzFlug(()=>{mzahl.textContent=S.muenzen;muenzer.classList.add("puls");setTimeout(()=>muenzer.classList.remove("puls"),450);});
+}
+
+const BOSS={id:"m",name:"Endgegner",gen:lv=>{const t=pick(ALLE.filter(t=>!t.nurLH1&&(lv>=1||!t.lh)));return t.gen(lv);}};
+
+window.__t={kz:()=>KZ,ALLE,MASTER,start:id=>start(id),R:()=>R,S:()=>S,zahl};
+/* ================= Ansichten ================= */
+const app=document.getElementById("app"), zahlEl=document.getElementById("zahl"), zaehler=document.getElementById("zaehler"), mzahl=document.getElementById("mzahl"), muenzer=document.getElementById("muenzer");
+const STERN=(voll,g=1.2)=>voll?`<svg><use href="#st" fill="url(#gold)" stroke="#b86e00" stroke-width="${g}"/></svg>`:`<svg><use href="#st" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.5)" stroke-width="${g}"/></svg>`;
+const STERN_KARTE=voll=>voll?`<svg><use href="#st" fill="url(#gold)" stroke="#b86e00" stroke-width="1"/></svg>`:`<svg><use href="#st" fill="#eef0f7" stroke="#b9c0dc" stroke-width="1"/></svg>`;
+const reihe=(n,f=STERN)=>[0,1,2].map(i=>f(i<n)).join("");
+const ruhig=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+(()=>{const h=document.getElementById("himmel");if(!h)return;
+ const S=(x,y,t)=>`<svg x="${x}" y="${y}" width="10" height="10" overflow="visible">${t}</svg>`;
+ let st="";for(let i=0;i<34;i++)st+=`<circle cx="${(i*37.7)%100}%" cy="${(i*13.3)%42}%" r="${1+i%3*.6}" fill="#fff" class="${i%3===0?"funk1":i%3===1?"funk2":""}" opacity="${.25+i%4*.12}"/>`;
+ let sn="";for(let i=0;i<46;i++)sn+=S((i*23.7)%100+"%","0",`<circle class="fl" r="${1.6+i%4*.8}" fill="#fff" opacity="${.35+i%3*.18}" style="animation-duration:${11+i%7*2.3}s;animation-delay:-${(i*1.9)%17}s"/>`);
+ const mond=`<g><circle r="38" fill="#fff3cf"/><circle cx="14" cy="-8" r="33" fill="#241036"/></g>`;
+ const schild=(x,t,c,l)=>S(x,"0",`<g class="pendel"><path d="M0 0V${l}" stroke="#e8c98a" stroke-width="2"/><g transform="translate(0,${l}) rotate(-8)"><path d="M-30 14L0 -10L30 14V74Q30 80 24 80H-24Q-30 80 -30 74Z" fill="${c}" stroke="#2a0d20" stroke-width="3"/><circle cy="6" r="5" fill="#fff3cf"/><text y="56" font-size="26" font-weight="bold" text-anchor="middle" fill="#fff" font-family="Arial">${t}</text></g></g>`);
+ /* Schaufenster am unteren Rand */
+ const mark=(x,w,c)=>{let s="";const n=8;for(let i=0;i<n;i++)s+=`<path d="M${x+i*w/n} -196h${w/n}v22a${w/n/2} ${w/n/2} 0 0 1 ${-w/n} 0z" fill="${i%2?"#fff4e2":c}"/>`;return s;};
+ const fen=(x,w,c,inh)=>`<rect x="${x-6}" y="-200" width="${w+12}" height="200" fill="#3b1420"/><rect x="${x}" y="-178" width="${w}" height="160" fill="url(#warm)" class="${c==="#0E7C86"?"funk3":""}"/>${inh}${mark(x-6,w+12,c)}<rect x="${x-6}" y="-20" width="${w+12}" height="20" fill="#571f2c"/>`;
+ const tuete=(x,y,s,c)=>`<g transform="translate(${x},${y}) scale(${s})"><path d="M-10 -52a10 10 0 0 1 20 0" fill="none" stroke="#2a0d20" stroke-width="3"/><path d="M-20 -48H20L25 0H-25Z" fill="${c}" stroke="#2a0d20" stroke-width="3"/><path d="M-9 -32l9 6l9 -6l-3 18l-6 6l-6 -6z" fill="#F58A2C"/></g>`,pak=(x,y,w,c)=>`<g transform="translate(${x},${y})"><rect x="${-w/2}" y="${-w*.8}" width="${w}" height="${w*.8}" fill="${c}" stroke="#2a0d20" stroke-width="2.5"/><path d="M0 ${-w*.8}V0M${-w/2} ${-w*.4}H${w/2}" stroke="#ffe08a" stroke-width="5"/></g>`;
+ const pulli=(x,y,c)=>`<g transform="translate(${x},${y})"><path d="M0 -92q0 -8 7 -8" fill="none" stroke="#ddd" stroke-width="3"/><path d="M-14 -84L-44 -66L-34 -40L-24 -46V0H24V-46L34 -40L44 -66L14 -84Q0 -74 -14 -84Z" fill="${c}" stroke="#2a0d20" stroke-width="2.5"/></g>`,zug=`<g transform="translate(74,-22)"><rect x="-46" y="-34" width="34" height="24" fill="#2E7D32" stroke="#111" stroke-width="2"/><rect x="-6" y="-26" width="44" height="16" fill="#C62828" stroke="#111" stroke-width="2"/><rect x="-6" y="-42" width="18" height="20" fill="#C62828" stroke="#111" stroke-width="2"/><rect x="24" y="-38" width="8" height="12" fill="#222"/><g fill="#222"><circle cx="-38" cy="-7" r="6"/><circle cx="-20" cy="-7" r="6"/><circle cx="2" cy="-7" r="7"/><circle cx="26" cy="-7" r="7"/></g></g>`;
+ const links=fen(24,168,"#B5277A",pulli(62,-32,"#F2B134")+pulli(150,-32,"#3E7CB1")+tuete(106,-20,.9,"#14B8C0")),rechts=fen(-196,168,"#0E7C86",pak(-160,-20,42,"#C62828")+pak(-160,-54,28,"#2E7D32")+`<g transform="translate(-126,0)">${zug}</g>`);
+ h.innerHTML=`<defs><linearGradient id="warm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe2a0"/><stop offset="1" stop-color="#d98436"/></linearGradient></defs>`+st+S("88%","90",mond)+schild("4%","%","#B5277A",330)+schild("96%","0,5","#C2410C",400)+S("0","100%",links)+S("100%","100%",rechts)+sn;})();
+
+
+let lehrerMsg="";
+function home(){
+  zahlEl.textContent=summe();mzahl.textContent=S.muenzen;
+  let h=`<p class="sub">Schaffe eine Runde mit ${RUNDE} Aufgaben, dann bekommst du einen Stern. Ist deine erste Antwort falsch, hast du noch einen zweiten Versuch. Jeder Stern macht das Spiel schwerer. Der erste Stern öffnet das nächste Spiel. Hast du schon drei Sterne, gibt es Bonussterne, und ${BONUS_PRO_MUENZE} Bonussterne werden zu einem Credit. Wer den Endgegner mit drei Sternen besiegt, kommt ins Master-Level: Jedes Master-Spiel bringt einmal einen Credit.</p><div class="levels">`;
+  for(const L of LEVELS){
+    if(!L.spiele){h+=`<section class="lv zu"><div class="badge">🔒</div><div class="lvkopf"><div><div class="tag">LEVEL ${L.nr}</div><h2>${L.name}</h2></div><div class="klein">${L.info||""}</div></div></section>`;continue;}
+    const n=L.spiele.length, max=n*3, hat=L.spiele.reduce((a,s)=>a+stars(s.id),0);
+    let fertig=0;for(const s of L.spiele){if(stars(s.id)>=1)fertig++;else break;}
+    const fill=n>1?Math.min(fertig,n-1)/(n-1)*100:0;
+    h+=`<section class="lv ${L.spiele.some(offen)?"aktiv":"zu"}"><div class="badge">${L.nr}</div><div class="lvkopf"><div><div class="tag">LEVEL ${L.nr}</div><h2>${L.name}</h2></div>${L.spiele.some(offen)?wahlFeld(L.nr,L.spiele):""}
+      <div class="zahl">${STERN(true)} ${hat} von ${max} Sternen</div></div><div class="bahn"><div class="linie" style="right:${(4-Math.min(4,n))*25+12.5}%"><i style="width:${fill}%"></i></div>`;
+    for(const s of L.spiele){const o=offen(s), st=stars(s.id), cls=!o?"zu":st>=1?"fertig":"jetzt";
+      h+=`<div class="node ${cls}"><button class="kreis" data-play="${s.id}" ${o?"":"disabled"} aria-label="${s.name}${o?"":" (gesperrt)"}">${o?s.nr:"🔒"}</button><b>${s.name}</b>${s.nurLH1?'<span class="lh1">Nur für LH1</span>':""}${s.lh?'<span class="lh1">'+s.lh+'</span>':""}
+        ${cls==="jetzt"?`<button class="btn" data-play="${s.id}">▶ Spielen</button>`:`<div class="sterne">${reihe(st)}</div>`}${(S.bonus[s.id]||0)?`<span class="bonus" title="Bonussterne">+${S.bonus[s.id]} Bonus</span>`:""}</div>`;}
+    h+=`</div></section>`;
+  }
+  const bo=bossOffen();
+  h+=`<section class="lv boss${bo?" aktiv":" zu"}"><div class="badge">${bo?"⚔":"🔒"}</div><div class="lvkopf"><div><div class="tag">FINALE</div><h2>Endgegner</h2><div class="klein">Aufgaben aus allen Leveln</div></div>${bo?wahlFeld("m"):""}
+    ${bo?`<div class="zahl">${STERN(true)} ${stars("m")} von 3 Sternen</div>`:`<div class="klein">erscheint, wenn jedes Spiel in allen Leveln mindestens einen Stern hat</div>`}</div>
+    ${bo?`<div class="bossrow"><div class="sterne">${reihe(stars("m"))}</div>${(S.bonus.m||0)?`<span class="bonus">+${S.bonus.m} Bonus</span>`:""}<button class="btn gold" data-play="m">⚔ Kämpfen</button></div>`:""}</section>`+masterHTML()+`</div>`;
+  h+=`<details${lehrerMsg?" open":""}><summary>Für die Lehrkraft</summary><div class="lehrer">
+    <input type="text" id="code" placeholder="Lehrer-Code" autocomplete="off" aria-label="Lehrer-Code">
+    <button class="btn hell" id="codeBtn">Alle Spiele freischalten</button>
+    ${S.lehrer?`<button class="btn hell" id="sperr">Wieder sperren</button>`:""}
+    <span id="resetBox"><button class="btn hell" id="reset">Fortschritt löschen</button></span>
+    <span class="msg">${lehrerMsg}</span></div></details>`;
+  app.innerHTML=h;
+  app.querySelectorAll("[data-play]").forEach(b=>b.addEventListener("click",()=>start(b.dataset.play)));
+  app.querySelectorAll(".fwahl button").forEach(b=>b.addEventListener("click",()=>{
+    const box=b.closest(".fwahl"), f=+b.dataset.f;S.fehler[box.dataset.fw]=f;save();
+    box.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+    const sm=box.querySelector("small");if(sm)sm.classList.toggle("weg",f!==2);}));
+  document.getElementById("codeBtn").addEventListener("click",()=>{
+    const v=document.getElementById("code").value.trim().toUpperCase();
+    if(codeHash(v)===CODE_H){S.lehrer=true;save();lehrerMsg="Alle Spiele sind freigeschaltet.";}else lehrerMsg="Der Code stimmt nicht.";home();});
+  const sp=document.getElementById("sperr");if(sp)sp.addEventListener("click",()=>{S.lehrer=false;save();lehrerMsg="Die Spiele sind wieder gesperrt. Die Sterne bleiben erhalten.";home();});
+  document.getElementById("reset").addEventListener("click",()=>{
+    document.getElementById("resetBox").innerHTML=`<span class="msg">Wirklich alles löschen?</span> <button class="btn hell" id="resJa">Ja</button> <button class="btn hell" id="resNein">Nein</button>`;
+    document.getElementById("resJa").addEventListener("click",()=>{S={stars:{},bonus:{},fehler:S.fehler,topf:0,muenzen:0,mcredit:{},lehrer:false};save();lehrerMsg="Der Fortschritt wurde gelöscht.";home();});
+    document.getElementById("resNein").addEventListener("click",home);});
+  window.scrollTo({top:0});
+}
+
+let R=null, letzte="";
+const schluessel=a=>a.q+"|"+(a.svg||"")+"|"+(a.opts?a.opts.slice().sort().join("/"):a.form?a.loes:a.num);
+function start(id){
+  zahlEl.textContent=summe();
+  const ma=MASTER.find(t=>t.id===id);
+  const spiel=id==="m"?BOSS:ma||ALLE.find(t=>t.id===id);
+  const lv=ma?0:Math.min(2,stars(id));
+  R={spiel,id,lv,n:spiel.runde||RUNDE,i:0,res:[],aufgaben:[],master:!!ma};
+  const seen=new Set();let versuche=0,grenz=0;
+  const kat=a=>a.kat||(a.opts?a.opts[a.ans]:a.q);
+  while(R.aufgaben.length<R.n){
+    const a=spiel.gen(lv,R.aufgaben.length), k=schluessel(a), n=R.aufgaben.length, vorher=n?schluessel(R.aufgaben[n-1]):letzte;
+    versuche++;
+    if(k===vorher)continue;                                   /* nie zweimal dieselbe Aufgabe hintereinander */
+    if(versuche<2000){
+      if(seen.has(k))continue;                                /* keine Wiederholung in der Runde */
+      if(n>=2&&kat(R.aufgaben[n-1])===kat(a)&&kat(R.aufgaben[n-2])===kat(a))continue; /* höchstens 2x dieselbe Lösung hintereinander */
+      if(a.grenz&&grenz>=2)continue;                          /* Grenzwerte (89°, 181° …) höchstens zweimal */
+    }
+    if(a.grenz)grenz++;
+    seen.add(k);R.aufgaben.push(a);
+  }
+  letzte=schluessel(R.aufgaben[R.n-1]);
+  show();
+}
+const punkte=()=>`<div class="dots" aria-label="Fortschritt">${R.aufgaben.map((_,i)=>`<span class="dot ${R.res[i]===true?"ok":R.res[i]==="gelb"?"gelb":R.res[i]===false?"err":i===R.i?"now":""}"></span>`).join("")}</div>`;
+const fehlerAnzeige=()=>{const f=R.res.filter(x=>x===false).length;if(R.master){const z=R.res.filter(x=>x==="gelb").length;return `<span id="fehlz" class="fehlz${f>0||z>2?" zuviel":""}">Fehler: ${f} (erlaubt: 0) · Zweitversuche: ${z} (erlaubt: 2)</span>`;}return `<span id="fehlz" class="fehlz${f>erlaubt()?" zuviel":""}">Fehler: ${f} (erlaubt: ${erlaubt()})</span>`;};
+function kopf(){
+  const name=R.id==="m"?"Endgegner":R.master?`Master ${R.spiel.nr}: ${R.spiel.name}`:`Spiel ${R.spiel.nr}: ${R.spiel.name}`;
+  return `<div class="bar"><span class="titel">${name}<small>${R.master?"💎 Master-Level":"Schwierigkeit "+"★".repeat(R.lv+1)}</small></span>${fehlerAnzeige()}<button class="btn hell" id="abbr">Zur Übersicht</button></div>${punkte()}`;
+}
+function show(){
+  const a=R.aufgaben[R.i];R.versuch=0;
+  const T=x=>HTML?x:esc(x), EINH=a.unit!=null?a.unit:STD_EINHEIT;
+  let h=kopf()+`<section class="card"><p class="frage">${T(a.q)}</p>${a.svg||a.live?`<div class="fig" id="fig">${a.live?a.live(null):a.svg}</div>`:""}`;
+  if(a.opts)h+=`<div class="opts">${a.opts.map((o,i)=>`<button data-o="${i}">${T(o)}</button>`).join("")}</div>`;
+  else if(a.form)h+=`<div class="form">${a.form}<div><button class="btn" type="button" id="pruefBtn">Prüfen</button></div></div>`;
+  else h+=`<div class="num" id="numForm"><label for="ein">${a.label||"Antwort:"}</label><input type="text" id="ein" inputmode="decimal" autocomplete="off"> <span class="einheit">${EINH}</span><button class="btn" type="button" id="pruefBtn">Prüfen</button></div>`;
+  h+=`<div id="fb"></div></section>`;
+  app.innerHTML=h;
+  document.getElementById("abbr").addEventListener("click",home);
+  if(a.nach)a.nach();
+  /* Tasten für −, Komma und Bruchstrich: Nicht jede Bildschirmtastatur hat ein Minus */
+  const EF=[];
+  if(EF.length){let ak=EF[0];EF.forEach(f=>f.addEventListener("focus",()=>ak=f));const m=document.createElement("span");m.className="mtast";m.innerHTML=["−",",",...(a.form&&/Schrägstrich/.test(a.form)?["/"]:[])].map(k=>`<button type="button" tabindex="-1" aria-label="${k==="−"?"Minus":k===","?"Komma":"Bruchstrich"} einfügen">${k}</button>`).join("");
+    m.querySelectorAll("button").forEach(b=>{b.addEventListener("pointerdown",e=>e.preventDefault());b.addEventListener("click",()=>{if(ak.disabled)return;const s=ak.selectionStart??ak.value.length,en=ak.selectionEnd??s,k=b.textContent;ak.value=ak.value.slice(0,s)+k+ak.value.slice(en);ak.focus();try{ak.setSelectionRange(s+1,s+1);}catch(e){}ak.dispatchEvent(new Event("input",{bubbles:true}));});});
+    document.getElementById("pruefBtn").after(m);}
+  const hinweis=(extra)=>{document.getElementById("fb").innerHTML=`<div class="fb hinweis">Prüfe noch einmal! <span>Du hast noch einen zweiten Versuch.${extra?" "+extra:""}</span></div>`;};
+  if(a.opts)app.querySelectorAll("[data-o]").forEach(b=>b.addEventListener("click",()=>{
+    const k=+b.dataset.o;
+    if(k!==a.ans&&R.versuch===0){R.versuch=1;b.classList.add("gelb");b.disabled=true;hinweis();return;}
+    app.querySelectorAll("[data-o]").forEach(x=>{x.disabled=true;x.classList.remove("gelb");if(+x.dataset.o===a.ans)x.classList.add("richtig");});
+    if(k!==a.ans)b.classList.add("falsch");feedback(k===a.ans,a);}));
+  else if(a.form){const ins=[...app.querySelectorAll(".fx")], btnP=document.getElementById("pruefBtn");const f1=ins.find(x=>!x.readOnly);if(f1)f1.focus({preventScroll:true});
+    ins.forEach(x=>x.addEventListener("input",()=>x.classList.remove("gelb")));
+    const pruef=()=>{const v=ins.map(x=>x.value);
+      if(v.some((x,k)=>!x.trim()&&!ins[k].classList.contains("frei"))||v.every(x=>!x.trim())){document.getElementById("fb").innerHTML=`<div class="fb hinweis">${ins.some(x=>x.readOnly)?(app.querySelector(".karten")?"Tippe zuerst Karten an.":"Trage zuerst dein Ergebnis in die gelben Kästchen ein."):ins.some(x=>x.classList.contains("frei"))?"Trage zuerst dein Ergebnis ein.":"Fülle zuerst alle Felder aus."}</div>`;return;}
+      const r=a.check(v), ok=r.every(Boolean);
+      if(!ok&&R.versuch===0){R.versuch=1;ins.forEach((x,k)=>x.classList.toggle("gelb",!r[k]));hinweis(a.tipp?a.tipp(v,r):"");return;}
+      ins.forEach((x,k)=>{x.disabled=true;x.classList.remove("gelb");x.classList.add(r[k]?"gut":"schlecht");});btnP.disabled=true;feedback(ok,a);};
+    btnP.addEventListener("click",pruef);ins.forEach(x=>x.addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();pruef();}}));}
+  else{const inp=document.getElementById("ein");inp.focus();
+    inp.addEventListener("input",()=>{inp.classList.remove("gelb");if(a.live)document.getElementById("fig").innerHTML=a.live(zahl(inp.value));});
+    const btnP=document.getElementById("pruefBtn");const pruef=()=>{
+      const v=zahl(inp.value);if(isNaN(v)){if(inp.value.trim())document.getElementById("fb").innerHTML=`<div class="fb hinweis">Das ist keine Zahl. Schreibe zum Beispiel 4.500.</div>`;return;}
+      const ok=Math.abs(v-a.num)<(a.tol||Math.min(1e-9,Math.abs(a.num||1)*1e-6));
+      if(!ok&&R.versuch===0){R.versuch=1;inp.classList.add("gelb");hinweis(a.tipp?a.tipp(v):"");inp.select();return;}
+      inp.classList.remove("gelb");inp.disabled=true;btnP.disabled=true;feedback(ok,a);};
+    btnP.addEventListener("click",pruef);inp.addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();pruef();}});}
+}
+function feedback(ok,a){
+  R.res[R.i]=ok?(R.versuch?"gelb":true):false;const EINH=a.unit!=null?a.unit:STD_EINHEIT;
+  document.getElementById("fb").innerHTML=`<div class="fb ${ok?"ok":"err"}">${ok?(R.versuch?"Richtig – im zweiten Versuch!":"Richtig!"):"Leider falsch."+(a.loes?` Richtig ist: ${a.loes}`:a.num!=null?` Richtig ist ${dez(a.num)}${EINH?(EINH==="°"?"":" ")+EINH:""}.`:"")}<span class="ex">${HTML?a.ex:esc(a.ex)}</span></div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="weiter">${R.i<R.n-1?"Weiter ▶":"Zum Ergebnis ▶"}</button></div>`;
+  app.querySelector(".dots").outerHTML=punkte();
+  const fz=document.getElementById("fehlz");if(fz)fz.outerHTML=fehlerAnzeige();
+  const w=document.getElementById("weiter");w.focus();
+  w.addEventListener("click",()=>{R.i++;R.i<R.n?show():ende();});
+}
+function geschafftText(){const f=R.res.filter(x=>x===false).length,z=R.res.filter(x=>x==="gelb").length;
+  const zt=z?`${z} ${z===1?"Zweitversuch":"Zweitversuchen"}`:"";
+  if(!f&&!z)return "Fehlerfrei!";
+  if(!f)return `Geschafft ohne Fehler mit ${zt}!`;
+  return `Geschafft mit ${f} ${f===1?"Fehler":"Fehlern"}${z?" und "+zt:""}!`;}
+function ende(){
+  if(R.master)return masterEnde();
+  const richtig=R.res.filter(x=>x).length, fehler=R.n-richtig, geschafft=fehler<=erlaubt();
+  const vorherOffen=ALLE.filter(offen).length, bossVorher=bossOffen(), masterVorher=masterSichtbar(), alt=summe();
+  let neuStern=false,bonus=false,neueMuenze=false;
+  if(geschafft&&stars(R.id)<3){S.stars[R.id]=stars(R.id)+1;neuStern=true;save();}
+  else if(geschafft){S.bonus[R.id]=(S.bonus[R.id]||0)+1;S.topf++;bonus=true;
+    if(S.topf>=BONUS_PRO_MUENZE){S.topf-=BONUS_PRO_MUENZE;S.muenzen++;neueMuenze=true;}save();}
+  const neuSpiel=ALLE.filter(offen).length>vorherOffen, neuBoss=!bossVorher&&bossOffen();
+  let txt;
+  if(geschafft)txt=neuStern?(geschafftText()+" Du bekommst einen Stern."):(neueMuenze?"Bonusstern! Fünf Bonussterne sind voll: Du bekommst einen Credit!":"Bonusstern! Sammle weiter für den nächsten Credit.");
+  else txt=`${richtig} von ${R.n} richtig. ${["Ohne Fehler","Mit höchstens einem Fehler","Mit höchstens 2 Fehlern"][erlaubt()]} bekommst du einen Stern. Versuch es gleich noch einmal!`;
+  const neuMaster=!masterVorher&&masterSichtbar();
+  const banner=neuMaster?`<div class="banner">💎 Das Master-Level ist freigeschaltet!</div>`:neuBoss?`<div class="banner">⚔ Der Endgegner ist erschienen!</div>`:neuSpiel?`<div class="banner">🔓 Ein neues Spiel ist freigeschaltet!</div>`:"";
+  const s=stars(R.id), zeigt=neuStern?s-1:s;
+  app.innerHTML=kopf()+`<section class="card ende"><div class="gross" id="gross">${reihe(zeigt,STERN_KARTE)}</div><p class="frage">${txt}</p>${bonus?`<div class="topf" aria-label="Bonussterne bis zum nächsten Credit">${neueMuenze?"":Array.from({length:BONUS_PRO_MUENZE},(_,i)=>`<i class="${i<S.topf?"voll":""}"></i>`).join("")} <svg viewBox="0 0 300 300"><use href="#credit"/></svg></div>`:""}${banner}
+    <div class="row"><button class="btn" id="noch">${neuStern&&s<3?"Nächste Runde (schwerer) ▶":"Noch eine Runde ▶"}</button><button class="btn hell" id="heim" style="color:#1b2559;background:#eef0f7;box-shadow:0 5px 0 #b9c0dc">Zur Übersicht</button></div></section>`;
+  document.getElementById("abbr").addEventListener("click",home);
+  document.getElementById("noch").addEventListener("click",()=>start(R.id));
+  document.getElementById("heim").addEventListener("click",home);
+  zahlEl.textContent=alt;mzahl.textContent=S.muenzen-(neueMuenze?1:0);
+  if(neueMuenze)muenzFlug(()=>{mzahl.textContent=S.muenzen;muenzer.classList.add("puls");setTimeout(()=>muenzer.classList.remove("puls"),450);});
+  if(neuStern)sternFlug(()=>{const gr=document.getElementById("gross");if(gr)gr.innerHTML=reihe(s,STERN_KARTE);zahlEl.textContent=summe();
+    zaehler.classList.add("puls");setTimeout(()=>zaehler.classList.remove("puls"),450);});
+}
+function muenzFlug(fertig){
+  if(ruhig||!document.body.animate){fertig();return;}
+  const box=document.createElement("div");box.className="mflug";box.innerHTML=`<svg viewBox="0 0 300 300"><use href="#credit"/></svg>`;document.body.appendChild(box);
+  const coin=box.firstChild;
+  for(let i=0;i<22;i++){const g=document.createElement("div");g.className="glitzer";g.style.left="50%";g.style.top="45%";document.body.appendChild(g);
+    const w=i/22*Math.PI*2, d=130+Math.random()*110;
+    g.animate([{transform:"translate(-50%,-50%) scale(1)",opacity:1},{transform:`translate(calc(-50% + ${Math.cos(w)*d}px),calc(-50% + ${Math.sin(w)*d}px)) scale(.2)`,opacity:0}],{duration:1000,delay:300,easing:"cubic-bezier(.2,.7,.3,1)"}).onfinish=()=>g.remove();}
+  box.animate([{transform:"translateY(-60vh) scale(.4)"},{transform:"translateY(0) scale(1.15)",offset:.75},{transform:"translateY(0) scale(1)"}],{duration:700,easing:"cubic-bezier(.3,1.4,.5,1)",fill:"forwards"});
+  coin.animate([{transform:"rotateY(0deg)"},{transform:"rotateY(1080deg)"}],{duration:1700,easing:"cubic-bezier(.2,.6,.3,1)",fill:"forwards"}).onfinish=()=>setTimeout(()=>{
+    const z=muenzer.getBoundingClientRect(), b=box.getBoundingClientRect();
+    const dx=z.left+z.width*0.2-(b.left+b.width/2), dy=z.top+z.height/2-(b.top+b.height/2);
+    box.animate([{transform:"translate(0,0) scale(1)"},{transform:`translate(${dx}px,${dy}px) scale(.15)`}],{duration:850,easing:"cubic-bezier(.5,0,.2,1)",fill:"forwards"}).onfinish=()=>{box.remove();fertig();};
+  },250);
+}
+function sternFlug(fertig){
+  if(ruhig||!document.body.animate){fertig();return;}
+  const st=document.createElementNS("http://www.w3.org/2000/svg","svg");st.setAttribute("class","flug");st.setAttribute("viewBox","0 0 24 24");
+  st.innerHTML=`<use href="#st" fill="url(#gold)" stroke="#fff6c8" stroke-width=".6"/>`;document.body.appendChild(st);
+  for(let i=0;i<18;i++){const g=document.createElement("div");g.className="glitzer";g.style.left="50%";g.style.top="45%";document.body.appendChild(g);
+    const w=i/18*Math.PI*2, d=120+Math.random()*90;
+    g.animate([{transform:"translate(-50%,-50%) scale(1)",opacity:1},{transform:`translate(calc(-50% + ${Math.cos(w)*d}px),calc(-50% + ${Math.sin(w)*d}px)) scale(.2)`,opacity:0}],{duration:900,delay:250,easing:"cubic-bezier(.2,.7,.3,1)"}).onfinish=()=>g.remove();}
+  const a1=st.animate([{transform:"scale(0) rotate(-180deg)",opacity:0},{transform:"scale(1.35) rotate(20deg)",opacity:1,offset:.6},{transform:"scale(1) rotate(0deg)",opacity:1}],{duration:800,easing:"ease-out",fill:"forwards"});
+  a1.onfinish=()=>setTimeout(()=>{
+    const z=zaehler.getBoundingClientRect(), s=st.getBoundingClientRect();
+    const dx=z.left+z.width*0.18-(s.left+s.width/2), dy=z.top+z.height/2-(s.top+s.height/2);
+    st.animate([{transform:"translate(0,0) scale(1) rotate(0deg)"},{transform:`translate(${dx}px,${dy}px) scale(.18) rotate(360deg)`}],{duration:850,easing:"cubic-bezier(.5,0,.2,1)",fill:"forwards"}).onfinish=()=>{st.remove();fertig();};
+  },350);
+}
+home();
+})();
+</script>
+
+</body></html>
