@@ -2,7 +2,7 @@
 .ekg{display:inline-flex;flex-direction:column;justify-content:space-between;font-size:.7em;line-height:1.05;margin-left:.3em}.ek,.ekb,.ekg{display:inline-flex!important}.ekg{flex-direction:column!important}.ekg>span{display:block!important}.opts:has(.ek){grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr))}
 .int,.ek{position:relative;top:-.07em}
 </style>
-<title>Trainer Stochastik – gA</title><meta name="claude:search" content="Trainer Oberstufe gA: Stochastik als Levelspiel, Level 1 Zufall auffrischen, Level 2 Bernoulli-Ketten, Level 3 Rechnen mit der Binomialverteilung.">
+<title>Trainer Stochastik – gA</title><meta name="claude:search" content="Trainer Oberstufe gA: Stochastik als Levelspiel, Level 1 Zufall auffrischen, Level 2 Bernoulli-Ketten, Level 3 Rechnen mit der Binomialverteilung, Level 4 Erwartungswert und Standardabweichung, Level 5 Die 2σ-Regel.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout: Levelspiel am Skyline-Hotel. Startseite = Level-Pfad, Spielfeld = weiße Aufgabenkarte, Sterne fliegen zum Zähler oben */
@@ -219,7 +219,7 @@ sup{font-size:.72em;line-height:0}.nw{white-space:nowrap}.fb span.nw{display:inl
     <div class="zaehler" id="muenzer" aria-label="Credits"><svg viewBox="0 0 300 300"><use href="#credit"/></svg><span id="mzahl">0</span></div></div>
   </div>
   <main id="app"></main>
-  <p class="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p>
+  <p class="fuss">Erstellt von Marion Klugmann (Januar 2027) mit freundlicher Unterstützung von Claude.</p>
 </div>
 
 <script>
@@ -236,7 +236,7 @@ const LEVELS=[{nr:1,name:"Zufall auffrischen",spiele:[{id:"1a",nr:"1-1",name:"Ba
 {nr:2,name:"Bernoulli-Ketten und Binomialverteilung",spiele:[{id:"2a",nr:"2-1",name:"Bernoulli-Kette: ja oder nein?",gen:(l,i)=>KB.a(l,i)},{id:"2b",nr:"2-2",name:"Binomialkoeffizient und Bernoulli-Formel",gen:(l,i)=>KB.b(l,i)},{id:"2c",nr:"2-3",name:"Verteilung und Diagramm",gen:(l,i)=>KB.c(l,i),runde:5}]},
 {nr:3,name:"Rechnen mit der Binomialverteilung",spiele:[{id:"3a",nr:"3-1",name:"Höchstens, mindestens, von … bis",gen:(l,i)=>KC.a(l,i)},{id:"3b",nr:"3-2",name:"Gegenereignis",gen:(l,i)=>KC.b(l,i)},{id:"3c",nr:"3-3",name:"n oder p gesucht",gen:(l,i)=>KC.c(l,i),runde:5}]},
 {nr:4,name:"Erwartungswert und Standardabweichung",spiele:[{id:"4a",nr:"4-1",name:"Erwartungswert",gen:(l,i)=>KD.a(l,i)},{id:"4b",nr:"4-2",name:"Standardabweichung",gen:(l,i)=>KD.b(l,i)},{id:"4c",nr:"4-3",name:"Diagramme und Sachaufgaben",gen:(l,i)=>KD.c(l,i),runde:5}]},
-{nr:5,name:"Die 2σ-Regel",info:"kommt bald"},
+{nr:5,name:"Die 2σ-Regel",spiele:[{id:"5a",nr:"5-1",name:"Das 2σ-Intervall",gen:(l,i)=>KE.a(l,i)},{id:"5b",nr:"5-2",name:"Verträglich oder auffällig?",gen:(l,i)=>KE.b(l,i)},{id:"5c",nr:"5-3",name:"Faustregel und Sachaufgaben",gen:(l,i)=>KE.c(l,i),runde:5}]},
 {nr:6,name:"Prognoseintervalle",info:"kommt bald"},
 {nr:7,name:"Von der Stichprobe zur Wahrscheinlichkeit",info:"kommt bald"},
 {nr:8,name:"Eigene Erhebung und gemischte Aufgaben",info:"kommt bald"}];
@@ -565,6 +565,30 @@ function dia(n,p,o){o=o||{};const W=o.W||420,H=o.H||250,kl=o.klein,l=kl?34:46,r=
   if(o.tap)for(let k=a;k<=Math.min(n,e);k++)s+='<rect data-k="'+k+'" x="'+X(k-.5)+'" y="'+t+'" width="'+bw+'" height="'+(H-t-14)+'" fill="transparent" style="cursor:pointer"/>';
   return s+'</svg>';}
 return{mu,sig,MU,SI,wz,FM,FS,im,dia};})();
+/* ─── Helfer 2σ-Regel (Woche 5) ─── */
+const W5=(()=>{const CM=STO.CM,CS=STO.CS,CG="#2E7D32",w=BIN.w,z=STO.z,mu=(n,p)=>Math.round(n*p*1e6)/1e6,sig=(n,p)=>Math.sqrt(n*p*(1-p)),MU=STO.c(CM)("μ"),SI=STO.c(CS)("σ");
+const wz=t=>'<span style="white-space:nowrap">√<span style="border-top:2px solid currentColor;padding:0 .15em">'+t+'</span></span>';
+const FM=MU+" = "+BIN.N+" · "+BIN.P,FS=SI+" = "+wz(BIN.N+" · "+BIN.P+" · (1 − "+BIN.P+")");
+const lo=(n,p)=>n*p-2*sig(n,p),hi=(n,p)=>n*p+2*sig(n,p),von=(n,p)=>Math.max(0,Math.ceil(lo(n,p)-1e-9)),bis=(n,p)=>Math.min(n,Math.floor(hi(n,p)+1e-9)),IV="["+MU+" − 2"+SI+"; "+MU+" + 2"+SI+"]";
+const im=(n,p,k)=>Math.abs(k-n*p)<=2*sig(n,p)+1e-9;
+/* Säulen mit μ-Linie und 2σ-Intervall. gr: Grenzen anschreiben, mk: beobachtetes Ergebnis (Pfeil). o: W, H, px, klein, a, b Ausschnitt, xs, pm, ps, mu, ml (Beschriftung, "" = keine), band, g (k => grün), mk (markierte Säule), xl, leer, t (Titel), G Gruppierung */
+function dia(n,p,o){o=o||{};const W=o.W||420,H=o.H||250,kl=o.klein,l=kl?34:46,r=10,t=(kl?20:44)+(o.t&&!kl?18:0),bo=kl?24:42,a=o.a||0,e=o.b===undefined?n:o.b,x0=a-.7,x1=e+.7,m=n*p,s_=2*sig(n,p),G=o.G||((i,h)=>h);let mx=0;for(let k=Math.max(0,a);k<=Math.min(n,e);k++)mx=Math.max(mx,w(n,p,k));
+  const st=[.01,.02,.05,.1,.2].find(q=>mx*1.18/q<=(kl?3.2:6.5))||.2,ps=o.ps||st,pm=o.pm||Math.ceil(mx*1.18/ps-1e-9)*ps,X=x=>l+(x-x0)/(x1-x0)*(W-l-r),Y=q=>H-bo-q/pm*(H-t-bo),f=kl?11:14,bw=X(1)-X(0),xs=o.xs||[1,2,5,10,20,50,100].find(q=>q*bw>=(kl?20:26))||100;
+  let s='<svg class="sts" viewBox="0 0 '+W+' '+H+'" width="'+(o.px||W)+'" height="'+(o.px||W)*H/W+'" style="background:#fff;max-width:100%;height:auto;display:block" font-family="Arial" role="img" aria-label="Säulendiagramm">';
+  if(o.t)s+='<text x="'+l+'" y="'+(kl?12:16)+'" font-size="'+(kl?12.5:15.5)+'" font-weight="bold">'+o.t+'</text>';
+  for(let q=0;q<=pm+1e-9;q+=ps)s+='<line x1="'+l+'" x2="'+(W-r)+'" y1="'+Y(q)+'" y2="'+Y(q)+'" stroke="#ddd"/><text x="'+(l-5)+'" y="'+(Y(q)+4)+'" font-size="'+(kl?10:12.5)+'" text-anchor="end">'+z(q)+'</text>';
+  const L=Math.max(X(x0),X(m-s_)),R=Math.min(X(x1),X(m+s_));
+  if(o.band)s+=G("ba",'<rect x="'+L+'" y="'+t+'" width="'+(R-L)+'" height="'+(Y(0)-t)+'" fill="rgba(173,20,87,.12)"/>');
+  if(!o.leer)for(let k=Math.max(0,a);k<=Math.min(n,e);k++){const q=w(n,p,k),an=o.g?o.g(k):o.band&&im(n,p,k);if(Y(0)-Y(q)>.15||an)s+=G("s"+k,'<rect x="'+X(k-.5)+'" y="'+Y(q)+'" width="'+bw+'" height="'+Math.max(0,Y(0)-Y(q))+'" fill="'+(o.mk===k?"#C2410C":an?"#A5CFA7":"#E6E6E6")+'" stroke="'+(an?CG:"#8a8a8a")+'" stroke-width="'+(bw>12?(kl?1.4:2):bw>5?1:.5)+'"/>');}
+  if(o.mk!==undefined){const x=X(o.mk),y=Y(w(n,p,o.mk))-4;s+='<path d="M'+x+' '+y+(kl?'l-6 -10h4v-12h4v12h4z':'l-8 -14h5v-20h6v20h5z')+'" fill="#C2410C" stroke="#000" stroke-width="1"/>';}
+  if(o.band){let q="";for(const v of [m-s_,m+s_])q+='<line x1="'+X(v)+'" x2="'+X(v)+'" y1="'+t+'" y2="'+Y(0)+'" stroke="'+CS+'" stroke-width="'+(kl?1.4:2)+'" stroke-dasharray="5 4"/>';if(!kl&&X(m+s_)-X(m)>27){const y=t+18;for(const d of [-1,1]){const u=X(m),v=X(m+d*s_);q+='<path d="M'+(u+d*3)+' '+y+'H'+(v-d*2)+'M'+(v-d*8)+' '+(y-4)+'L'+(v-d*2)+' '+y+'L'+(v-d*8)+' '+(y+4)+'" fill="none" stroke="'+CS+'" stroke-width="2.2"/><text x="'+(u+v)/2+'" y="'+(y-5)+'" font-size="15" font-weight="bold" fill="'+CS+'" text-anchor="middle">2σ</text>';}}if(o.gr&&!kl)for(const v of [m-s_,m+s_])if(X(v)>l+14&&X(v)<W-14)q+='<text x="'+X(v)+'" y="'+(t-8)+'" font-size="15" font-weight="bold" fill="'+CS+'" text-anchor="middle">'+z(v,2)+'</text>';s+=G("si",q);}
+  if(o.mu)s+=G("mu",'<line x1="'+X(m)+'" x2="'+X(m)+'" y1="'+(t-2)+'" y2="'+Y(0)+'" stroke="'+CM+'" stroke-width="'+(kl?2.2:3)+'"/>'+(o.ml===""?"":'<text x="'+(kl?Math.min(W-30,Math.max(l+22,X(m))):Math.min(W-36,Math.max(l+34,X(m))))+'" y="'+(t-(kl?5:8))+'" font-size="'+(kl?12.5:16)+'" font-weight="bold" fill="'+CM+'" text-anchor="middle">'+(o.ml||"μ = "+z(m,2))+'</text>'));
+  s+='<path d="M'+l+' '+(t-8)+'V'+Y(0)+'H'+(W-4)+'" fill="none" stroke="#000" stroke-width="1.8"/>';
+  const a0=Math.ceil(a/xs)*xs;for(let k=a0;k<=e;k+=xs)s+='<text x="'+X(k)+'" y="'+(Y(0)+(kl?13:18))+'" font-size="'+f+'" text-anchor="middle">'+String(k).replace("-","−")+'</text>';
+  if(!kl)s+='<text x="'+(l+7)+'" y="'+(t-26)+'" font-size="13.5" font-weight="bold">P(X = k)</text><text x="'+(W-6)+'" y="'+(H-5)+'" font-size="13.5" font-weight="bold" text-anchor="end">'+(o.xl||"k")+'</text>';
+  if(o.tap)for(let k=Math.max(0,a);k<=Math.min(n,e);k++)s+='<rect data-k="'+k+'" x="'+X(k-.5)+'" y="'+t+'" width="'+bw+'" height="'+(H-t-14)+'" fill="transparent" style="cursor:pointer"/>';
+  return s+'</svg>';}
+return{mu,sig,MU,SI,wz,FM,FS,im,dia,lo,hi,von,bis,IV};})();
 /* ================= Level 3: Rechnen mit der Binomialverteilung ================= */
 const KC=(()=>{const N=BIN.N,P=BIN.P,su=BIN.su,U=BIN.bk,W=BIN.w,r3=x=>Math.round(x*1000)/1000,{le,ge,eq,vb,cdf,sum,sl,tk,nmin}=W3,pz=x=>dez(x*100)+" %";
 /* Situationen: Text, Versuche, X, Frage nach n (mindestens ein Treffer) */
@@ -720,6 +744,90 @@ function c(lv,i){const t=typ(i,5);
  const s=zk("d3a",SI),[n,p]=pick([[100,.5],[150,.4],[100,.2],[225,.2],[400,.5],[150,.6],[100,.8],[400,.2]]),m=rund(n*p),w=rund(sig(n,p)),au=Math.random()<.5,r=pick([-1,1]),v=m+r*(au?rnd(4*w,5*w):rnd(1,w-1));
  if(lv<2)return mit(pr(mc(lv===0?"Eine Trefferzahl hat μ = "+m+" und σ = "+w+". Heute sind es "+v+". Ist das normal?":SX(s,n,p)+" Heute ist X = "+v+". Ist das normal?","",au?"Nein, das fällt auf.":"Ja, das ist ganz normal.",[au?"Ja, das ist ganz normal.":"Nein, das fällt auf."],(lv===1?"μ = "+m+", σ = "+w+", ":"")+"Das Band reicht von "+(m-w)+" bis "+(m+w)+". "+(au?"Der Wert liegt weit außerhalb.":"Der Wert liegt darin.")),{f:"no",n,p,v,au}),"i"+au);
  const x=m+r*rnd(4*w,5*w);return mit(mc(SX(s,n,p)+" Heute ist X = "+x+". Was vermutest du?","",r>0?"p war heute wohl größer als "+dez(p):"p war heute wohl kleiner als "+dez(p),[r>0?"p war heute wohl kleiner als "+dez(p):"p war heute wohl größer als "+dez(p),"Das ist eine ganz normale Schwankung."],"μ = "+m+", σ = "+w+". "+x+" liegt weit "+(r>0?"über":"unter")+" dem Band von "+(m-w)+" bis "+(m+w)),"j"+r);}
+return{a,b,c};
+})();
+
+/* ================= Level 5: Die 2σ-Regel ================= */
+const KE=(()=>{const P=BIN.P,N=BIN.N,M=W5.MU,S_=W5.SI,wz=W5.wz,sig=W5.sig,z2=x=>dez(Math.round(x*100)/100),D=(n,p,o)=>W5.dia(n,p,Object.assign({W:400,H:250},o||{})),K=(n,p,o)=>W5.dia(n,p,Object.assign({W:260,H:150,klein:1},o||{}));
+const pr=(a,k)=>Object.assign(a,{probe:k}),I=(a,b)=>"["+Z(a)+"; "+Z(b)+"]",T=(n,p)=>wz(n+" · "+dez(p)+" · "+dez(rund(1-p)));
+const SI=[{t:p=>"Lea trifft beim Minigolf unabhängig mit "+p+" % gleich mit dem ersten Schlag.",n:n=>"Sie spielt "+n+" Bahnen.",x:"Anzahl der Volltreffer",g:"Anzahl der Bahnen ohne Volltreffer",e:["Volltreffer","Bahnen ohne Volltreffer"]},
+ {t:p=>p+" % aller Jugendlichen haben einen Glückspulli.",n:n=>n+" Jugendliche werden zufällig befragt.",x:"Anzahl der Jugendlichen mit Glückspulli",g:"Anzahl der Jugendlichen ohne Glückspulli",e:["Jugendliche mit Glückspulli","Jugendliche ohne Glückspulli"]},
+ {t:p=>"Der 🦊 spuckt Kirschkerne. Jeder landet unabhängig mit "+p+" % im Eimer.",n:n=>"Er spuckt "+n+" Kerne.",x:"Anzahl der Kerne im Eimer",g:"Anzahl der Kerne neben dem Eimer",e:["Kerne im Eimer","Kerne neben dem Eimer"]},
+ {t:p=>p+" % der Zoobesucher nehmen ein Stofftier mit nach Hause.",n:n=>n+" Besucher werden zufällig ausgewählt.",x:"Anzahl der Besucher mit Stofftier",g:"Anzahl der Besucher ohne Stofftier",e:["Besucher mit Stofftier","Besucher ohne Stofftier"]},
+ {t:p=>"Ein Saugroboter findet unabhängig mit "+p+" % allein zur Ladestation zurück.",n:n=>"Er putzt "+n+"-mal.",x:"Anzahl der gelungenen Rückwege",g:"Anzahl der misslungenen Rückwege",e:["gelungene Rückwege","misslungene Rückwege"]}];
+const r3=x=>Math.round(x*1000)/1000;
+function cas(q,mu,w,ex,o){const r=fe(q,mu,[r3(w)],ex,Object.assign({w:"5.4em",h:"mit dem CAS, auf drei Nachkommastellen (oder in Prozent mit %)"},o||{}));r.check=v=>[Math.abs(pw(v[0])-w)<=.00051];r.tipp=v=>v[0]>1?"Eine Wahrscheinlichkeit ist höchstens 1. Meinst du Prozent? Dann schreibe das Zeichen % dazu.":"";return r;}
+const SX=(s,n,p,g)=>s.t(dez(p*100))+" "+s.n(n)+" X: "+(g?s.g:s.x)+".";
+/* glatte Wurzeln mit σ > 3 */
+const GL=[[225, 0.2], [400, 0.2], [192, 0.25], [432, 0.25], [600, 0.4], [625, 0.2], [100, 0.5], [256, 0.5], [576, 0.5], [600, 0.6], [108, 0.75], [192, 0.75], [300, 0.75], [432, 0.75], [225, 0.8], [400, 0.8], [400, 0.9], [625, 0.8]],GG=GL.filter(q=>Number.isInteger(rund(q[0]*q[1]))&&Number.isInteger(rund(2*sig(...q))));
+const ms=q=>({n:q[0],p:q[1],m:rund(q[0]*q[1]),s:rund(sig(...q))});
+/* krumme Werte: Grenzen nie dicht an einer ganzen Zahl, σ > 3 */
+function krumm(lv){for(;;){const p=pick(lv===2?[.15,.35,.45,.55,.65,.32,.12]:[.2,.3,.4,.6,.7]),n=lv===2?rnd(60,260):10*rnd(5,24),m=rund(n*p),s=sig(n,p),u=m-2*s,o=m+2*s;if(s>3.05&&[u,o].every(x=>Math.abs(x-Math.round(x))>.06))return{n,p,m,s,u,o,U:Math.ceil(u),O:Math.floor(o)};}}
+const rw=(n,p,m,s)=>"μ = "+dez(m)+", σ "+(rund(s*100)===Math.round(s*100)?"= "+dez(rund(s)):"≈ "+z2(s))+" &ensp;→&ensp; 2σ-Intervall "+I(Math.round((m-2*s)*100)/100,Math.round((m+2*s)*100)/100);
+const ZW=(q,U,O,ex,h)=>{const r=fe(q,"von @k bis @k",[U,O],ex,h?{h}:{});r.tipp=v=>{const m=(U+O)/2,b=(O-U)/2;return Math.abs(v[0]-(m-b/2))<1.01&&Math.abs(v[1]-(m+b/2))<1.01?"Hast du σ verdoppelt?":"";};return r;};
+const S1=[["Im 2σ-Intervall liegen rund 95 % der Ergebnisse.",1,"Das ist die 2σ-Regel."],["Im 2σ-Intervall liegen alle Ergebnisse.",0,"Rund 5 % liegen außerhalb."],["Die Mitte des 2σ-Intervalls ist μ.",1,"μ − 2σ und μ + 2σ sind gleich weit von μ entfernt."],["Das 2σ-Intervall ist 2σ breit.",0,"Es ist 4σ breit: 2σ nach links und 2σ nach rechts."],["Bei gleichem p und größerem n wird das 2σ-Intervall breiter.",1,"σ wächst mit n."],["Aus &#91;8,3; 21,9&#93; folgt: 8 bis 22 Treffer.",0,"Die Grenzen nach innen nehmen: 9 bis 21"],["Aus &#91;15,6; 30,4&#93; folgt: 16 bis 30 Treffer.",1,"16 ist die kleinste, 30 die größte ganze Zahl im Intervall."],["Außerhalb des 2σ-Intervalls liegen rund 10 % der Ergebnisse.",0,"100 % − 95 % = 5 %"]];
+/* 5-1 Das 2σ-Intervall */
+function a(lv,i){const t=typ(i,6);
+ if(t===0){if(lv===0){const s=rnd(4,12),m=rnd(3*s,90);return mit(pr(ZW("Es ist μ = "+m+" und σ = "+s+". Gib das 2σ-Intervall an. (ohne CAS)",m-2*s,m+2*s,"2σ = "+2*s+" &ensp;→&ensp; "+m+" − "+2*s+" = "+(m-2*s)+" und "+m+" + "+2*s+" = "+(m+2*s)),{f:"ms",m,s,v:[m-2*s,m+2*s]}),"i0"+m);}
+  if(lv===1){const {n,p,m,s}=ms(zk("e1g",GG));return mit(pr(ZW("n = "+n+", p = "+dez(p)+". Gib das 2σ-Intervall an. (ohne CAS)",rund(m-2*s),rund(m+2*s),S_+" = "+T(n,p)+" = "+dez(s)+" &ensp;→&ensp; "+I(m-2*s,m+2*s)),{f:"iv",n,p,v:[rund(m-2*s),rund(m+2*s)]}),"i1"+n);}
+  const q=krumm(2),s=zk("e1a",SI),g=Math.random()<.5,pp=g?rund(1-q.p):q.p;return mit(pr(ZW(SX(s,q.n,pp,g)+" Welche ganzen Zahlen liegen im 2σ-Intervall?",q.U,q.O,(g?"Gezählt wird das Gegenteil: 1 − p = "+dez(q.p)+", ":"")+rw(q.n,q.p,q.m,q.s),"mit dem CAS"),{f:"gz",n:q.n,p:q.p,v:[q.U,q.O]}),"i2"+g);}
+ if(t===1){let u,o;do{u=rund(rnd(5,40)+rnd(1,9)/10);o=rund(u+rnd(12,30)+rnd(1,9)/10);}while(Number.isInteger(o));
+  if(lv===0)return mit(pr(fe("Das 2σ-Intervall ist "+I(u,o)+". Welche ganzen Zahlen liegen darin?","von @k bis @k",[Math.ceil(u),Math.floor(o)],"nach innen: "+dez(u)+" → "+Math.ceil(u)+" und "+dez(o)+" → "+Math.floor(o)),{f:"in",u,o,v:[Math.ceil(u),Math.floor(o)]}),"g0"+u);
+  if(lv===1)return mit(pr(num("Das 2σ-Intervall ist "+I(u,o)+". Wie viele ganze Zahlen liegen darin?",Math.floor(o)-Math.ceil(u)+1,"","von "+Math.ceil(u)+" bis "+Math.floor(o)+": "+Math.floor(o)+" − "+Math.ceil(u)+" + 1 = "+(Math.floor(o)-Math.ceil(u)+1)),{f:"an",u,o,v:Math.floor(o)-Math.ceil(u)+1}),"g1"+u);
+  let m,s,U,O;do{m=rund(rnd(200,900)/10);s=rund(rnd(31,89)/10);U=m-2*s;O=m+2*s;}while(U<1||Number.isInteger(rund(U))||Number.isInteger(rund(O)));return mit(pr(fe("Es ist μ = "+dez(m)+" und σ = "+dez(s)+". Welche ganzen Zahlen liegen im 2σ-Intervall?","von @k bis @k",[Math.ceil(U),Math.floor(O)],I(U,O)+" &ensp;→&ensp; nach innen: "+Math.ceil(U)+" bis "+Math.floor(O)),{f:"mg",m,s,v:[Math.ceil(U),Math.floor(O)]}),"g2"+m);}
+ if(t===2){const s=zk("e1b",SI),q=krumm(Math.min(lv,1)),e=s.e[0],ri="Mit rund 95 % Wahrscheinlichkeit sind es "+q.U+" bis "+q.O+" "+e+".",F=lv===0?["Es sind immer "+q.U+" bis "+q.O+" "+e+".","Mehr als "+q.O+" "+e+" sind unmöglich."]:lv===1?["Mit rund 5 % Wahrscheinlichkeit sind es "+q.U+" bis "+q.O+" "+e+".","Es sind mindestens "+q.O+" "+e+".","Mit rund 95 % Wahrscheinlichkeit sind es genau "+dez(Math.round(q.m))+" "+e+"."]:["Mit rund 95 % Wahrscheinlichkeit sind es höchstens "+q.U+" "+e+".","95 % der Versuche sind Treffer.","Mit genau 95 % Wahrscheinlichkeit sind es mehr als "+q.O+" "+e+"."];
+  return mit(mc(SX(s,q.n,q.p)+" Das 2σ-Intervall ist "+I(Math.round(q.u*100)/100,Math.round(q.o*100)/100)+". Was bedeutet das?","",ri,F,"Im 2σ-Intervall liegen rund 95 % der Ergebnisse, nicht alle."),"de");}
+ if(t===3){const x=zk("e1s",S1);return mit(stimmt(x[0],!!x[1],x[2]),x[0]);}
+ if(t===4){if(lv===0){const [n,p]=pick([[50,.4],[60,.5],[50,.5],[60,.4],[70,.3]]),m=rund(n*p),s=sig(n,p),k=f=>K(n,p,{a:Math.round(m)-14,b:Math.round(m)+14,xs:4,mu:1,ml:"μ",g:x=>Math.abs(x-m)<=f*s+1e-9});return mit(mc("n = "+n+", p = "+dez(p)+", σ ≈ "+z2(s)+". Wo sind genau die Säulen im 2σ-Intervall grün?","",k(2),[k(1),k(.4)],rw(n,p,m,s)+": grün von "+Math.ceil(m-2*s)+" bis "+Math.floor(m+2*s)),"b0"+n+p);}
+  const {n,p,m,s}=ms(pick([[100,.1],[48,.25],[48,.75],[100,.9],[36,.5],[100,.2],[100,.8],[100,.5]])),bi=D(n,p,{a:Math.max(0,Math.floor(m-3.2*s)),b:Math.min(n,Math.ceil(m+3.2*s)),xs:2,mu:1,ml:"μ",band:1});
+  if(lv===1)return mit(pr(fe("Im Diagramm ist das 2σ-Intervall eingezeichnet. Seine Grenzen sind ganzzahlig. Wie groß sind μ und σ?",M+" = @k &emsp; "+S_+" = @k",[m,s],"Grenzen "+(m-2*s)+" und "+(m+2*s)+", Mitte "+m+" &ensp;→&ensp; 4σ = "+4*s+", σ = "+dez(s),{svg:bi}),{f:"si",n,p,v:[m,s]}),"b1"+n+p);
+  const r=fe("Das Diagramm zeigt eine Binomialverteilung mit n = "+n+" und ihr 2σ-Intervall mit ganzzahligen Grenzen. Wie groß ist p?",P+" = @",[p],"Die Mitte ist μ = "+m+" &ensp;→&ensp; p = "+m+" : "+n+" = "+dez(p),{svg:bi,h:"Dezimalzahl, Bruch oder Prozent (mit %)"});r.check=v=>[Math.abs(pw(v[0])-p)<1e-9];return mit(pr(r,{f:"pd",n,p,v:p}),"b2"+n+p);}
+ if(lv===0){const s=rund(rnd(7,24)/2);return mit(pr(num("Es ist σ = "+dez(s)+". Wie breit ist das 2σ-Intervall? (ohne CAS)",4*s,"","2σ nach links und 2σ nach rechts: 4 · "+dez(s)+" = "+dez(4*s)),{f:"br",s,v:4*s}),"r0"+s);}
+ if(lv===1){const s=rnd(4,14),m=rnd(3*s,140);return mit(pr(fe("Das 2σ-Intervall ist "+I(m-2*s,m+2*s)+". Wie groß sind μ und σ? (ohne CAS)",M+" = @k &emsp; "+S_+" = @k",[m,s],"μ liegt in der Mitte: "+m+" &ensp;→&ensp; 4σ = "+4*s+", σ = "+s),{f:"rm",u:m-2*s,o:m+2*s,v:[m,s]}),"r1"+m);}
+ const {n,p,m,s}=ms(zk("e1r",GG.filter(q=>Number.isInteger(rund(sig(...q))))));const wp=Math.random()<.5,ex="μ = "+m+", σ = "+s+" &ensp;→&ensp; 1 − p = σ² : μ = "+s*s+" : "+m+" = "+dez(rund(s*s/m))+" &ensp;→&ensp; p = "+dez(p)+", n = "+n;
+ if(wp){const r=fe("Von einer Binomialverteilung ist nur das 2σ-Intervall "+I(m-2*s,m+2*s)+" bekannt. Wie groß ist p?",P+" = @",[p],ex,{h:"ohne CAS"});r.check=v=>[Math.abs(pw(v[0])-p)<1e-9];return mit(pr(r,{f:"rn",n,p,v:p,u:m-2*s,o:m+2*s}),"r2"+n);}
+ return mit(pr(num("Von einer Binomialverteilung ist nur das 2σ-Intervall "+I(m-2*s,m+2*s)+" bekannt. Wie groß ist n?",n,"",ex),{f:"rn",n,p,v:n,u:m-2*s,o:m+2*s}),"r2"+n);}
+/* 5-2 Verträglich oder auffällig? */
+const S2=[["Ein Ergebnis genau auf der Grenze ist noch verträglich.",1,"Die Grenzen gehören zum 2σ-Intervall."],["Ein auffälliges Ergebnis beweist, dass p falsch ist.",0,"Auch wenn p stimmt, sind rund 5 % der Ergebnisse auffällig."],["Ein verträgliches Ergebnis beweist, dass p stimmt.",0,"Auch andere Werte für p könnten zu dem Ergebnis passen."],["Auch bei einer fairen Münze kommen auffällige Ergebnisse vor.",1,"Rund 5 % der Ergebnisse liegen außerhalb."],["Auffällig kann ein Ergebnis auch sein, weil es zu klein ist.",1,"Auch unterhalb von μ − 2σ ist ein Ergebnis auffällig."],["Jedes Ergebnis, das nicht genau μ ist, ist auffällig.",0,"Abweichungen bis 2σ sind ganz normal."],["Nach einem auffälligen Ergebnis lohnt sich ein zweiter Test.",1,"So merkt man, ob es nur Zufall war."],["Liegt ein Ergebnis außerhalb des 2σ-Intervalls, wurde falsch gezählt.",0,"Es kann Zufall sein, oder p ist anders als gedacht."]];
+const VA=["verträglich","auffällig"];
+/* Ergebnis innen oder außen, mit Grenzfällen */
+const erg=(U,O,au)=>au?(Math.random()<.5?U-rnd(1,4):O+rnd(1,4)):pick([U,O,rnd(U,O),rnd(U,O)]);
+const ur=(v,U,O)=>v===U||v===O?v+" ist die letzte Zahl, die noch dazugehört.":v<U?v+" liegt unter "+U+".":v>O?v+" liegt über "+O+".":v+" liegt zwischen "+U+" und "+O+".";
+function b(lv,i){const t=typ(i,6),au=Math.random()<.5;
+ if(t===0){let U,O,q,ex,pb;if(lv===0){const s=rnd(4,10),m=rnd(3*s,90);U=m-2*s;O=m+2*s;q="Das 2σ-Intervall ist "+I(U,O)+".";ex="";}
+  else if(lv===1){const s=rnd(4,12),m=rnd(3*s,110);U=m-2*s;O=m+2*s;q="Es ist μ = "+m+" und σ = "+s+".";ex="2σ-Intervall "+I(U,O)+". ";}
+  else{const x=ms(zk("e2g",GG));U=Math.ceil(rund(x.m-2*x.s));O=Math.floor(rund(x.m+2*x.s));q="n = "+x.n+", p = "+dez(x.p)+". (ohne CAS)";ex=rw(x.n,x.p,x.m,x.s)+". ";pb=x;}
+  const v=erg(U,O,au);return mit(pr(mc(q+" Das Ergebnis ist "+v+". Wie lautet das Urteil?","",VA[+au],[VA[+!au]],ex+ur(v,U,O)),{f:"ur",U,O,x:v,au,n:pb&&pb.n,p:pb&&pb.p}),"u"+lv+au);}
+ if(t===1){const s=zk("e2a",SI),q=lv===2?krumm(2):null,x=q||(()=>{const y=ms(zk("e2h",GG));return{n:y.n,p:y.p,m:y.m,s:y.s,U:Math.ceil(rund(y.m-2*y.s)),O:Math.floor(rund(y.m+2*y.s))};})(),v=erg(x.U,x.O,au),vp="Das Ergebnis ist mit p = "+dez(x.p)+" verträglich.",ap="Das Ergebnis ist auffällig, aber kein Beweis gegen p = "+dez(x.p)+".",bw=au?"Das Ergebnis beweist, dass p = "+dez(x.p)+" falsch ist.":"Das Ergebnis beweist, dass p = "+dez(x.p)+" stimmt.";
+  return mit(pr(mc(SX(s,x.n,x.p)+" Das Ergebnis ist X = "+v+"."+(lv===0?" (μ = "+dez(x.m)+", σ = "+dez(x.s)+")":lv===2?" (mit dem CAS)":" (ohne CAS)")+" Welcher Antwortsatz passt?","",au?ap:vp,[au?vp:ap,bw],rw(x.n,x.p,x.m,x.s)+". "+ur(v,x.U,x.O)),{f:"ur",U:x.U,O:x.O,x:v,au,n:x.n,p:x.p}),"s"+au);}
+ if(t===2){const x=lv===2?krumm(1):(()=>{const y=ms(zk("e2k",GG));return{n:y.n,p:y.p,m:y.m,s:y.s,U:Math.ceil(rund(y.m-2*y.s)),O:Math.floor(rund(y.m+2*y.s))};})(),{U,O}=x,inn=shuffle([U,O,rnd(U+1,O-1)]),aus=shuffle([U-rnd(1,3),O+rnd(1,3),O+rnd(4,8)]),q=lv===0?"μ = "+dez(x.m)+", σ = "+dez(x.s):"n = "+x.n+", p = "+dez(x.p)+(lv===2?" (mit dem CAS)":" (ohne CAS)");
+  const ri=au?pick(aus):pick(inn),F=au?inn:aus;return mit(pr(mc(q+". Welches Ergebnis ist "+VA[+au]+"?","",String(ri),F.slice(0,lv===0?2:3).map(String),rw(x.n,x.p,x.m,x.s)+": verträglich sind "+U+" bis "+O),{f:"we",U,O,ri,F,au,n:x.n,p:x.p}),"w"+au);}
+ if(t===3){const x=zk("e2s",S2);return mit(stimmt(x[0],!!x[1],x[2]),x[0]);}
+ if(t===4){const ho=Math.random()<.5;let U,O,q,ex="",pb={};if(lv===0){const s=rnd(4,10),m=rnd(3*s,90);U=m-2*s;O=m+2*s;q="Das 2σ-Intervall ist "+I(U,O)+".";}
+  else if(lv===1){const s=rnd(4,12),m=rnd(3*s,110);U=m-2*s;O=m+2*s;q="Es ist μ = "+m+" und σ = "+s+".";ex="2σ-Intervall "+I(U,O)+". ";}
+  else{const x=krumm(1);U=x.U;O=x.O;pb=x;q="n = "+x.n+", p = "+dez(x.p)+". (mit dem CAS)";ex=rw(x.n,x.p,x.m,x.s)+". ";}
+  const v=ho?O+1:U-1;return mit(pr(num(q+(ho?" Ab wie vielen Treffern ist ein Ergebnis auffällig hoch?":" Bis zu wie vielen Treffern ist ein Ergebnis auffällig niedrig?"),v,"",ex+(ho?O:U)+" ist noch verträglich, "+v+" nicht mehr."),{f:"gr",U,O,ho,v,n:pb.n,p:pb.p}),"g"+ho);}
+ if(lv===0){const n=pick([100,200,300,400,500,1000]);return mit(pr(num("Ein Zufallsversuch mit σ > 3 wird "+n+"-mal wiederholt. Wie viele Ergebnisse liegen ungefähr im 2σ-Intervall?",n*.95,"","95 % von "+n+" = "+n*.95),{f:"pz",n,q:.95,v:n*.95}),"a0"+n);}
+ if(lv===1){const n=pick([40,60,80,120,160,240,360]);return mit(pr(num(n+" völlig faire Münzen werden mit der 2σ-Regel getestet. Wie viele fallen trotzdem ungefähr auf?",n*.05,"","5 % von "+n+" = "+dez(n*.05)),{f:"pz",n,q:.05,v:rund(n*.05)}),"a1"+n);}
+ const k=rnd(3,16);return mit(pr(num("Beim Test von lauter fairen Würfeln waren "+k+" auffällig. Wie viele Würfel wurden vermutlich ungefähr getestet?",20*k,"","5 % sind "+k+" &ensp;→&ensp; 100 % sind 20 · "+k+" = "+20*k),{f:"pz",n:20*k,q:.05,v:20*k,r:k}),"a2"+k);}
+/* 5-3 Faustregel und Sachaufgaben */
+const cdf=(a,b,n,p)=>W3.sum(n,p,a,b);
+const KL=[["% der Luftballons platzen beim Aufpusten.","Luftballons werden aufgepustet","Ballons platzen",[.04,.06,.08]],["% der Fotos zeigen nur den eigenen Daumen.","Fotos werden geprüft","Daumenfotos sind dabei",[.03,.05,.07]],["% der Tassen kommen zerbrochen an.","Tassen werden verschickt","Tassen zerbrechen",[.02,.04,.05]],["% der Zugvögel tragen einen Ring.","Zugvögel werden beobachtet","Vögel tragen einen Ring",[.03,.06,.08]]];
+function c(lv,i){const t=typ(i,5);
+ if(t===0){if(lv===0){const s=pick([2.1,2.6,2.9,3,3.2,3.5,4.1,1.7,5.3,2.4,3.1]),ok=s>3;return mit(pr(mc("Es ist σ = "+dez(s)+". Ist die 2σ-Regel verlässlich?","",ok?"ja":"nein",[ok?"nein":"ja"],"σ muss größer als 3 sein."+(s===3?" Genau 3 reicht nicht.":"")),{f:"fa",s,ok}),"f0"+s);}
+  const zi=()=>{for(;;){const p=pick([.05,.1,.2,.3,.4,.5,.6,.7,.8,.9,.95]),n=10*rnd(2,24),s=sig(n,p);if(Math.abs(s-3)>.12||s===3)return{n,p,s};}},Y=q=>"n = "+q.n+", p = "+dez(q.p);
+  if(lv===1){const ok=Math.random()<.5;let q;do{q=zi();}while((q.s>3)!==ok||q.s<1.8||q.s>5);return mit(pr(mc(Y(q)+". Ist die 2σ-Regel verlässlich?","",ok?"ja":"nein",[ok?"nein":"ja"],"σ ≈ "+z2(q.s)+(ok?" ist größer als 3.":" ist nicht größer als 3.")),{f:"fb",n:q.n,p:q.p,ok}),"f1"+ok);}
+  const ok=Math.random()<.5;let L;do{L=[zi(),zi(),zi(),zi()];}while((L[0].s>3)!==ok||L.slice(1).some(q=>(q.s>3)===ok)||new Set(L.map(Y)).size<4);return mit(pr(mc("Bei welcher Binomialverteilung ist die 2σ-Regel "+(ok?"verlässlich":"nicht verlässlich")+"?","",Y(L[0]),L.slice(1).map(Y),"σ ≈ "+z2(L[0].s)+(ok?" ist größer als 3.":" ist nicht größer als 3.")),{f:"fc",L:L.map(q=>[q.n,q.p]),ok}),"f2"+ok);}
+ if(t===1){const p=pick(lv===0?[.3,.4,.6,.7,.8]:lv===1?[.25,.75,.3,.4,.8,.7]:[.05,.15,.35,.12,.45,.02]),k=rund(p*(1-p)),n=Math.floor(rund(9/k))+1;
+  return mit(pr(num(lv===0?"Es ist p · (1 − p) = "+dez(k)+". Wie viele Versuche braucht man mindestens, damit σ > 3 ist?":"Es ist p = "+dez(p)+". Wie viele Versuche braucht man mindestens, damit die 2σ-Regel verlässlich ist?",n,"Versuche","n · "+dez(k)+" > 9 &ensp;→&ensp; n > 9 : "+dez(k)+" "+(Number.isInteger(rund(9/k))?"= ":"≈ ")+z2(9/k)+" &ensp;→&ensp; mindestens "+n),{f:"mn",p,v:n}),"n"+p);}
+ if(t===2){let n,p,U,O,ex;if(lv===0){const q=krumm(0);({n,p,U,O}=q);ex="";}else if(lv===1){const q=ms(zk("e3g",GG));n=q.n;p=q.p;U=Math.ceil(rund(q.m-2*q.s));O=Math.floor(rund(q.m+2*q.s));ex=rw(n,p,q.m,q.s)+" &ensp;→&ensp; ";}else{const q=krumm(2);({n,p,U,O}=q);ex=rw(n,p,q.m,q.s)+" &ensp;→&ensp; ";}
+  const w=cdf(U,O,n,p);return mit(pr(cas((lv===0?"n = "+n+", p = "+dez(p)+". Im 2σ-Intervall liegen die Zahlen von "+U+" bis "+O+". ":"n = "+n+", p = "+dez(p)+". ")+"Wie groß ist die Wahrscheinlichkeit "+(lv===0?"dafür":"für das 2σ-Intervall")+" genau?","P ≈ @",w,ex+"binomialCDf("+U+","+O+","+n+","+p+") ≈ "+dez(r3(w))),{f:"cd",n,p,U,O,v:w}),"c"+n);}
+ if(t===3){const s=zk("e3a",SI),g=lv===2,x=lv===0?(()=>{const y=ms(zk("e3h",GG));return{n:y.n,p:y.p,m:y.m,s:y.s,U:Math.ceil(rund(y.m-2*y.s)),O:Math.floor(rund(y.m+2*y.s))};})():krumm(lv),pp=g?rund(1-x.p):x.p,au=Math.random()<.5,v=erg(x.U,x.O,au),ja="Ja, es liegt außerhalb des 2σ-Intervalls.",ne="Nein, es liegt im 2σ-Intervall.";
+  return mit(pr(mc(SX(s,x.n,pp,g)+" Das Ergebnis ist X = "+v+". Ist das auffällig?"+(lv===0?" (ohne CAS)":" (mit dem CAS)"),"",au?ja:ne,[au?ne:ja],(g?"Gezählt wird das Gegenteil: 1 − p = "+dez(x.p)+", ":"")+rw(x.n,x.p,x.m,x.s)+". "+ur(v,x.U,x.O)),{f:"ur",U:x.U,O:x.O,x:v,au,n:x.n,p:x.p}),"s"+au);}
+ const k=zk("e3k",KL),p=pick(k[3]),n=10*rnd(3,9),s=sig(n,p),m=n*p;
+ if(lv===0)return mit(pr(mc(dez(p*100)+" "+k[0]+" "+n+" "+k[1]+". Es ist σ ≈ "+z2(s)+". Was tust du?","","Ich rechne direkt mit dem CAS.",["Ich nehme die 2σ-Regel."],"σ ist nicht größer als 3, die 2σ-Regel ist hier nicht verlässlich."),{f:"kl",n,p}),"k0");
+ if(lv===1)return mit(pr(mc(dez(p*100)+" "+k[0]+" "+n+" "+k[1]+". Warum passt die 2σ-Regel hier schlecht?","","σ ist nicht größer als 3.",["μ ist keine ganze Zahl.","n ist kleiner als 100.","p ist kleiner als 0,5."],"σ ≈ "+z2(s)+". Nur auf σ kommt es an."),{f:"kl",n,p}),"k1");
+ const h=Math.ceil(m)+rnd(1,2),w=cdf(0,h,n,p);return mit(pr(cas(dez(p*100)+" "+k[0]+" "+n+" "+k[1]+". Wie wahrscheinlich ist: Höchstens "+h+" "+k[2]+"?","P(X ≤ "+h+") ≈ @",w,"σ ≈ "+z2(s)+" ≤ 3, also mit dem CAS: binomialCDf(0,"+h+","+n+","+p+") ≈ "+dez(r3(w))),{f:"cd",n,p,U:0,O:h,v:w}),"k2"+n);}
 return{a,b,c};
 })();
 
